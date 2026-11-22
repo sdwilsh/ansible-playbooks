@@ -601,6 +601,16 @@ k8s-scale direction namespace:
     ansible-playbook plays/k8s/scale-namespace.yml \
         --extra-vars "direction={{ direction }} namespace={{ namespace }}"
 
+# Print the derived hub keys of one Hive spoke, as YAML for the `Secret` in `group_vars/kairos_prod.yml`
+[group('k8s')]
+hive-spoke-keys hive_id *args:
+    #!/usr/bin/env bash
+    set -eou pipefail
+    # The master goes from the hub pod to the script through a pipe.  It is in
+    # no argument and no variable.  The script vaults the four secret values.
+    kubectl -n hive-hub exec hive-hub-statefulset-0 -- sh -c 'printf %s "$HIVE_HUB_SECRET"' \
+        | scripts/hive-spoke-keys.py {{ hive_id }} {{ args }}
+
 # Check `just` syntax
 [group('just')]
 justcheck:

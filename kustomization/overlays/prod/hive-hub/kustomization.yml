@@ -1,0 +1,19 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+components:
+  - ../../../components/networkpolicy-allow-from-traefik
+  - ../../../components/networkpolicy-allow-to-coredns
+  - ../../../components/networkpolicy-allow-to-traefik
+  - ../../../components/networkpolicy-deny-all
+  - ../../../components/pod-security-enforce-restricted
+images:
+  - name: ghcr.io/hivecommons/hive-hub
+    newTag: v5.386.5@sha256:926c9150a4540defdeeeeb41c275c5d324c2add1cd5b754ad8baabf0ec65e450
+namespace: hive-hub
+resources:
+  - ingress.yml
+  - namespace.yml
+  - service.yml
+  - statefulset.yml

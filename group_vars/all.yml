@@ -92,6 +92,7 @@ k8s_scale_down_order:
   - enshrouded-relic
   - factorio-relic
   - forgejo
+  - hive-hub
   - homeassistant
   - immich
   - manyfold
@@ -142,6 +143,7 @@ k8s_scale_up_order:
   - enshrouded-relic
   - factorio-relic
   - forgejo
+  - hive-hub
   - homeassistant
   - immich
   - manyfold
