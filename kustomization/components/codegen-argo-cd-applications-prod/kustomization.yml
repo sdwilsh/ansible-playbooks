@@ -33,6 +33,7 @@ resources:
   - application/grafana-mcp.yml
   - application/hermes-agent-operator.yml
   - application/hive-hub.yml
+  - application/hive-spoke-marinatedconcrete-config.yml
   - application/homeassistant.yml
   - application/immich.yml
   - application/kairos-operator.yml

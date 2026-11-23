@@ -1,0 +1,19 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hive-spoke-marinatedconcrete-config-rules
+spec:
+  groups:
+    - name: hive-spoke-marinatedconcrete-config
+      rules:
+        # `absent` gives a value when the selector matches no series.  Thus
+        # this rule also triggers when the spoke is gone and when the scrape
+        # token is wrong, because `up` is 0 then.
+        - alert: hive-spoke-metrics-down
+          annotations:
+            description: Prometheus cannot scrape the metrics of hive-spoke-marinatedconcrete-config.  Check that the pod runs and that `HIVE_METRICS_TOKEN` matches the secret.
+          expr: absent(up{namespace="hive-spoke-marinatedconcrete-config",job="hive-spoke-marinatedconcrete-config-svc"} == 1)
+          for: 10m
+          labels:
+            severity: warning
