@@ -1,0 +1,16 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hive-spoke-marinatedconcrete-config-servicemonitor
+spec:
+  endpoints:
+    - authorization:
+        credentials:
+          key: HIVE_METRICS_TOKEN
+          name: hive-spoke-marinatedconcrete-config-secret
+      path: /metrics
+      port: web
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hive-spoke-marinatedconcrete-config

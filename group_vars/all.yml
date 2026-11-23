@@ -93,6 +93,7 @@ k8s_scale_down_order:
   - factorio-relic
   - forgejo
   - hive-hub
+  - hive-spoke-marinatedconcrete-config
   - homeassistant
   - immich
   - manyfold
@@ -144,6 +145,7 @@ k8s_scale_up_order:
   - factorio-relic
   - forgejo
   - hive-hub
+  - hive-spoke-marinatedconcrete-config
   - homeassistant
   - immich
   - manyfold

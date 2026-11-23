@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: hive-spoke-marinatedconcrete-config
+  name: hive-spoke-marinatedconcrete-config-svc
+spec:
+  ports:
+    - name: web
+      port: 3002
+      protocol: TCP
+      targetPort: web
+  selector:
+    app.kubernetes.io/name: hive-spoke-marinatedconcrete-config

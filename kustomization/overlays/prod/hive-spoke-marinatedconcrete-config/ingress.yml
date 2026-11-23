@@ -1,0 +1,20 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure,websecure-ext
+    traefik.ingress.kubernetes.io/router.tls: "true"
+  name: hive-spoke-marinatedconcrete-config-ingress
+spec:
+  rules:
+    - host: marinatedconcrete-hive.tswn.us
+      http:
+        paths:
+          - backend:
+              service:
+                name: hive-spoke-marinatedconcrete-config-svc
+                port:
+                  name: web
+            path: /
+            pathType: Prefix

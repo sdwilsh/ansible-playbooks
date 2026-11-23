@@ -1,0 +1,28 @@
+acmm_level: 2
+
+project:
+  forge: github
+  org: marinatedconcrete
+  primary_repo: config
+  repos:
+    - config
+
+github:
+  app_id: 5895824
+  app_slug: site-super
+  key_file: /secrets/gh-app-key.pem
+
+governor:
+  ci:
+    auto_approve_workflows: false
+
+hub:
+  auto_upgrade: false
+  dashboard_url: https://marinatedconcrete-hive.tswn.us
+  enabled: true
+  url: https://hive.tswn.us
+
+dashboard:
+  github_sign_in: false
+  hub_proxied: false
+  port: 3002
