@@ -1,0 +1,46 @@
+acmm_level: 4
+
+agents:
+  guide:
+    backend: claude
+    enabled: true
+    paused: true
+  scanner:
+    backend: claude
+    enabled: true
+    paused: true
+
+dashboard:
+  github_sign_in: false
+  hub_proxied: false
+  port: 3002
+
+forgejo:
+  forgejo_url: https://code.tswn.us
+  integration:
+    audiences:
+      advisor: u:141:f0ed080d-0054-464d-be90-a111f0a8b388
+      contributor: u:141:2201b3a5-f1a4-482a-87be-87d331293b96
+    issuer: https://marinatedconcrete-private-hive.tswn.us
+    key_file: /secrets/forgejo-jwt.pem
+    serve_key_list: true
+  token_env: FORGEJO_TOKEN
+
+hub:
+  auto_upgrade: false
+  dashboard_url: https://marinatedconcrete-private-hive.tswn.us
+  enabled: true
+  url: https://hive.tswn.us
+
+ioscan:
+  classifier:
+    model: vllm/Qwen3.8-27B-Q8_K_XL
+    reasoning_effort: none
+
+project:
+  forge: forgejo
+  org: marinatedconcrete
+  primary_repo: sunshine-buffalo
+  repos:
+    - forgejo-runner-operator
+    - sunshine-buffalo

@@ -1,0 +1,164 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hive-spoke-marinatedconcrete-private-statefulset
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hive-spoke-marinatedconcrete-private
+  serviceName: hive-spoke-marinatedconcrete-private-svc
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hive-spoke-marinatedconcrete-private
+        hogs.tswn.us/internet-client: "true"
+        hogs.tswn.us/prometheus-target: "true"
+        hogs.tswn.us/traefik-client: "true"
+        hogs.tswn.us/traefik-route: "true"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - --config
+            - /etc/hive/hive.yaml
+          env:
+            - name: FORGEJO_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: FORGEJO_TOKEN
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_AUTHORIZED_USERS
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_AUTHORIZED_USERS
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_CUSTOMER_MATCH_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_CUSTOMER_MATCH_KEY
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_HEARTBEAT_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_HEARTBEAT_KEY
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_ID
+              value: marinatedconcrete-private
+            - name: HIVE_INVITE_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_INVITE_KEY
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_METRICS_ENABLED
+              value: "1"
+            - name: HIVE_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_METRICS_TOKEN
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_SESSION_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_SESSION_PUBLIC_KEY
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_SSO_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_SSO_PUBLIC_KEY
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: HIVE_TERMINAL_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_TERMINAL_KEY
+                  name: hive-spoke-marinatedconcrete-private-secret
+            - name: TZ
+              value: America/Los_Angeles
+          image: ghcr.io/hivecommons/hive
+          livenessProbe:
+            httpGet:
+              path: /api/livez
+              port: web
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: hive
+          ports:
+            - name: web
+              containerPort: 3002
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: web
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: "2"
+              memory: 3Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: true
+            capabilities:
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - FSETID
+                - NET_ADMIN
+                - SETGID
+                - SETPCAP
+                - SETUID
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            failureThreshold: 118
+            httpGet:
+              path: /api/health
+              port: web
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          volumeMounts:
+            - mountPath: /data
+              name: data
+            - mountPath: /etc/hive
+              name: config
+              readOnly: true
+            - mountPath: /secrets
+              name: forgejo-jwt
+              readOnly: true
+      enableServiceLinks: false
+      priorityClassName: application
+      runtimeClassName: kata-qemu-runtime-rs
+      securityContext:
+        fsGroup: 1002
+        fsGroupChangePolicy: OnRootMismatch
+      volumes:
+        - configMap:
+            name: hive-spoke-marinatedconcrete-private-configmap
+          name: config
+        - name: forgejo-jwt
+          secret:
+            defaultMode: 0440
+            items:
+              - key: forgejo-jwt.pem
+                path: forgejo-jwt.pem
+            secretName: hive-spoke-marinatedconcrete-private-secret
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi
+        storageClassName: longhorn-encrypted

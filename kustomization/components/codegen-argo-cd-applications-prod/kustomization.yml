@@ -35,6 +35,7 @@ resources:
   - application/hermes-agent-operator.yml
   - application/hive-hub.yml
   - application/hive-spoke-marinatedconcrete-config.yml
+  - application/hive-spoke-marinatedconcrete-private.yml
   - application/homeassistant.yml
   - application/immich.yml
   - application/kairos-operator.yml
