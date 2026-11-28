@@ -47,6 +47,7 @@
       listen:
         - alloy.service
         - enshrouded-relic-wireguard.service
+        - forgejo-ci-wireguard.service
         - hfp-wireguard.service
         - hogs-pod.service
         - hogs-services-network.service
@@ -159,6 +160,8 @@
           PublishPort={{ ansible_facts['default_ipv4'].address }}:15637:15637/udp
           # Factorio
           PublishPort={{ ansible_facts['default_ipv4'].address }}:34197:34197/udp
+          # Forgejo CI
+          PublishPort={{ ansible_facts['default_ipv4'].address }}:51826:51826/udp
           # HFP
           PublishPort={{ ansible_facts['default_ipv4'].address }}:51823:51823/udp
           # Traefik Proxy
@@ -292,6 +295,7 @@
         state: directory
       tags:
         - enshrouded-relic-wireguard
+        - forgejo-ci-wireguard
         - hfp-wireguard
         - hogs-pod
         - kube-vip-wireguard
@@ -495,6 +499,10 @@
           [Peer]
           AllowedIPs = 10.11.3.65/32
           PublicKey = QtyRi8YrbJWzTnvGNCACHJV66fn6/4UN83EuGt84CXY=
+
+          [Peer]
+          AllowedIPs = 10.11.3.250/32
+          PublicKey = HpKFb1205ui9iOtCNrFqQA3OzLxuO8QNL4nh+bNARSg=
         dest: /etc/wireguard/kube-vip.conf
         mode: u=rw,g=r
         owner: root
@@ -609,4 +617,87 @@
         - enshrouded-relic-wireguard.service
       tags:
         - enshrouded-relic-wireguard
+        - hogs-pod
+
+    # Forgejo CI
+    - name: Setup Forgejo CI Wireguard Config
+      ansible.builtin.copy:
+        content: |
+          [Interface]
+          Address = 10.11.2.240/32
+          ListenPort = 51826
+          MTU = 1280
+          PrivateKey = {{ wireguard__privkey }}
+
+          # Peers reach only Traefik websecure-ci over the kube-vip tunnel.  No
+          # NAT: Traefik must see the peer address.
+          PreUp = iptables --append FORWARD --in-interface forgejo-ci --destination 10.11.3.250 --protocol tcp --dport 443 --jump ACCEPT
+          PreUp = iptables --append FORWARD --out-interface forgejo-ci --match conntrack --ctstate ESTABLISHED,RELATED --jump ACCEPT
+          PreUp = iptables --append FORWARD --in-interface forgejo-ci --jump DROP
+          PreUp = iptables --append FORWARD --out-interface forgejo-ci --jump DROP
+
+          # The kube-vip clamp leaves the MSS above what this 1280 MTU carries,
+          # and the tunnel drops the ICMP "need to frag" message.  Clamp here too.
+          PreUp = iptables --table mangle --append FORWARD --out-interface forgejo-ci --protocol tcp --tcp-flags SYN,RST SYN --jump TCPMSS --set-mss 1240
+          PreUp = iptables --table mangle --append FORWARD --in-interface forgejo-ci --protocol tcp --tcp-flags SYN,RST SYN --jump TCPMSS --set-mss 1240
+          {% for peer in forgejo_ci_peers if peer.public_key | length > 0 %}
+
+          [Peer]
+          # {{ peer.name }}
+          AllowedIPs = {{ peer.address }}
+          PublicKey = {{ peer.public_key }}
+          {% endfor %}
+        dest: /etc/wireguard/forgejo-ci.conf
+        mode: u=rw,g=r
+        owner: root
+        group: root
+      no_log: true
+      notify:
+        - forgejo-ci-wireguard.service
+      tags:
+        - forgejo-ci-wireguard
+        - hogs-pod
+      vars:
+        # A peer with an empty public_key is not rendered.
+        forgejo_ci_peers:
+          - name: robarnold
+            address: 10.11.2.241/32
+            public_key: /+kJpcHqLqzx+ufOl0qNpOt3HMGg96mECmRxWghhUDI=
+        wireguard__privkey: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          33643436613937373164343439623931386265343237313038646434383330343965326533633338
+          3762626231646363393130373033363666343534623637310a663235623333623430333966633661
+          32333439336561393932366136666362333237306665383135323464633739613437393236613034
+          3461356666373332340a323136333437333066613261363039393736393766626336323662383631
+          31363963663962376261363834363736313330323434646334396638333564333563653730313433
+          6164323231366233373163386531383935383762336664646438
+    - name: Setup Forgejo CI Wireguard container
+      ansible.builtin.copy:
+        content: |
+          [Unit]
+          ConditionPathExists=/etc/wireguard/forgejo-ci.conf
+          Description=A container that hosts the choros end of the wireguard tunnel to the Forgejo CI peers.
+
+          [Container]
+          AddCapability=NET_ADMIN
+          AddCapability=NET_RAW
+          DropCapability=ALL
+          HealthCmd=CMD-SHELL wg show forgejo-ci || exit 1
+          HealthInterval=60s
+          HealthLogDestination=events_logger
+          HealthRetries=3
+          HealthStartPeriod=10s
+          NoNewPrivileges=true
+          Image=docker.io/procustodibus/wireguard
+          Pod=hogs.pod
+          Volume=/etc/wireguard/forgejo-ci.conf:/etc/wireguard/forgejo-ci.conf:Z
+        dest: /etc/containers/systemd/forgejo-ci-wireguard.container
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      notify:
+        - systemctl daemon-reload
+        - forgejo-ci-wireguard.service
+      tags:
+        - forgejo-ci-wireguard
         - hogs-pod
