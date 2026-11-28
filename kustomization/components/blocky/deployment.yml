@@ -38,8 +38,7 @@ spec:
               command:
                 - /app/blocky
                 - healthcheck
-            initialDelaySeconds: 60
-            timeoutSeconds: 3
+            timeoutSeconds: 10
           name: blocky
           ports:
             - name: dns-tcp
@@ -48,6 +47,17 @@ spec:
             - name: dns-udp
               containerPort: 53
               protocol: UDP
+          readinessProbe:
+            exec:
+              command:
+                - /app/blocky
+                - healthcheck
+            periodSeconds: 10
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -60,6 +70,16 @@ spec:
             runAsUser: 100 # blocky
             seccompProfile:
               type: RuntimeDefault
+          # blocky loads its lists before it opens port 53.  On a busy node the
+          # load can take more than 80 s.  This probe gives it 300 s.
+          startupProbe:
+            exec:
+              command:
+                - /app/blocky
+                - healthcheck
+            failureThreshold: 30
+            periodSeconds: 10
+            timeoutSeconds: 10
       priorityClassName: critical-application-infra
       securityContext:
         fsGroup: 100 # blocky
