@@ -1,0 +1,21 @@
+---
+# Only the cluster and its tunnel peers use this entrypoint, so the VIP octet
+# is outside the UniFi service ranges (0-95).  It matches the ClusterIP
+# 172.17.255.250 of traefik-ci-svc.
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kube-vip.io/loadbalancerIPs: 10.11.3.250
+  name: traefik-ci-choros-svc
+spec:
+  externalTrafficPolicy: Local
+  loadBalancerClass: kube-vip.io/wireguard
+  ports:
+    - name: websecure-ci
+      port: 443
+      protocol: TCP
+      targetPort: websecure-ci
+  selector:
+    app.kubernetes.io/name: traefik
+  type: LoadBalancer

@@ -60,6 +60,7 @@ resources:
   - certificate.yml
   - ingress/traefik-dashboard.yml
   - networkpolicy/allow-from-cloudflare.yml
+  - networkpolicy/allow-from-forgejo-ci-peers.yml
   - networkpolicy/allow-from-pods.yml
   - networkpolicy/allow-from-workflow-jobs.yml
   - networkpolicy/allow-postgres-from-home-assistant.yml
@@ -67,5 +68,6 @@ resources:
   - networkpolicy/allow-to-routes.yml
   - podmonitor.yml
   - service/traefik-choros.yml
+  - service/traefik-ci-choros.yml
   - service/traefik-ci.yml
   - service/traefik.yml
