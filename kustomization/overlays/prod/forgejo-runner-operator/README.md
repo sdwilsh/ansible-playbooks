@@ -1,6 +1,6 @@
 # forgejo-runner-operator Overlay
 
-Deploys the [forgejo-runner-operator](https://code.tswn.us/marinatedconcrete/forgejo-runner-operator) controller: the CRDs (`Connection`, `Worker`), the manager `Deployment`, its RBAC, and the validating webhook. The actual runner workloads live in `forgejo-runners-privileged` and `forgejo-runners-restricted`.
+Deploys the [forgejo-runner-operator](https://code.tswn.us/marinatedconcrete/forgejo-runner-operator) controller with the `forgejo-runner/operator` component of `marinatedconcrete/config`.  This overlay adds the namespace and the NetworkPolicy resources.  The component has the CRDs (`Connection`, `Worker`), the manager `Deployment`, its RBAC, and the validating webhook.  The runner workloads live in `forgejo-runners-privileged` and `forgejo-runners-restricted`.
 
 ## Pod Security Standard
 

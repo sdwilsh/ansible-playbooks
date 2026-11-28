@@ -199,18 +199,6 @@
         "name:\\s+NODE_LABELER_IMAGE\\n\\s+value:\\s+(?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
       "versioningTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "datasourceTemplate": "gitea-tags",
-      "registryUrlTemplate": "https://code.tswn.us",
-      "managerFilePatterns": [
-        "/^kustomization/components/forgejo-runner-operator/kustomization\\.yml$/"
-      ],
-      "matchStrings": [
-        "-\\shttps://code\\.tswn\\.us/(?<depName>.+?)/config/crd\\?ref=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\n"
-      ],
-      "versioningTemplate": "semver-coerced"
     }
   ],
   "extends": [
@@ -294,7 +282,6 @@
         "docker.io/redis",
         "ghcr.io/atuinsh/atuin",
         "ghcr.io/crowdsecurity/crowdsec",
-        "ghcr.io/marinatedconcrete/buildah-action-runner",
         "quay.io/curl/curl"
       ],
       "matchUpdateTypes": [
@@ -486,15 +473,6 @@
         "kairos-io/kairos-operator",
         "quay.io/kairos/operator",
         "quay.io/kairos/operator-node-labeler"
-      ]
-    },
-    {
-      "groupName": "forgejo-runner-operator",
-      "matchPackageNames": [
-        "marinatedconcrete/forgejo-runner-operator",
-        "code.tswn.us/marinatedconcrete/forgejo-runner-operator/operator",
-        "code.tswn.us/marinatedconcrete/forgejo-runner-operator/connection-manager",
-        "code.tswn.us/marinatedconcrete/forgejo-runner-operator/job-executor"
       ]
     },
     {

@@ -5,20 +5,12 @@ kind: Kustomization
 namespace: forgejo-runner-operator
 
 components:
-  - ../../../components/forgejo-runner-operator
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/operator?ref=kustomize-forgejo-runner@v1.0.0
   - ../../../components/networkpolicy-allow-from-api-server
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-restricted
   - ../../../components/schedule-prefer-control-plane
-
-configurations:
-  - kustomizeconfig.yml
-
-images:
-  - name: operator
-    newName: code.tswn.us/marinatedconcrete/forgejo-runner-operator/operator
-    newTag: v0.7.0@sha256:e3dd0743e994fa2b1132fa72125b841f31b6569bbfe5e70a2c323f747335ff6d
 
 patches:
   - path: patches/add_api_server_target_label.yml
@@ -29,78 +21,6 @@ patches:
     target:
       kind: NetworkPolicy
       name: allow-from-api-server-networkpolicy
-
-replacements:
-  - source:
-      fieldPath: metadata.name
-      kind: Service
-      name: webhook-service
-      version: v1
-    targets:
-      - fieldPaths:
-          - spec.dnsNames.0
-          - spec.dnsNames.1
-        options:
-          create: true
-          delimiter: .
-        select:
-          group: cert-manager.io
-          kind: Certificate
-          name: serving-cert
-          version: v1
-      - fieldPaths:
-          - webhooks.*.clientConfig.service.name
-        options:
-          create: true
-        select:
-          kind: ValidatingWebhookConfiguration
-  - source:
-      fieldPath: metadata.namespace
-      kind: Service
-      name: webhook-service
-      version: v1
-    targets:
-      - fieldPaths:
-          - spec.dnsNames.0
-          - spec.dnsNames.1
-        options:
-          create: true
-          delimiter: .
-          index: 1
-        select:
-          group: cert-manager.io
-          kind: Certificate
-          name: serving-cert
-          version: v1
-  - source:
-      fieldPath: metadata.namespace
-      group: cert-manager.io
-      kind: Certificate
-      name: serving-cert
-      version: v1
-    targets:
-      - fieldPaths:
-          - metadata.annotations.[cert-manager.io/inject-ca-from]
-        options:
-          create: true
-          delimiter: /
-        select:
-          kind: ValidatingWebhookConfiguration
-  - source:
-      fieldPath: metadata.name
-      group: cert-manager.io
-      kind: Certificate
-      name: serving-cert
-      version: v1
-    targets:
-      - fieldPaths:
-          - metadata.annotations.[cert-manager.io/inject-ca-from]
-        options:
-          create: true
-          delimiter: /
-          index: 1
-        select:
-          kind: ValidatingWebhookConfiguration
 
 resources:
   - namespace.yml

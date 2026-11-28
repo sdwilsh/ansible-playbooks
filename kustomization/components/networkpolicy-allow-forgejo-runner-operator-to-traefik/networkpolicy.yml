@@ -25,6 +25,5 @@ spec:
         operator: In
         values:
           - connection-manager
-          - job-executor
   policyTypes:
     - Egress

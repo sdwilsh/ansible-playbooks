@@ -4,9 +4,11 @@ Runs CI jobs that need to build/run containers: `docker` (docker-in-docker) and 
 
 ## Two Workers, Two Isolation Strategies
 
+The `forgejo-runner/worker-buildah` and `forgejo-runner/worker-docker` components of `marinatedconcrete/config` define both workers.  The `forgejo-runner-docker-daemon-mirror` and `forgejo-runner-registries-mirror` components merge the Docker Hub mirror into `daemon.json` and `registries.conf`.
+
 `docker` runs fully `privileged: true` (dind needs it), contained entirely by `runtimeClassName: kata-qemu-runtime-rs` — a kernel escape here still means guest-VM compromise, not host compromise.
 
-`buildah` can't use Kata (see the comment in `worker-buildah.yml`), so instead it runs rootful with `hostUsers: false` (unprivileged-userns UID remap) and a narrow, explicit capability set including `SYS_ADMIN`/`SYS_CHROOT` — the minimum buildah needs to build images without a full container escape hatch. This is a real risk-acceptance, not an oversight: `SYS_ADMIN` in a userns is a historically CVE-prone combination, and it's the sharpest edge in this namespace.
+`buildah` does not run in Kata.  It runs rootful with `hostUsers: false` (unprivileged-userns UID remap) and a narrow, explicit capability set including `SYS_ADMIN`/`SYS_CHROOT`.  This is the smallest set that lets buildah build images.  We accept a risk here on purpose.  `SYS_ADMIN` in a user namespace has a history of CVEs, and it is the sharpest edge in this namespace.
 
 ## Storage Driver: `vfs`
 
@@ -14,7 +16,7 @@ Runs CI jobs that need to build/run containers: `docker` (docker-in-docker) and 
 
 ## Ephemeral Scratch on `longhorn-ephemeral-ssd`
 
-Both workers' build scratch (`docker`'s loop-mounted `/var/lib/docker` image, `buildah`'s graphroot) used to be `emptyDir`, which meant CI churn landed on the node's system NVMe. They're now generic ephemeral volumes on `longhorn-ephemeral-ssd` (`numberOfReplicas: 1`, `reclaimPolicy: Delete`) — disposable scratch has no business being replicated or retained, and routing it to the cheaper SSD-tagged disks keeps CI I/O off the NVMe tier.
+The `scratchStorageClassName` value of the `forgejo-runner-site` ConfigMap, which `kustomization.yml` generates, names the class.  Both workers' build scratch (`docker`'s loop-mounted `/var/lib/docker` image, `buildah`'s graphroot) used to be `emptyDir`, so CI writes landed on the system NVMe of the node.  They are now generic ephemeral volumes on `longhorn-ephemeral-ssd` (`numberOfReplicas: 1`, `reclaimPolicy: Delete`).  Scratch data can be lost, so it needs no replica and no retention, and the cheaper SSD-tagged disks keep CI I/O off the NVMe tier.
 
 ## CPU Requests and `maxCapacity`
 
@@ -22,4 +24,4 @@ Both workers' build scratch (`docker`'s loop-mounted `/var/lib/docker` image, `b
 
 ## DNS and NetworkPolicy: Split by Trust Level
 
-Job pods (`workflow-job`) get a dedicated resolver (`dnsPolicy: None` + `dnsConfig` pointing at `forgejo-runner-dns`) so `code.tswn.us` and `ephemeral-container-registry.hogs.tswn.us` resolve to a Traefik `ClusterIP` (`172.17.255.250`, pinned in the `172.17.255.0/24` static-IP block) bound only to the `websecure-ci` entrypoint. That entrypoint only has Forgejo and ttl.sh registered as routers — so even if a compromised job pod sends an arbitrary Host header, it can't pivot to any other internal service Traefik fronts. `connection-manager`/`job-executor` are **not** attacker-controlled, so they deliberately keep the original broad Traefik access (general `websecure` entrypoint, default cluster DNS) — narrowing their policy to match `workflow-job` was tried and broke task reporting, since their DNS never routes through the CI-only resolver.
+Job pods (`workflow-job`) get a dedicated resolver (`dnsPolicy: None` + `dnsConfig` pointing at `forgejo-runner-dns`, whose address is the `dnsServer` value of the `forgejo-runner-site` ConfigMap) so `code.tswn.us` and `ephemeral-container-registry.hogs.tswn.us` resolve to a Traefik `ClusterIP` (`172.17.255.250`, pinned in the `172.17.255.0/24` static-IP block) bound only to the `websecure-ci` entrypoint. That entrypoint only has Forgejo and ttl.sh registered as routers.  A compromised job pod that sends any Host header cannot reach another internal service behind Traefik. `connection-manager` is **not** attacker-controlled, so it deliberately keeps the original broad Traefik access (general `websecure` entrypoint, default cluster DNS).  A policy as narrow as the `workflow-job` policy broke task reporting, because its DNS does not go through the CI-only resolver.

@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-connection-manager-and-job-executor-to-coredns-networkpolicy
+  name: allow-connection-manager-to-coredns-networkpolicy
 spec:
   egress:
     - ports:
@@ -23,6 +23,5 @@ spec:
         operator: In
         values:
           - connection-manager
-          - job-executor
   policyTypes:
     - Egress

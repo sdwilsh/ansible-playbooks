@@ -1,0 +1,10 @@
+---
+- op: test
+  path: /spec/podTemplate/spec/volumes/1/name
+  value: scratch
+- op: add
+  path: /spec/podTemplate/spec/volumes/1/ephemeral/volumeClaimTemplate/metadata
+  value:
+    labels:
+      recurring-job-group.longhorn.io/no-backup: enabled
+      recurring-job.longhorn.io/source: enabled
