@@ -84,6 +84,7 @@ k3s:
 {% for taint in hostvars[host].k3s_node_taints | default([]) %}
     - --node-taint={{ taint }}
 {% endfor %}
+    - --resolv-conf={{ hostvars[host].k3s_resolv_conf }}
 {% if hostvars[host].k3s_cluster_init | default(False) %}
     - --cluster-init
 {% else %}
@@ -117,6 +118,7 @@ k3s-agent:
 {% for taint in hostvars[host].k3s_node_taints | default([]) %}
     - --node-taint={{ taint }}
 {% endfor %}
+    - --resolv-conf={{ hostvars[host].k3s_resolv_conf }}
 {% endif %}
   enabled: true
   env:
@@ -330,6 +332,49 @@ stages:
             Gateway={{ network.gateway }}
 {% endif %}
 {% endfor %}
+{% set services_dns = (hostvars[host].kairos_managed_networks | selectattr('name', 'equalto', 'services') | first).dns %}
+        - path: {{ hostvars[host].k3s_resolv_conf }}
+          permissions: 0644
+          content: |
+{% for dns_server in services_dns %}
+            nameserver {{ dns_server }}
+{% endfor %}
+{# strict-order sends each query to blocky first and fails back to it on its
+   own.  systemd-resolved does not fail back.  The zones go only to blocky. #}
+    - name: Forward node DNS through dnsmasq
+      if: '[ -x /usr/bin/dnsmasq ]'
+      directories:
+        # networkd runs as its own user and skips a drop-in in a 0744 dir.
+        - path: /etc/systemd/network/10-services.network.d
+          permissions: 0755
+      files:
+        - path: /etc/dnsmasq.d/blocky.conf
+          permissions: 0644
+          content: |
+            listen-address=127.0.0.2
+            bind-interfaces
+            no-resolv
+            strict-order
+{% for dns_server in services_dns %}
+            server={{ dns_server }}
+{% endfor %}
+{% for zone in hostvars[host].kairos_blocky_dns.zones %}
+            server=/{{ zone }}/{{ hostvars[host].kairos_blocky_dns.address }}
+{% endfor %}
+        - path: /etc/systemd/network/10-services.network.d/10-dnsmasq.conf
+          permissions: 0644
+          content: |
+            [Network]
+            DNS=
+            DNS=127.0.0.2
+      systemctl:
+        enable:
+          - dnsmasq
+    # A previous image with no dnsmasq can boot.  /etc/systemd/network persists.
+    - name: Use the services DNS servers without dnsmasq
+      if: '[ ! -x /usr/bin/dnsmasq ]'
+      commands:
+        - rm -rf /etc/systemd/network/10-services.network.d
     - name: Configure suborindate GID/UID mappings for the root user
       commands:
         - |

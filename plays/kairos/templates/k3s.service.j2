@@ -21,6 +21,7 @@ ExecStart=/usr/bin/k3s server \
 {% for taint in k3s_node_taints | default([]) %}
     --node-taint={{ taint }} \
 {% endfor %}
+    --resolv-conf={{ k3s_resolv_conf }} \
 {% if k3s_cluster_init | default(False) %}
     --cluster-init \
 {% else %}

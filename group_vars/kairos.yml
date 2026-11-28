@@ -18,10 +18,23 @@ common__nameservers:
 # `LimitMEMLOCK` for the k3s unit.  8388608 is the value that appears to be the default.
 k3s_limit_memlock: 8388608
 
+# The kubelet gives pods the servers in this file.  /etc/resolv.conf names
+# the loopback dnsmasq, which pods cannot use.
+k3s_resolv_conf: /etc/rancher/k3s/kubelet-resolv.conf
+
 # Kairos makes /usr/libexec read-only.  The default FlexVolume dir of the
 # kubelet and kube-controller-manager is in /usr/libexec.  Each logs an error
 # at start when it cannot create the dir.
 k3s_volume_plugin_dir: /var/lib/kubelet/volumeplugins
+
+# The zones in the blocky `customDNS` config.  Public DNS gives a
+# different answer or NXDOMAIN for them, so only blocky resolves them.
+kairos_blocky_dns:
+  address: 10.11.1.66
+  zones:
+    - tswn.us
+    - unifi.shawnwilsher.net
+    - 10.in-addr.arpa
 
 kairos_managed_networks:
   - name: transit
