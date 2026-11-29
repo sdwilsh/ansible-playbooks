@@ -13,7 +13,7 @@ images:
   - name: code.tswn.us/sdwilsh/disc-ripper
     newTag: main
   - name: ghcr.io/static-web-server/static-web-server
-    newTag: 2.44.3
+    newTag: 2.44.3@sha256:ccf2d666ffe5f8ef2ec96bc40f07757605998c04b78f7d8fdb98a584dd4f5717
 namespace: disc-ripper
 patches:
   - path: patches/set_egress_proxy_instance.yml
