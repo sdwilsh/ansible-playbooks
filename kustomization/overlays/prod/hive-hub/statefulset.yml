@@ -39,6 +39,18 @@ spec:
             # controls and the OKE cluster that the hub would make up.
             - name: HIVE_HUB_MODE
               value: self-hosted
+            # A GitHub App or an OAuth app links a GitHub login to an OIDC
+            # sign-in.  The pod needs both keys in the secret to start.
+            - name: HIVE_HUB_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_HUB_OAUTH_CLIENT_ID
+                  name: hive-hub-secret
+            - name: HIVE_HUB_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: HIVE_HUB_OAUTH_CLIENT_SECRET
+                  name: hive-hub-secret
             - name: HIVE_HUB_OIDC_CUSTOM_CLIENT_ID
               value: hive-hub
             - name: HIVE_HUB_OIDC_CUSTOM_CLIENT_SECRET
