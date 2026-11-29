@@ -3,7 +3,9 @@ groups:
   - name: egress-proxy
     interval: 1m
     rules:
-      # Iron Proxy has no metrics, so this rule reads the audit log.
+      # Iron Proxy has no metrics, so this rule reads the audit log.  The regex
+      # skips the hive-hub requests that the allowlist blocks on purpose, see
+      # `egress-proxy/hive-hub/README.md`.
       - alert: egress-proxy-blocked-request
         expr: |
           sum by (instance, method, host, path) (
@@ -13,6 +15,8 @@ groups:
               | json action="audit.action", host="audit.host", method="audit.method", path="audit.path"
               | action = "reject"
               | label_format instance=`{{ regexReplaceAll "-iron-proxy-deployment-.*" .pod "" }}`
+              | label_format request=`{{ .instance }} {{ .method }} {{ .host }}{{ .path }}`
+              | request !~ `hive-hub (GET api\.github\.com/repos/hivecommons/hive/contents/.*|CONNECT (hivecommons\.substack\.com|raw\.githubusercontent\.com)(:443)?)`
               [1h]
             )
           ) > 0

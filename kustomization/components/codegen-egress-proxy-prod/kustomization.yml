@@ -6,3 +6,4 @@ kind: Component
 
 resources:
   - disc-ripper
+  - hive-hub

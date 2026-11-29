@@ -6,4 +6,6 @@ kind: Component
 
 resources:
   - certificate/disc-ripper-iron-proxy-root-ca.yml
+  - certificate/hive-hub-iron-proxy-root-ca.yml
   - clusterissuer/disc-ripper-iron-proxy-ca.yml
+  - clusterissuer/hive-hub-iron-proxy-ca.yml

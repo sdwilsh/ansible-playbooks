@@ -1,0 +1,24 @@
+---
+# `just generate-egress-proxy` writes the resources of this instance from this
+# file.  No kustomization reads this file.
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: hive-hub
+spec:
+  client:
+    namespace: hive-hub
+  # `?*` matches one path segment.  A trailing `/*` also matches deeper
+  # paths.  Rules cannot match query strings.  Codegen adds the CONNECT rule
+  # of each host.
+  rules:
+    # The GitHub link flow changes the OAuth code for a token, then reads
+    # the login of the token.  The list allows only these two requests.
+    - host: github.com
+      methods: [POST]
+      paths:
+        - "/login/oauth/access_token"
+    - host: api.github.com
+      methods: [GET]
+      paths:
+        - "/user"

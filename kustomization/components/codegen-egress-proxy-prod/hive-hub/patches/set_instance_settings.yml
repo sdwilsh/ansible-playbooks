@@ -1,0 +1,30 @@
+# @codegen-command: ansible-playbook plays/codegen/egress-proxy.yml
+# @generated
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: iron-proxy-ca-certificate
+spec:
+  nameConstraints:
+    permitted:
+      dnsDomains:
+        - api.github.com
+        - github.com
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-client-networkpolicy
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hive-hub
+          podSelector:
+            matchLabels:
+              hogs.tswn.us/egress-proxy-client: hive-hub
+      ports:
+        - port: tunnel
+          protocol: TCP
