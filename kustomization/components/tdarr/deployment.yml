@@ -51,6 +51,12 @@ spec:
             - name: TZ
               value: America/Los_Angeles
           image: ghcr.io/haveagitgat/tdarr_node
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - node
+                  - /app/drain-hook/drain-hook.js
           name: tdarr
           ports:
             - containerPort: 8268
@@ -67,6 +73,9 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
+            - mountPath: /app/drain-hook
+              name: tdarr-drain-hook
+              readOnly: true
             - mountPath: /temp
               name: tdarr-cache
             - mountPath: /app/configs
@@ -76,6 +85,9 @@ spec:
       priorityClassName: opportunistic
       securityContext:
         fsGroup: 65534
+      # The drain hook waits for a long job that is half done.  It stops
+      # each other job, so this cap is only for a long job.
+      terminationGracePeriodSeconds: 604800
       volumes:
         - emptyDir:
             medium: Memory
@@ -86,3 +98,6 @@ spec:
         - name: tdarr-cache
           persistentVolumeClaim:
             claimName: tdarr-cache-pvc
+        - configMap:
+            name: tdarr-drain-hook
+          name: tdarr-drain-hook

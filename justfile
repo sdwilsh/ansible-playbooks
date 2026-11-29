@@ -860,10 +860,10 @@ shellcheck:
         echo "{{ BOLD + GREEN }}OK{{ NORMAL }}"
     done
 
-# Test the tdarr flow conversion module and the flow documents
+# Test the tdarr flow conversion module, the flow documents and the node drain hook
 [group('lint')]
 tdarr-flows-test:
-    node --test 'kustomization/overlays/prod/tdarr/flows/*.test.js'
+    node --test 'kustomization/overlays/prod/tdarr/flows/*.test.js' 'kustomization/components/tdarr/drain-hook/*.test.js'
 
 # Check that the devcontainer and the deployment pin the same `traefik` image
 [group('lint')]
