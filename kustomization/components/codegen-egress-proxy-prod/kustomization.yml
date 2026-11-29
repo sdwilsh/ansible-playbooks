@@ -7,3 +7,4 @@ kind: Component
 resources:
   - disc-ripper
   - hive-hub
+  - hive-spoke-marinatedconcrete-config
