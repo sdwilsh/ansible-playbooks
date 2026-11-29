@@ -153,6 +153,7 @@ customDNS:
     bifrost.hogs IN CNAME traefik.hogs
     cloud IN CNAME traefik.hogs
     code IN CNAME traefik.hogs
+    disc-review.hogs IN CNAME traefik.hogs
     ephemeral-container-registry.hogs IN CNAME traefik.hogs
     factorio-relic-admin IN CNAME traefik.hogs
     frigate.hogs IN CNAME traefik.hogs
