@@ -66,3 +66,42 @@ subjects:
   - kind: ServiceAccount
     name: kubernetes-mcp
     namespace: kubernetes-mcp
+---
+# Read-only access to CRD schemas and to the custom resources that the MCP
+# server needs.  Name each group: a wildcard group also matches the core group,
+# which holds Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubernetes-mcp-custom-resource-reader
+rules:
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - forgejo.tswn.us
+    resources:
+      - connections
+      - workers
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubernetes-mcp-custom-resource-reader-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kubernetes-mcp-custom-resource-reader
+subjects:
+  - kind: ServiceAccount
+    name: kubernetes-mcp
+    namespace: kubernetes-mcp
