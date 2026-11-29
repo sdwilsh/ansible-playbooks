@@ -1,0 +1,43 @@
+---
+# `just generate-egress-proxy` writes the resources of this instance from this
+# file.  No kustomization reads this file.
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: hive-spoke-marinatedconcrete-config
+spec:
+  client:
+    namespace: hive-spoke-marinatedconcrete-config
+  # `?*` matches one path segment.  A trailing `/*` also matches deeper
+  # paths.  Rules cannot match query strings.  Codegen adds the CONNECT rule
+  # of each host.
+  rules:
+    # The GitHub App token can write only to marinatedconcrete/config, so
+    # the rule does not limit the paths.
+    - host: api.github.com
+    - host: github.com
+      methods: [GET, POST]
+      paths:
+        - "/marinatedconcrete/*"
+    # The dashboard reads the Hive release channels.  A blob GET redirects
+    # to pkg-containers.githubusercontent.com.
+    - host: ghcr.io
+      methods: [GET, HEAD]
+      paths:
+        - "/token"
+        - "/v2/hivecommons/hive/*"
+    - host: pkg-containers.githubusercontent.com
+      methods: [GET]
+    # npm ci downloads the packages.  npm audit sends a POST.
+    - host: registry.npmjs.org
+      methods: [GET]
+    - host: registry.npmjs.org
+      methods: [POST]
+      paths:
+        - "/-/npm/v1/security/*"
+  # The list is a first guess.  With `warn: true`, the proxy logs each request
+  # that no rule allows and lets it pass.  The root CA still permits only the
+  # hosts above, so a client rejects the certificate of any other host, but the
+  # proxy log names it.  Read the log, add the hosts that the spoke needs, run
+  # `just egress-proxy-reissue`, then remove `warn`.
+  warn: true
