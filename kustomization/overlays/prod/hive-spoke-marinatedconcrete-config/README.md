@@ -83,6 +83,21 @@ empty list and no dashboard token, the dashboard would be open to anyone.
 The hub's `auth-check` proxy mode is not available.  It reads each spoke's dashboard token with
 `kubectl` from a `hive-hosted-<id>` namespace, and the hub has no Kubernetes access.
 
+## Where the internet traffic goes
+
+The `Pod` has no route to the internet.  It reaches CoreDNS, Traefik and the Iron Proxy instance
+`hive-spoke-marinatedconcrete-config` (see `../egress-proxy/hive-spoke-marinatedconcrete-config/`).
+The hive process reads `HTTPS_PROXY`.  It sends its GitHub calls, its in-process git and the tunnel
+of each agent through the proxy.  `NO_PROXY` keeps `tswn.us` (the hub, Bifrost and the dashboard
+host) on Traefik.
+
+The proxy signs a certificate for each host with its own CA.  An init container copies the system
+CA files and adds the root of that CA, so Go, git, curl, Node and `claude` trust it.  The
+read-only mount keeps `update-ca-certificates` from writing a bundle without the proxy CA.
+
+The proxy instance runs in warn mode until the allowlist is complete.  Its README tells how to
+read the log.
+
 ## Deploy
 
 1. Create a GitHub App for `marinatedconcrete`, as `src/docs/github-app-setup.md` in the hive

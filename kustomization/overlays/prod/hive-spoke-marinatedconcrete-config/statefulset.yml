@@ -13,7 +13,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: hive-spoke-marinatedconcrete-config
-        hogs.tswn.us/internet-client: "true"
+        hogs.tswn.us/egress-proxy-client: hive-spoke-marinatedconcrete-config
         hogs.tswn.us/prometheus-target: "true"
         hogs.tswn.us/traefik-client: "true"
         hogs.tswn.us/traefik-route: "true"
@@ -76,6 +76,15 @@ spec:
                 secretKeyRef:
                   key: HIVE_TERMINAL_KEY
                   name: hive-spoke-marinatedconcrete-config-secret
+            # The hive process reads these.  Each agent gets the checking proxy
+            # of the hive instead, and that proxy opens its tunnels through this
+            # one.  The hub, Bifrost and the dashboard host stay on Traefik.
+            - name: HTTPS_PROXY
+              value: http://hive-spoke-marinatedconcrete-config-iron-proxy-svc.egress-proxy.svc.cluster.local:8080
+            - name: HTTP_PROXY
+              value: http://hive-spoke-marinatedconcrete-config-iron-proxy-svc.egress-proxy.svc.cluster.local:8080
+            - name: NO_PROXY
+              value: 127.0.0.1,localhost,tswn.us,.tswn.us,cluster.local,.cluster.local,svc,.svc,172.17.0.0/16
             - name: TZ
               value: America/Los_Angeles
           image: ghcr.io/hivecommons/hive
@@ -133,10 +142,48 @@ spec:
             - mountPath: /etc/hive
               name: config
               readOnly: true
+            # Go, git, curl and claude read the bundle file.  Node reads the
+            # hash links.  The mount is read-only, so update-ca-certificates
+            # cannot write a bundle without the proxy CA.
+            - mountPath: /etc/ssl/certs
+              name: egress-proxy-certs
+              readOnly: true
             - mountPath: /secrets
               name: secrets
               readOnly: true
       enableServiceLinks: false
+      initContainers:
+        - command:
+            - sh
+            - -c
+            - |
+              set -eu
+              cp -P -R /etc/ssl/certs/. /certs/
+              cp /egress-proxy-ca/ca.crt /certs/egress-proxy-ca.pem
+              cat /egress-proxy-ca/ca.crt >> /certs/ca-certificates.crt
+              openssl rehash /certs
+          image: ghcr.io/hivecommons/hive
+          name: egress-proxy-ca
+          resources:
+            requests:
+              cpu: 30m
+              memory: 100Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /certs
+              name: egress-proxy-certs
+            - mountPath: /egress-proxy-ca
+              name: egress-proxy-ca
+              readOnly: true
       priorityClassName: application
       runtimeClassName: kata-qemu-runtime-rs
       securityContext:
@@ -146,6 +193,15 @@ spec:
         - configMap:
             name: hive-spoke-marinatedconcrete-config-configmap
           name: config
+        - name: egress-proxy-ca
+          secret:
+            defaultMode: 0444
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: egress-proxy-ca-secret
+        - emptyDir: {}
+          name: egress-proxy-certs
         - name: secrets
           secret:
             defaultMode: 0440
