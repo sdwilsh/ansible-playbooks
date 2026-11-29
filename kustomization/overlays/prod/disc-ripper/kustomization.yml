@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 components:
+  - ../../../components/networkpolicy-allow-from-traefik
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-allow-to-egress-proxy
   - ../../../components/networkpolicy-allow-to-traefik
@@ -11,6 +12,8 @@ components:
 images:
   - name: code.tswn.us/sdwilsh/disc-ripper
     newTag: main
+  - name: ghcr.io/static-web-server/static-web-server
+    newTag: 2.44.3
 namespace: disc-ripper
 patches:
   - path: patches/set_egress_proxy_instance.yml
@@ -22,9 +25,14 @@ resources:
   - networkpolicy/allow-to-tdarr.yml
   - certificate.yml
   - cronjob/sweep.yml
+  - deployment/review.yml
+  - ingress/review.yml
   - persistentvolume/media.yml
+  - persistentvolume/review-pages.yml
   - persistentvolume/rips.yml
   - persistentvolumeclaim/cache.yml
   - persistentvolumeclaim/media.yml
+  - persistentvolumeclaim/review-pages.yml
   - persistentvolumeclaim/rips.yml
   - prometheusrule/sweep.yml
+  - service/review.yml

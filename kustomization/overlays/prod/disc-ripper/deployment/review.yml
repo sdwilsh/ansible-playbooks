@@ -1,0 +1,78 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: disc-ripper-review
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: disc-ripper-review
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: disc-ripper-review
+        hogs.tswn.us/traefik-route: "true"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: SERVER_DIRECTORY_LISTING
+              value: "false"
+            - name: SERVER_HEALTH
+              value: "true"
+            # The folder holds a marker file whose name starts with a dot.
+            - name: SERVER_IGNORE_HIDDEN_FILES
+              value: "true"
+            - name: SERVER_PORT
+              value: "8080"
+            - name: SERVER_ROOT
+              value: /review-pages
+            # The default is eight threads for each CPU of the node.
+            - name: SERVER_THREADS_MULTIPLIER
+              value: "1"
+          image: ghcr.io/static-web-server/static-web-server
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: web
+          name: server
+          ports:
+            - containerPort: 8080
+              name: web
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: web
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /review-pages
+              name: review-pages
+              readOnly: true
+      securityContext:
+        fsGroup: 65534
+        runAsGroup: 65534
+        runAsNonRoot: true
+        runAsUser: 3000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: review-pages
+          persistentVolumeClaim:
+            claimName: disc-ripper-review-pages-pvc
+            readOnly: true

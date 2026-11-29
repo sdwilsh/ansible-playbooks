@@ -1,0 +1,16 @@
+---
+# A folder of the rips share.  Its name starts with a dot, so the sweep
+# glob `/rips/*` skips it.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: disc-ripper-review-pages-pv
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 10Gi
+  nfs:
+    path: /mnt/rust0/nfs/rips/.review-pages
+    server: services-nfs.hogs.tswn.us
+  persistentVolumeReclaimPolicy: Retain
