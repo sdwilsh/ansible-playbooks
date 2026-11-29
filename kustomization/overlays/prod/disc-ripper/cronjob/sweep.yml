@@ -175,5 +175,5 @@ spec:
   # Three times a day: 04:00, 12:00 and 20:00.
   schedule: "0 4,12,20 * * *"
   successfulJobsHistoryLimit: 3
-  suspend: true
+  suspend: false
   timeZone: America/Los_Angeles
