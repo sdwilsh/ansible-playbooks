@@ -28,6 +28,12 @@ configMapGenerator:
       annotations:
         config.kubernetes.io/local-config: "true"
 
+# The dind image of kustomize-forgejo-runner@v1.0.0, 29.10.1, has no mkfs.ext4.
+# The daemon entrypoint needs it to format the scratch loop file under Kata.
+images:
+  - name: docker.io/library/docker
+    newTag: 29.6.2-dind-rootless@sha256:212a9e782c7119fd6a212beaab6b7665a29b663d894d0f6201710c89575ad0ae
+
 resources:
   - namespace.yml
   - connection-buildah.yml
