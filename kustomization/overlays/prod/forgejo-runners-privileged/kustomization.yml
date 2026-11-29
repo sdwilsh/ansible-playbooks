@@ -32,7 +32,7 @@ configMapGenerator:
 # The daemon entrypoint needs it to format the scratch loop file under Kata.
 images:
   - name: docker.io/library/docker
-    newTag: 29.6.2-dind-rootless@sha256:212a9e782c7119fd6a212beaab6b7665a29b663d894d0f6201710c89575ad0ae
+    newTag: 29.10.1-dind-rootless@sha256:5e9c9ba41ba85de700f2b27e8fca05e85c05c68a5412ac7fd790b07fe039262f
 
 resources:
   - namespace.yml
