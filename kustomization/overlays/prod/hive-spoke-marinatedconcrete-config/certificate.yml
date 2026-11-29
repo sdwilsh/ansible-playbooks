@@ -1,0 +1,17 @@
+---
+# The init container adds the `ca.crt` key of this Secret, which is the root
+# CA of the proxy, to the system CAs of the spoke.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: egress-proxy-ca-certificate
+spec:
+  issuerRef:
+    kind: ClusterIssuer
+    name: hive-spoke-marinatedconcrete-config-iron-proxy-ca-clusterissuer
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  secretName: egress-proxy-ca-secret
+  uris:
+    - urn:hogs.tswn.us:egress-proxy-ca:hive-spoke-marinatedconcrete-config
