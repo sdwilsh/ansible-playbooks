@@ -10,7 +10,7 @@ components:
   - ../../../components/pod-security-enforce-restricted
 images:
   - name: ghcr.io/hivecommons/hive-hub
-    newTag: v5.386.5@sha256:926c9150a4540defdeeeeb41c275c5d324c2add1cd5b754ad8baabf0ec65e450
+    newTag: v5.388.3@sha256:a56adfd0f6cf009fc76aaf427a35fb644592b8b7bc11461f72abefdb0650341a
 namespace: hive-hub
 resources:
   - ingress.yml
