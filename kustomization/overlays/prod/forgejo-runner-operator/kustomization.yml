@@ -18,7 +18,7 @@ configurations:
 images:
   - name: operator
     newName: code.tswn.us/marinatedconcrete/forgejo-runner-operator/operator
-    newTag: v0.7.0@sha256:e3dd0743e994fa2b1132fa72125b841f31b6569bbfe5e70a2c323f747335ff6d
+    newTag: v0.8.0@sha256:7dccac95a0ea67ac56feff8b4ae938e23e3bd4825649ca4cbb767579badc7988
 
 patches:
   - path: patches/add_api_server_target_label.yml
