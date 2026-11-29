@@ -13,6 +13,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: hive-hub
+        hogs.tswn.us/egress-proxy-client: hive-hub
         hogs.tswn.us/traefik-client: "true"
         hogs.tswn.us/traefik-route: "true"
     spec:
@@ -24,15 +25,13 @@ spec:
                 secretKeyRef:
                   key: HIVE_HUB_ADMINS
                   name: hive-hub-secret
-            # The hub has no egress.  The daily affiliation refresh would fetch
-            # public files from GitHub, and the fetch would fail.
+            # The proxy blocks the public files of the daily affiliation refresh.
             - name: HIVE_HUB_AFFILIATION_COLONY_GITDM
               value: "false"
             # The default store changed to colony.  Keep json until we choose to move.
             - name: HIVE_HUB_CUSTOMER_STORE
               value: json
-            # The hub has no egress.  It makes no marketplace crawl and no release
-            # tracking calls.
+            # The proxy blocks the marketplace crawl and the release tracking calls.
             - name: HIVE_HUB_MARKETPLACE_DISABLED
               value: "true"
             # Mark the hub as self-hosted.  The dashboard then hides the hosted
@@ -77,6 +76,15 @@ spec:
               value: hive.tswn.us
             - name: HIVE_HUB_PORT
               value: "8080"
+            - name: HTTPS_PROXY
+              value: http://hive-hub-iron-proxy-svc.egress-proxy.svc.cluster.local:8080
+            - name: HTTP_PROXY
+              value: http://hive-hub-iron-proxy-svc.egress-proxy.svc.cluster.local:8080
+            - name: NO_PROXY
+              value: tswn.us,.tswn.us,cluster.local,.cluster.local,svc,.svc,172.17.0.0/16
+            # Go adds the CA files in this directory to the system CA file.
+            - name: SSL_CERT_DIR
+              value: /etc/egress-proxy-ca
             - name: TZ
               value: America/Los_Angeles
           image: ghcr.io/hivecommons/hive-hub
@@ -115,6 +123,9 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: hive-hub-data
+            - mountPath: /etc/egress-proxy-ca
+              name: egress-proxy-ca
+              readOnly: true
             - mountPath: /tmp
               name: tmp
       enableServiceLinks: false
@@ -123,6 +134,12 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
       volumes:
+        - name: egress-proxy-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: egress-proxy-ca-secret
         - name: tmp
           emptyDir:
             medium: Memory
