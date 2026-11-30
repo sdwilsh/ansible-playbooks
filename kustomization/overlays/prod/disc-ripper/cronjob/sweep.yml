@@ -60,6 +60,8 @@ spec:
                   value: https://disc-review.hogs.tswn.us
                 - name: DISC_REVIEW_TOKEN_FILE
                   value: /secrets/disc-tagger/forgejo.key
+                - name: DISC_SWEEP_WRITES_PER_RUN
+                  value: "20"
                 # The sweep asks tdarr which files it converts now.
                 - name: DISC_TDARR_URL
                   value: http://tdarr-svc.tdarr:8265
