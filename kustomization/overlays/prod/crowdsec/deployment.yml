@@ -160,6 +160,10 @@ spec:
               readOnly: true
               subPath: traefik-cf-connecting-ip.yaml
             - name: crowdsec-parsers-config
+              mountPath: /etc/crowdsec/parsers/s02-enrich/bouncer-403-allowlist.yaml
+              readOnly: true
+              subPath: bouncer-403-allowlist.yaml
+            - name: crowdsec-parsers-config
               mountPath: /etc/crowdsec/parsers/s02-enrich/hive-whitelist.yaml
               readOnly: true
               subPath: hive-whitelist.yaml
