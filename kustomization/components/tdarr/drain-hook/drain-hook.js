@@ -38,8 +38,9 @@ function api(base, doFetch) {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: body }),
     });
     if (!res.ok) throw new Error(`${route}: ${res.status}`);
+    // update-node answers with the text "OK".
     const text = await res.text();
-    return text ? JSON.parse(text) : null;
+    try { return JSON.parse(text); } catch { return text; }
   };
 }
 

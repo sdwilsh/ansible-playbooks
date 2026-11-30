@@ -21,13 +21,13 @@ function fakeServer(nodeName, script) {
     const route = url.split('/api/v2/')[1];
     const data = opts.body ? JSON.parse(opts.body).data : undefined;
     calls.push({ route, data });
-    let out = null;
+    let out = route === 'update-node' || route === 'cancel-worker-item' ? 'OK' : null;
     if (route === 'get-nodes') { script(polls++, node, files); out = { N1: node }; }
     if (route === 'update-node') Object.assign(node, data.nodeUpdates);
     if (route === 'cancel-worker-item') node.workers[data.workerID].cancelled = true;
     if (route === 'cruddb' && data.mode === 'update') files[data.docID] = data.obj.TranscodeDecisionMaker;
     if (route === 'cruddb' && data.mode === 'getById') out = { TranscodeDecisionMaker: files[data.docID] };
-    return { ok: true, status: 200, text: async () => (out === null ? '' : JSON.stringify(out)) };
+    return { ok: true, status: 200, text: async () => (out === null ? '' : typeof out === 'string' ? out : JSON.stringify(out)) };
   };
   return { calls, files, node, doFetch };
 }
