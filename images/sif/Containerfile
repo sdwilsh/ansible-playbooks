@@ -1,6 +1,6 @@
 # The commit is the commit of the tag `GUFO_VERSION`.  Renovate changes both lines.
-ARG GUFO_VERSION=v0.37.0
-ARG GUFO_COMMIT=684b716a567aee9e016cbe1e4fec22ae9344a7e8
+ARG GUFO_VERSION=v0.38.1
+ARG GUFO_COMMIT=512920a9d4ea7146b1ef498c976cca7a38a57836
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS builder
 
