@@ -1,0 +1,15 @@
+---
+# The bouncer answers a banned address with 403 and the request never reaches
+# an origin.  The 403 brute-force scenario counts these answers, so the ban
+# renews itself while a browser tab keeps polling.  Only 403s of an origin count.
+description: Skip 403 answers that the bouncer sent
+filter: >-
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log'
+name: sdwilsh/bouncer-403-allowlist
+whitelist:
+  expression:
+    - >-
+      evt.Meta.http_status == '403' &&
+      int(evt.Unmarshaled.traefik.OriginStatus ?? -1) == 0
+  reason: 403 answered by the bouncer

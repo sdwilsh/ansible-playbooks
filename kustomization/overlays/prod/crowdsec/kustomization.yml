@@ -22,6 +22,7 @@ configMapGenerator:
       - configmap/config.yaml.local
   - name: crowdsec-parsers-configmap
     files:
+      - configmap/parsers/bouncer-403-allowlist.yaml
       - configmap/parsers/hive-whitelist.yaml
       - configmap/parsers/registry-allowlist.yaml
       - configmap/parsers/traefik-cf-connecting-ip.yaml
