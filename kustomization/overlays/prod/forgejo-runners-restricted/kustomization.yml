@@ -5,8 +5,8 @@ kind: Kustomization
 namespace: forgejo-runners-restricted
 
 components:
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.0.1
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container?ref=kustomize-forgejo-runner@v1.0.1
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.0.2
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container?ref=kustomize-forgejo-runner@v1.0.2
   - ../../../components/forgejo-runner-registries-mirror
   - ../../../components/networkpolicy-allow-forgejo-connection-manager-to-api-server
   - ../../../components/networkpolicy-allow-forgejo-runners-to-forgejo-runner-dns
