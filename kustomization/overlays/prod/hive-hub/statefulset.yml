@@ -28,9 +28,6 @@ spec:
             # The proxy blocks the public files of the daily affiliation refresh.
             - name: HIVE_HUB_AFFILIATION_COLONY_GITDM
               value: "false"
-            # The default store changed to colony.  Keep json until we choose to move.
-            - name: HIVE_HUB_CUSTOMER_STORE
-              value: json
             # The proxy blocks the marketplace crawl and the release tracking calls.
             - name: HIVE_HUB_MARKETPLACE_DISABLED
               value: "true"
