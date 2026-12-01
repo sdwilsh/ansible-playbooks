@@ -45,6 +45,12 @@ spec:
               path: /ready
               port: 8181
             timeoutSeconds: 3
+          resources:
+            limits:
+              memory: 170Mi
+            requests:
+              cpu: 100m
+              memory: 70Mi
           name: coredns
           ports:
             - name: dns-tcp
