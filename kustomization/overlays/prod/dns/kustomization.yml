@@ -59,6 +59,7 @@ resources:
   - namespace.yml
   - networkpolicy/allow-from-coredns.yml
   - networkpolicy/allow-from-hdhomerun.yml
+  - networkpolicy/allow-from-ntp.yml
   - networkpolicy/allow-from-unifi-gateway.yml
   - poddisruptionbudget.yml
   - prometheusrule.yml
