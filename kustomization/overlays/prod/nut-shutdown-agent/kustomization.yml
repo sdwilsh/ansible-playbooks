@@ -9,7 +9,7 @@ components:
   - ../../../components/pod-security-enforce-privileged
 images:
   - name: ghcr.io/sdwilsh/nut-shutdown-agent
-    newTag: latest@sha256:e052002f00cabaa56ba5d27cf2a1fab5c5b7a8b4552864e78e0b1d00fcb615b7
+    newTag: latest@sha256:d354b73b03e5fd332123e53c86098dd8e234b917e853b98ae5cd2c14a2b25f61
 namespace: nut-shutdown-agent
 resources:
   - namespace.yml
