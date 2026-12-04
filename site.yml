@@ -10,6 +10,7 @@
     - role: ansible-cron
       tags:
         - ansible-cron
+    - role: "ssh-kex"
     - role: "devsec.hardening.ssh_hardening"
       vars:
         ssh_kerberos_supprt: false

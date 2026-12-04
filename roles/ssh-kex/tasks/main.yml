@@ -1,0 +1,13 @@
+---
+# The Fedora OpenSSH package adds mlkem1024nistp384; upstream OpenSSH does
+# not have it.  A client uses the first method in its own list that the
+# server offers, so each host offers only its strongest method.
+- name: "List the key exchange methods of this OpenSSH"
+  ansible.builtin.command:
+    cmd: "ssh -Q kex"
+  changed_when: false
+  check_mode: false
+  register: "ssh_kex__supported"
+- name: "Select the key exchange method for devsec.hardening"
+  ansible.builtin.set_fact:
+    ssh_kex: "{{ ['mlkem1024nistp384-sha384'] if 'mlkem1024nistp384-sha384' in ssh_kex__supported.stdout_lines else ['mlkem768x25519-sha256'] }}"

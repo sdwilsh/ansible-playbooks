@@ -37,6 +37,7 @@
         test_command: "{{ reboot_test_command }}"
   roles:
     - role: common-users
+    - role: ssh-kex
     - role: devsec.hardening.ssh_hardening
       vars:
         ssh_kerberos_support: false
