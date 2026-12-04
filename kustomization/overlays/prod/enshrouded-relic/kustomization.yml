@@ -11,7 +11,7 @@ components:
   - ../../../components/schedule-avoid-control-plane
 images:
   - name: ghcr.io/sdwilsh/wireguard-egress
-    newTag: latest@sha256:a7a215ff26131ad1ffe8a002cc603a8d4a97ed5dae051d0d3d9776e98bf18991
+    newTag: latest@sha256:e17209cf871c04202ef16940adac4f3a67155a8049a6e1e93d5985674edccb75
 namespace: enshrouded-relic
 patches:
   - path: patches/add_enshrouded_env_vars.yml
