@@ -1,6 +1,6 @@
 # The commit is the commit of the tag `GUFO_VERSION`.  Renovate changes both lines.
-ARG GUFO_VERSION=v0.38.1
-ARG GUFO_COMMIT=512920a9d4ea7146b1ef498c976cca7a38a57836
+ARG GUFO_VERSION=v0.39.0
+ARG GUFO_COMMIT=ca42c1761cc900cd823961e58d9c02ee9bf86133
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS builder
 
@@ -35,8 +35,8 @@ ARG NIX_CONFIG=""
 # commit line together.  The release must accept the extension API of
 # `GUFO_VERSION`, or the check in the last stage stops the build.
 ARG DS41_URL=https://github.com/franzmoca/ds41-gufo-extension
-ARG DS41_VERSION=v0.5.1
-ARG DS41_REV=d78c48773bbd49caa3912482971ac02a10695ae9
+ARG DS41_VERSION=v0.7.0
+ARG DS41_REV=235c69c58511f8053d11a1f8cf68f6b5d85c7060
 # The expression sets the release version.  The flake accepts only X.Y.Z in `version.txt`.
 # `bin/gufo` is a wrapper script.  The ELF is `bin/.gufo-wrapped`, so the
 # library checks read that file and must find `libamdhip64`.
