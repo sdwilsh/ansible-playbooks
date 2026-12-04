@@ -22,7 +22,7 @@ spec:
     # fix for github.com/ROCm/k8s-device-plugin/issues/186.  The
     # `labeller-latest` tag includes the fix.  Pin its digest until a
     # new release ships.
-    nodeLabellerImage: rocm/k8s-device-plugin:labeller-latest@sha256:f178ca5c6e8f9295b17113468d979dfd1304de2cecc436f0006294330050b9fa
+    nodeLabellerImage: rocm/k8s-device-plugin:labeller-latest@sha256:0a508bba2217ac66737afbe6783c5d98cdbc9ce97a58e9126be58eff01e46d71
     nodeLabellerTolerations:
       - effect: NoSchedule
         key: gpu
