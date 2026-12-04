@@ -1,0 +1,25 @@
+---
+groups:
+  - name: ssh
+    interval: 1m
+    rules:
+      - alert: ssh-static-key-login
+        expr: |
+          sum by (hostname, user, keytype) (
+            count_over_time(
+              {hostname="choros.tswn.us", unit="sshd.service"}
+              |= "Accepted publickey for "
+              | regexp "Accepted publickey for (?P<user>\\S+) from \\S+ port \\d+ ssh2: (?P<keytype>\\S+) "
+              | keytype !~ ".*-CERT"
+              | user != "linux-mcp"
+              [10m]
+            )
+          ) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.user }} logged in to {{ $labels.hostname }} with a static {{ $labels.keytype }} key"
+          description: >-
+            sshd on {{ $labels.hostname }} accepted a {{ $labels.keytype }}
+            key that is not an opkssh certificate.  Find the client that used
+            it, and move that client to opkssh.
