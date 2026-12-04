@@ -8,7 +8,13 @@ OPKSSH_VERSION=0.19.2
 rsync -rvK /ctx/opkssh/ /
 chown 473:473 /etc/alloy/opkssh.alloy
 systemd-sysusers /usr/lib/sysusers.d/opkssh.conf
-systemctl enable opkssh-configure-selinux.service
+OPKSSH_EXPECTED_ID="$(awk '$1 == "u" && $2 == "opksshuser" { print $3 }' /usr/lib/sysusers.d/opkssh.conf)"
+OPKSSH_ACTUAL_ID="$(getent group opksshuser | cut -d: -f3)"
+if [[ "${OPKSSH_ACTUAL_ID}" != "${OPKSSH_EXPECTED_ID}" ]]; then
+    echo "opksshuser has GID ${OPKSSH_ACTUAL_ID}, not ${OPKSSH_EXPECTED_ID}.  sysusers selects another ID when the fixed ID is in use." >&2
+    exit 1
+fi
+systemctl enable opkssh-configure-selinux.service opkssh-pin-group.service
 chown -R root:opksshuser /etc/opk
 chmod -R o= /etc/opk
 
