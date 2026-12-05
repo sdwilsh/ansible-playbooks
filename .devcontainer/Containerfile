@@ -2,7 +2,7 @@ FROM docker.io/library/golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f97988
 FROM ghcr.io/hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d AS hadolint
 FROM registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca3ded9b5d764899ff6bdaeccc1d98b1b6ee873e4 AS kustomize
 FROM docker.io/koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f AS shellcheck
-FROM 11notes/traefik:3.7.17@sha256:5fa3de90a94596d3bd11e95d6f2f3cd0c7254d61a11739c7332be81aa6ab66c8 AS traefik
+FROM 11notes/traefik:3.8.0@sha256:5aeee3dc0a64acaf1369adb1603c8ab0dfd0c30a0b26d89968614891cda5d504 AS traefik
 
 FROM ghcr.io/marinatedconcrete/devcontainer-base:latest@sha256:3f00ac4b3fadd09c6fb4d8988ac66c474588fdde336a998af2b7242f585bfbc5
 
