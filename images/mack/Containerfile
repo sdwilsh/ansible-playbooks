@@ -4,7 +4,7 @@ COPY build_files /
 
 # This stage builds kairos-fedora with Mack's build files.  k3s cluster
 # nodes use this image.
-FROM ghcr.io/marinatedconcrete/kairos-fedora:1.1.1@sha256:e20760d9ee9803515669c445c2d5d9e59d188873859c4bd4c553ff6818525542 AS mack-kairos
+FROM ghcr.io/marinatedconcrete/kairos-fedora:1.2.0@sha256:2a14cb88c40549683a7b2c09494fc46e9cf9afb18074fde14740fb983230b7d3 AS mack-kairos
 
 ARG TARGETPLATFORM
 ARG MACK_VERSION=unknown
