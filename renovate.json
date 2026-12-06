@@ -202,9 +202,9 @@
     }
   ],
   "extends": [
-    "github>marinatedconcrete/config//renovate/devcontainer#renovate-config-2.10.0",
-    "github>marinatedconcrete/config//renovate/marinatedconcrete#renovate-config-2.10.0",
-    "github>marinatedconcrete/config//renovate/recommended#renovate-config-2.10.0"
+    "github>marinatedconcrete/config//renovate/devcontainer#renovate-config-2.11.0",
+    "github>marinatedconcrete/config//renovate/marinatedconcrete#renovate-config-2.11.0",
+    "github>marinatedconcrete/config//renovate/recommended#renovate-config-2.11.0"
   ],
   "packageRules": [
     {
