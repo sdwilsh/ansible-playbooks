@@ -27,20 +27,6 @@
     },
     {
       "customType": "regex",
-      "datasourceTemplate": "github-tags",
-      "depNameTemplate": "franzmoca/ds41-gufo-extension",
-      "description": "Renovate replaces the tag line and the commit line together, so the commit stays the digest of the tag.",
-      "managerFilePatterns": [
-        "/^images/sif/Containerfile$/"
-      ],
-      "matchStrings": [
-        "ARG DS41_VERSION=(?<currentValue>\\S+)\\nARG DS41_REV=(?<currentDigest>[a-f0-9]{40})"
-      ],
-      "autoReplaceStringTemplate": "ARG DS41_VERSION={{{newValue}}}\nARG DS41_REV={{{newDigest}}}",
-      "versioningTemplate": "loose"
-    },
-    {
-      "customType": "regex",
       "managerFilePatterns": [
         "/(^|/|\\.).*\\.sh$/"
       ],
