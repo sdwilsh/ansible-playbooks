@@ -47,13 +47,16 @@
     - name: Set Hostname
       ansible.builtin.hostname:
         name: "{{ inventory_hostname }}"
-    - name: Update to latest mack image
-      community.general.bootc_manage:
-        image: ghcr.io/sdwilsh/mack:latest
-        state: switch
+    # community.general.bootc_manage cannot set --enforce-container-sigpolicy,
+    # and its switch removes the flag.
+    - name: Use the signed mack image
+      ansible.builtin.command:
+        cmd: bootc switch --enforce-container-sigpolicy --retain ghcr.io/sdwilsh/mack:latest
       become: true
+      changed_when: "'Image specification is unchanged.' not in bootc_switch.stdout"
       notify:
         - reboot
+      register: bootc_switch
       tags:
         - bootc
     - name: Ensure directories exist
