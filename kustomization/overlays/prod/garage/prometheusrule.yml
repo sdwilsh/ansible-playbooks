@@ -17,10 +17,12 @@ spec:
           for: 5m
           labels:
             severity: page
+        # Only the cluster nodes vote.  A stalled NAS can report the other
+        # nodes as disconnected.
         - alert: garage-node-disconnected
           annotations:
             description: "Garage node {{ $labels.id }} in zone {{ $labels.role_zone }} has been disconnected from the cluster for 15 minutes.  Its partitions have one less replica."
-          expr: min by (id, role_zone) (cluster_layout_node_connected) == 0
+          expr: min by (id, role_zone) (cluster_layout_node_connected{job="garage-metrics"}) == 0
           for: 15m
           labels:
             severity: warning

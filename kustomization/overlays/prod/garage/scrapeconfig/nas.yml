@@ -1,0 +1,11 @@
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: garage-nas-scrapeconfig
+spec:
+  jobName: garage-nas
+  scrapeInterval: 15s
+  staticConfigs:
+    - targets:
+        - 10.11.0.14:30190 # chanttogreen.hogs.tswn.us, garage admin

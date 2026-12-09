@@ -28,3 +28,4 @@ resources:
   - ingress.yml
   - namespace.yml
   - prometheusrule.yml
+  - scrapeconfig/nas.yml
