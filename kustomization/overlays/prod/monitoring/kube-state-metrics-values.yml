@@ -18,6 +18,11 @@ prometheus:
   monitor:
     enabled: true
     honorLabels: true
+    # These target labels name the kube-state-metrics pod, not the object.
+    # A series that has its own label of that name keeps it.
+    relabelings:
+      - action: labeldrop
+        regex: container|namespace|pod|service
 
 resources:
   limits:
