@@ -125,7 +125,6 @@
           restart: "unless-stopped"
           volumes:
             - "/etc/localtime:/etc/localtime:ro"
-            - "/etc/timezone:/etc/timezone:ro"
             - "/home/brultech/config:/config:ro"
     pull: always
     state: "{% if config.changed | bool %}restarted{% else %}present{% endif %}"
