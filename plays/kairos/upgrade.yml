@@ -44,6 +44,33 @@
       become: true
       register: k3s_agent_service
       when: not k3s_controlplane
+    - name: Ensure the system.slice drop-in directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/system/system.slice.d
+        state: directory
+        mode: "0755"
+      become: true
+      when: kairos_system_slice_cpu_weight is defined
+    - name: Ensure the system.slice CPU weight drop-in is up-to-date
+      ansible.builtin.template:
+        dest: /etc/systemd/system/system.slice.d/50-cpu-weight.conf
+        src: templates/system.slice.conf.j2
+        mode: "0644"
+      become: true
+      register: system_slice_weight
+      when: kairos_system_slice_cpu_weight is defined
+    - name: Ensure no system.slice CPU weight drop-in exists
+      ansible.builtin.file:
+        path: /etc/systemd/system/system.slice.d/50-cpu-weight.conf
+        state: absent
+      become: true
+      register: system_slice_weight_removed
+      when: kairos_system_slice_cpu_weight is not defined
+    - name: Reload systemd to apply the system.slice CPU weight
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+      become: true
+      when: system_slice_weight.changed or system_slice_weight_removed.changed
     # `kairos-agent` applies `grub_options` only at the first boot; see
     # `config.yml.j2`.  The tasks below write the same `extra_cmdline` GRUB
     # variable, so the arguments also apply to an installed node.  The tasks
