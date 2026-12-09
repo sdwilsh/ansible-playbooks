@@ -5,6 +5,8 @@ metadata:
   name: longhorn-encrypted
 allowVolumeExpansion: true
 parameters:
+  csi.storage.k8s.io/node-expand-secret-name: longhorn
+  csi.storage.k8s.io/node-expand-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-publish-secret-name: longhorn
   csi.storage.k8s.io/node-publish-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-stage-secret-name: longhorn
@@ -25,6 +27,8 @@ metadata:
   name: longhorn-encrypted-fast
 allowVolumeExpansion: true
 parameters:
+  csi.storage.k8s.io/node-expand-secret-name: longhorn
+  csi.storage.k8s.io/node-expand-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-publish-secret-name: longhorn
   csi.storage.k8s.io/node-publish-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-stage-secret-name: longhorn
@@ -46,6 +50,8 @@ metadata:
   name: longhorn-encrypted-replicated-database
 allowVolumeExpansion: true
 parameters:
+  csi.storage.k8s.io/node-expand-secret-name: longhorn
+  csi.storage.k8s.io/node-expand-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-publish-secret-name: longhorn
   csi.storage.k8s.io/node-publish-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-stage-secret-name: longhorn

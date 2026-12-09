@@ -5,6 +5,8 @@ metadata:
   name: cnpg-data-encrypted-storage
 allowVolumeExpansion: true
 parameters:
+  csi.storage.k8s.io/node-expand-secret-name: longhorn
+  csi.storage.k8s.io/node-expand-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-publish-secret-name: longhorn
   csi.storage.k8s.io/node-publish-secret-namespace: longhorn-system
   csi.storage.k8s.io/node-stage-secret-name: longhorn
