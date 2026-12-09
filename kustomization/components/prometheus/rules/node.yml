@@ -41,6 +41,16 @@ spec:
           for: 5m
           labels:
             severity: page
+        # Kairos mounts `/` and `/run/initramfs/cos-state` read-only.  Pods
+        # with user namespaces add read-only `/tmp/ovl-idmapped*` mounts for
+        # a short time.  SMART and Longhorn did not show a lost disk.
+        - alert: node-filesystem-read-only
+          annotations:
+            description: "{{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.node }} is read-only. The kernel usually does this after an I/O error; check the kernel log of the node."
+          expr: node_filesystem_readonly{fstype!="tmpfs",mountpoint!~"/|/run/initramfs/cos-state|/tmp/ovl-idmapped[0-9]+"} == 1
+          for: 5m
+          labels:
+            severity: page
         - alert: node-memory-available-low
           annotations:
             description: "{{ $labels.node }} has less than 5% of its memory available; the kernel is close to the OOM killer."
