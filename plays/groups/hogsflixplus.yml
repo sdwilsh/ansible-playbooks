@@ -172,6 +172,11 @@
           PublishPort=80:8080/tcp
           PublishPort=7359:7359/udp
           Volume=/etc/jellyfin-remote-proxy/config.yml:/usr/local/etc/jellyfin-remote-proxy/config.yml:Z
+
+          # The proxy exits when it cannot connect to Jellyfin.
+          [Service]
+          Restart=always
+          RestartSec=30s
         dest: /etc/containers/systemd/hfp-proxy.container
         mode: u=rw,g=r,o=r
         owner: root
