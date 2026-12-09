@@ -85,6 +85,7 @@ customDNS:
     7d2d-relic.tswn.us: 10.11.1.74
     dockerhub-proxy.hogs.tswn.us: 10.11.1.75
     enshrouded-relic.tswn.us: 10.11.1.76
+    syslog.hogs.tswn.us: 10.11.1.77
 
     # NO-WAN VLAN
     front-porch.camera.hogs.tswn.us: 10.67.0.12

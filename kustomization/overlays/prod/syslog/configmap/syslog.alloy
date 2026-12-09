@@ -1,0 +1,34 @@
+// Senders use RFC 5424 with octet counting over TCP.  The syslog-ng
+// `syslog()` driver does this, and TrueNAS uses that driver.  For a sender
+// that does not, see `unifi-syslog`.
+loki.source.syslog "default" {
+  listener {
+    address  = "0.0.0.0:514"
+    labels   = { job = "syslog" }
+    protocol = "tcp"
+  }
+
+  forward_to    = [loki.write.default.receiver]
+  relabel_rules = loki.relabel.default.rules
+}
+
+loki.relabel "default" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__syslog_message_hostname"]
+    target_label  = "hostname"
+  }
+
+  // Each application name makes a stream.  Admit a sender that runs a fixed
+  // set of services, or move this value to structured metadata.
+  rule {
+    source_labels = ["__syslog_message_app_name"]
+    target_label  = "app"
+  }
+
+  rule {
+    source_labels = ["__syslog_message_severity"]
+    target_label  = "severity"
+  }
+}

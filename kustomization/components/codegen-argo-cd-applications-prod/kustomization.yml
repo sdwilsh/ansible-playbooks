@@ -57,6 +57,7 @@ resources:
   - application/proton-mail.yml
   - application/redis.yml
   - application/stirling-pdf.yml
+  - application/syslog.yml
   - application/tandoor.yml
   - application/tdarr.yml
   - application/traefik.yml

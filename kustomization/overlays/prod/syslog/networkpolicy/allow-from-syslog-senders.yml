@@ -1,0 +1,19 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-syslog-senders-networkpolicy
+spec:
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.11.0.14/32 # chanttogreen.hogs.tswn.us, on SERVICES
+      ports:
+        - port: syslog
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: alloy
+      app.kubernetes.io/name: alloy
+  policyTypes:
+    - Ingress
