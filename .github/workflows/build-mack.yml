@@ -60,8 +60,7 @@ jobs:
       packages: write
 
     secrets:
-      next-signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
-      signing-key: ${{ secrets.SIGNING_SECRET }}
+      signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
 
     uses: ./.github/workflows/release-image.yml
 
@@ -93,8 +92,7 @@ jobs:
       packages: write
 
     secrets:
-      next-signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
-      signing-key: ${{ secrets.SIGNING_SECRET }}
+      signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
 
     uses: ./.github/workflows/release-image.yml
 
