@@ -6,9 +6,9 @@ namespace: forgejo-runners-privileged
 
 components:
   - ../../../components/limitrange-default-cpu-request
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.0.2
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-buildah?ref=kustomize-forgejo-runner@v1.0.2
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-docker?ref=kustomize-forgejo-runner@v1.0.2
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.0.3
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-buildah?ref=kustomize-forgejo-runner@v1.0.3
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-docker?ref=kustomize-forgejo-runner@v1.0.3
   - ../../../components/forgejo-runner-docker-daemon-mirror
   - ../../../components/forgejo-runner-registries-mirror
   - ../../../components/networkpolicy-allow-forgejo-connection-manager-to-api-server
