@@ -1,7 +1,14 @@
 ---
 reboot_test_command: systemctl is-active --quiet k3s-agent
 
+# Images and the Longhorn default disk use the same partition.  Longhorn
+# does not schedule a replica on a disk with less than 25% free, so the
+# kubelet removes unused images above 70% use.  The pod CIDR is a /24.
+k3s_common_kubelet_args:
+  - image-gc-high-threshold=70
+  - image-gc-low-threshold=60
+  - max-pods=200
 k3s_controlplane: false
-k3s_kubelet_args: []
+k3s_kubelet_args: "{{ k3s_common_kubelet_args }}"
 k3s_node_labels: []
 k3s_node_taints: []

@@ -59,7 +59,7 @@
 # with a model group sets a larger value in `host_vars`.
 k3s_system_reserved_memory: 512Mi
 
-k3s_kubelet_args:
+k3s_gpu_kubelet_args:
   # 4Gi gives the kubelet a margin of approximately four read intervals of
   # 10 seconds.
   #
@@ -78,6 +78,7 @@ k3s_kubelet_args:
   # The amdgpu driver is such a component.  The kubelet does not read GTT
   # pages, so the scheduler needs this value.
   - system-reserved=memory={{ k3s_system_reserved_memory }}
+k3s_kubelet_args: "{{ k3s_common_kubelet_args + k3s_gpu_kubelet_args }}"
 
 k3s_node_taints:
   - gpu=strixhalo:NoSchedule
