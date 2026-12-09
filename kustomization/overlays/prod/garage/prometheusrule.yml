@@ -26,3 +26,16 @@ spec:
           for: 15m
           labels:
             severity: warning
+        # The scrub count in the Garage UI is a lifetime total.  This metric
+        # starts at zero when Garage starts, and Garage exports it only after
+        # the first corrupt block.  The second term finds that new series.  It
+        # examines a full hour, so a short scrape gap does not cause an alert.
+        - alert: garage-block-corrupt
+          annotations:
+            description: "Garage on {{ $labels.instance }} read a corrupt data block in the last hour.  Garage moved the file to a .corrupted name and gets a good copy from a different node.  Examine the disk of that node."
+          expr: >-
+            sum by (instance) (increase(block_corruption_counter[1h])) > 0
+            or
+            sum by (instance) (block_corruption_counter unless max_over_time(block_corruption_counter[1h] offset 1h)) > 0
+          labels:
+            severity: warning
