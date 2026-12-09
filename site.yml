@@ -1,6 +1,6 @@
 ---
 - name: Most hosts
-  hosts: "all:!kairos:!pikvm"
+  hosts: "all:!kairos:!nas:!pikvm"
   become: true
   roles:
     - role: common-users

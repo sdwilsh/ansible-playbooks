@@ -11,6 +11,13 @@
 rules:
   - action: ssh_default
     all_users: true
+    host: chanttogreen.hogs.tswn.us
+    tools:
+      - "@fixed"
+      - -read_file
+      - -read_log_file
+  - action: ssh_default
+    all_users: true
     host: choros.tswn.us
     tools:
       - "@fixed"

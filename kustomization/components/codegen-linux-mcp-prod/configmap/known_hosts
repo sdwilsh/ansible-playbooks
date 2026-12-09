@@ -4,6 +4,7 @@
 # `ssh-keygen -lf known_hosts` here.  Then run
 # `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on each host.  Use a
 # console for that command, and not SSH.  Compare the two fingerprints.
+chanttogreen.hogs.tswn.us ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF6F72GGsjIcZTZRcXgSQecAZNOrohBwDbMyhVKPqh2P
 choros.tswn.us ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO/B72P4kY1fAHOKyXl0q618l9pWtEEkwj0WWoTLzvJX
 gpuworker01.hogs.tswn.us ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP7Dom4Xl16cxi8/T0XteH3wkZFNacCFeWBc1YG5TjcY
 gpuworker02.hogs.tswn.us ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2CXs5hxvwkNzQJnWvODQ02scajObpN//LL9oVzMMHI

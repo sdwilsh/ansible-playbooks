@@ -1,6 +1,6 @@
 ---
 - name: Setup ansible_distribution-based Groups
-  hosts: all:!bootc:!kairos:!pikvm
+  hosts: all:!bootc:!kairos:!nas:!pikvm
   gather_facts: true
   gather_subset:
     - "!all"

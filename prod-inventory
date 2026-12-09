@@ -18,6 +18,10 @@ hogsflixplus07.tswn.us ansible_host=10.11.2.37
 kvm01.hogs.tswn.us ansible_host=10.10.0.50
 kvm02.hogs.tswn.us ansible_host=10.10.0.51
 
+# TrueNAS manages this host.  `site.yml` and `plays/update.yml` skip it.
+[nas]
+chanttogreen.hogs.tswn.us ansible_host=10.10.0.14
+
 # A new host is in this group only while `plays/provision.yml` runs.
 # Remove it after.
 [provision]
@@ -53,6 +57,7 @@ kairos_prod
 
 [linux_mcp_hosts:children]
 kairos_prod
+nas
 rpi
 sos
 
