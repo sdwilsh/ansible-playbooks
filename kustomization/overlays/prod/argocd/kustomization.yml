@@ -58,6 +58,10 @@ patches:
     target:
       kind: NetworkPolicy
       name: allow-from-prometheus-networkpolicy
+  - path: patches/set_repo_server_resources.yml
+    target:
+      kind: Deployment
+      name: argocd-repo-server
   - path: patches/set_traefik_networkpolicy_port.yml
     target:
       kind: NetworkPolicy
