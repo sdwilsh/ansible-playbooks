@@ -20,7 +20,7 @@ The `scratchStorageClassName` value of the `forgejo-runner-site` ConfigMap, whic
 
 ## CPU Requests and `maxCapacity`
 
-`buildah`'s `workflow` container requests a full `cpu: "4"` so concurrent builds don't stack on and starve each other on one node. `maxCapacity: 2` caps how many can attempt to schedule at once — with `4` it regularly demanded more CPU (up to 16 cores) than the cluster had free, causing scheduling storms; `2` matches realistic sustained headroom.
+`buildah`'s `workflow` container requests `cpu: "1"` and has no CPU limit, so a build still uses each free core.  An earlier request of `cpu: "4"` kept jobs Pending on a busy cluster, because the `continuous-integration` priority class does not preempt other pods.  The runner then failed the job after its wait.  `maxCapacity: 2` caps how many jobs try to schedule at once.  When each job requested 4 cores, a value of `4` demanded up to 16 cores, which was more than the cluster had free.
 
 ## DNS and NetworkPolicy: Split by Trust Level
 
