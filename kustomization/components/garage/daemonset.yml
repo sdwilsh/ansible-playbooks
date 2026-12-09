@@ -7,6 +7,7 @@ metadata:
     app.kubernetes.io/name: garage
   name: garage-ds
 spec:
+  minReadySeconds: 30
   selector:
     matchLabels:
       app.kubernetes.io/instance: garage
@@ -29,6 +30,15 @@ spec:
               name: web-api
             - containerPort: 3903
               name: admin
+          # `/health` gives 503 until this node has a quorum for every partition.
+          # The rolling update then waits for each node to join again before it
+          # restarts the next node.
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: admin
+            periodSeconds: 10
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

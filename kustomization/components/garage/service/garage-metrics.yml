@@ -13,6 +13,9 @@ spec:
       port: 3903
       protocol: TCP
       targetPort: admin
+  # A pod is unready when quorum is lost.  The Garage alerts need the metrics
+  # of that pod most at that time.
+  publishNotReadyAddresses: true
   selector:
     app.kubernetes.io/instance: garage
     app.kubernetes.io/name: garage

@@ -16,6 +16,9 @@ spec:
       port: 3902
       protocol: TCP
       targetPort: s3-web
+  # Readiness only paces the rolling update.  Send traffic to an unready pod
+  # too: a partition with no quorum must not stop the other partitions.
+  publishNotReadyAddresses: true
   selector:
     app.kubernetes.io/instance: garage
     app.kubernetes.io/name: garage
