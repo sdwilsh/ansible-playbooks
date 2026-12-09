@@ -9,7 +9,7 @@ addressType: IPv4
 ports:
   - name: web
     protocol: TCP
-    port: 30186
+    port: 30190
 endpoints:
   - addresses:
       - 10.11.0.14 # chanttogreen.hogs.tswn.us

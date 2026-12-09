@@ -18,7 +18,7 @@ spec:
         - ipBlock:
             cidr: 10.10.0.14/32 # chanttogreen, nas-svc
     - ports:
-        - port: 30186
+        - port: 30190
           protocol: TCP
       to:
         - ipBlock:

@@ -7,4 +7,4 @@ spec:
   clusterIP: None
   ports:
     - name: web
-      port: 30186
+      port: 30190
