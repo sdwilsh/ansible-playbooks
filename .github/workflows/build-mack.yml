@@ -60,6 +60,7 @@ jobs:
       packages: write
 
     secrets:
+      next-signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
       signing-key: ${{ secrets.SIGNING_SECRET }}
 
     uses: ./.github/workflows/release-image.yml
@@ -71,6 +72,7 @@ jobs:
       description: Mack OS, a bootc-powered core operating system.
       highlight-packages: bootc kernel systemd
       image: mack
+      public-keys: images/mack/build_files/signing/etc/pki/containers
       release: ${{ fromJSON(needs.plan.outputs.release) }}
       verify-script: images/mack/verify-signature.sh
 
@@ -91,6 +93,7 @@ jobs:
       packages: write
 
     secrets:
+      next-signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
       signing-key: ${{ secrets.SIGNING_SECRET }}
 
     uses: ./.github/workflows/release-image.yml
@@ -100,4 +103,5 @@ jobs:
       context: images/mack
       description: Mack's build files, on top of kairos-fedora instead of fedora-bootc, for k3s cluster nodes.
       image: mack-kairos
+      public-keys: images/mack/build_files/signing/etc/pki/containers
       release: ${{ fromJSON(needs.plan.outputs.release) }}
