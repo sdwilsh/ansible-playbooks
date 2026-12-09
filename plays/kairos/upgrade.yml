@@ -22,6 +22,7 @@
     - name: Ensure configuration is up-to-date
       ansible.builtin.template:
         dest: /oem/90_custom.yaml
+        mode: "0640"
         src: templates/config.yml.j2
         validate: kairos-agent validate %s
       become: true
