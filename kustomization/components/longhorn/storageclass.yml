@@ -75,6 +75,12 @@ parameters:
   dataLocality: best-effort
   fromBackup: ""
   numberOfReplicas: "2"
+  recurringJobSelector: '[
+      {
+        "name":"no-backup",
+        "isGroup":true
+      }
+    ]'
 provisioner: driver.longhorn.io
 reclaimPolicy: Delete
 volumeBindingMode: WaitForFirstConsumer
@@ -91,6 +97,12 @@ parameters:
   diskSelector: ssd
   fromBackup: ""
   numberOfReplicas: "1"
+  recurringJobSelector: '[
+      {
+        "name":"no-backup",
+        "isGroup":true
+      }
+    ]'
 provisioner: driver.longhorn.io
 reclaimPolicy: Delete
 volumeBindingMode: WaitForFirstConsumer
