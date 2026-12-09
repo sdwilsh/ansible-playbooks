@@ -30,6 +30,10 @@ on:
         description: The image name.  It is also the Containerfile stage, the release tag prefix and the release notes component.
         required: true
         type: string
+      public-keys:
+        description: A directory of public keys.  The release checks that each key made a new-format signature.
+        required: false
+        type: string
       release:
         description: True when this run publishes a release.  A false value builds the image and publishes nothing.
         required: true
@@ -40,6 +44,9 @@ on:
         required: false
         type: string
     secrets:
+      next-signing-key:
+        description: A second private key that also signs the image.  Use it during a key rotation.
+        required: false
       signing-key:
         description: The private key that signs the image.
         required: false
@@ -277,12 +284,29 @@ jobs:
       - name: Sign container image
         env:
           COSIGN_EXPERIMENTAL: false
+          COSIGN_NEXT_PRIVATE_KEY: ${{ secrets.next-signing-key }}
           COSIGN_PRIVATE_KEY: ${{ secrets.signing-key }}
           DIGEST: ${{ steps.index.outputs.digest }}
         # Hosts read only the legacy .sig signature, so sign in both formats.
         run: |
-          cosign sign -y --recursive --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${DIGEST}"
-          cosign sign -y --recursive --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${DIGEST}"
+          for key in COSIGN_PRIVATE_KEY COSIGN_NEXT_PRIVATE_KEY; do
+            if [[ -z "${!key}" ]]; then
+              continue
+            fi
+            cosign sign -y --recursive --key "env://${key}" "${IMAGE}@${DIGEST}"
+            cosign sign -y --recursive --new-bundle-format=false --use-signing-config=false --key "env://${key}" "${IMAGE}@${DIGEST}"
+          done
+
+      - name: Verify the new-format signature of each key
+        env:
+          DIGEST: ${{ steps.index.outputs.digest }}
+          PUBLIC_KEYS: ${{ inputs.public-keys }}
+        if: ${{ inputs.public-keys != '' }}
+        run: |
+          for key in "${PUBLIC_KEYS}"/*.pub; do
+            echo "Checking the new-format signature of $(basename "${key}")..."
+            cosign verify --key "${key}" --new-bundle-format=true "${IMAGE}@${DIGEST}" > /dev/null
+          done
 
       # cosign deprecates the legacy flags.  If hosts cannot verify the
       # signature, this step fails the release before latest moves.
