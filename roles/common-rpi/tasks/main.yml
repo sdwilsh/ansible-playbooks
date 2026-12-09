@@ -1,5 +1,3 @@
 ---
 # tasks file for common-rpi
 - ansible.builtin.import_tasks: "config.yml"
-- ansible.builtin.import_tasks: "cm4io-fan.yml"
-  when: common_rpi__cm4io_fan | length
