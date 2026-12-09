@@ -11,7 +11,11 @@ spec:
         - alert: container-oom-killed
           annotations:
             description: "The OOM killer stopped the container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }}.  The container used more memory than its limit."
-          expr: kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+          # The last termination reason stays until the next termination.  The
+          # restart count limits the alert to a kill in the last 15 minutes.
+          expr: >-
+            kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+            and on (namespace, pod, container) increase(kube_pod_container_status_restarts_total[15m]) > 0
           for: 1m
           labels:
             severity: page
