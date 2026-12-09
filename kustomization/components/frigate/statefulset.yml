@@ -51,7 +51,7 @@ spec:
               devic.es/quicksync: 1
             requests:
               cpu: 500m
-              memory: 1Gi
+              memory: 2560Mi
               devic.es/coraltpu: 1
               devic.es/quicksync: 1
           securityContext:
