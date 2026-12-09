@@ -48,4 +48,8 @@ galaxy_info:
     #       Maximum 20 tags per role.
 
 dependencies:
-  - "nickjj.docker"
+  # community.docker.docker_compose_v2 needs PyYAML in the docker virtualenv.
+  - role: "nickjj.docker"
+    vars:
+      docker__pip_packages:
+        - name: "PyYAML"
