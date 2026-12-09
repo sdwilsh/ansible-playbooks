@@ -30,7 +30,7 @@ spec:
               memory: 10Mi
             limits:
               cpu: 50m
-              memory: 20Mi
+              memory: 32Mi
           ports:
             - containerPort: 8080
               name: http
