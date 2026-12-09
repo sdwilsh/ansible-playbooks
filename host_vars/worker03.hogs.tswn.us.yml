@@ -9,3 +9,9 @@ common__ip_addresses:
 
 kairos__disks_to_format:
   - /dev/sda
+
+# On the AMD SATA controller (1022:43f6), an IOMMU page fault during NCQ
+# writes stopped the link to the SSD.  Only a reboot made the SSD
+# available again.  ata1 is the SSD port.
+kairos__extra_cmdline:
+  - libata.force=1:noncq
