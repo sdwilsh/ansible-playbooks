@@ -51,12 +51,6 @@ spec:
               readOnly: true
             - mountPath: /plugins-storage
               name: traefik-plugins-storage
-            - name: wildcard-hogs-tswn-us
-              mountPath: /certs/wildcard-hogs-tswn-us
-              readOnly: true
-            - name: wildcard-tswn-us
-              mountPath: /certs/wildcard-tswn-us
-              readOnly: true
       volumes:
         - name: crowdsec-credentials-config
           secret:
@@ -69,10 +63,4 @@ spec:
           name: traefik-config
         - emptyDir: {}
           name: traefik-plugins-storage
-        - name: wildcard-hogs-tswn-us
-          secret:
-            secretName: wildcard-hogs-tswn-us-secret
-        - name: wildcard-tswn-us
-          secret:
-            secretName: wildcard-tswn-us-secret
 

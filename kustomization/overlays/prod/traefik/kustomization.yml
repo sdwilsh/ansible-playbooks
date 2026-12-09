@@ -72,3 +72,4 @@ resources:
   - service/traefik-ci-choros.yml
   - service/traefik-ci.yml
   - service/traefik.yml
+  - tlsstore.yml
