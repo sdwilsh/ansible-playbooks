@@ -18,6 +18,10 @@ hogsflixplus07.tswn.us ansible_host=10.11.2.37
 kvm01.hogs.tswn.us ansible_host=10.10.0.50
 kvm02.hogs.tswn.us ansible_host=10.10.0.51
 
+# A new host is in this group only while `plays/provision.yml` runs.
+# Remove it after.
+[provision]
+
 [rpi]
 monitor.house.gem.hogs.tswn.us ansible_host=10.117.0.24
 

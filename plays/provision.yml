@@ -1,5 +1,5 @@
 ---
-- hosts: all
+- hosts: provision
   become: true
   roles:
     - role: "common"

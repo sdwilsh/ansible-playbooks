@@ -4,7 +4,7 @@
 
 ## Do the Provision
 
-1) Create or modify an inventory file with the hostname in it
+1) Add the hostname to `prod-inventory`, and to its `[provision]` group
 2) Connect to the machine with the provision account (adds this to known hosts):
 
 ```
@@ -20,5 +20,7 @@ ansible-playbook \
     --ask-become-pass \
     --ssh-common-args="-o PasswordAuthentication=yes"
 ```
+
+3) Remove the hostname from the `[provision]` group.
 
 Note: The user `provision` will be removed automatically when the `common` role is run not as that user.
