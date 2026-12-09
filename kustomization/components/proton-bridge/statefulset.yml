@@ -35,6 +35,9 @@ spec:
             limits:
               cpu: 2000m
               memory: 2Gi
+            requests:
+              cpu: 100m
+              memory: 512Mi
           securityContext:
             allowPrivilegeEscalation: false
             # socat binds ports 25 and 143.
