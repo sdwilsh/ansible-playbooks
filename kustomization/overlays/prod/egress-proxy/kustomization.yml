@@ -4,6 +4,7 @@ kind: Kustomization
 
 components:
   - ../../../components/codegen-egress-proxy-prod
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-allow-to-internet
   - ../../../components/networkpolicy-deny-all

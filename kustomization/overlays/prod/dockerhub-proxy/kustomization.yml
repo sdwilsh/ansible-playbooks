@@ -4,6 +4,7 @@ kind: Kustomization
 
 components:
   - ../../../components/dockerhub-proxy
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-allow-to-internet
   - ../../../components/networkpolicy-allow-within-this-namespace

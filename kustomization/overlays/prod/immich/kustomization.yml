@@ -6,6 +6,7 @@ components:
   - ../../../components/cnpg-backup
   - ../../../components/cnpg-podmonitor
   - ../../../components/immich
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-from-cnpg-operator
   - ../../../components/networkpolicy-allow-from-prometheus
   - ../../../components/networkpolicy-allow-from-prometheus-to-cnpg-cluster

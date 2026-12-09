@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: forgejo-runners-privileged
 
 components:
+  - ../../../components/limitrange-default-cpu-request
   - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.0.2
   - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-buildah?ref=kustomize-forgejo-runner@v1.0.2
   - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-docker?ref=kustomize-forgejo-runner@v1.0.2

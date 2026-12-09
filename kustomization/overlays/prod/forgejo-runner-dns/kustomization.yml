@@ -6,6 +6,7 @@ namespace: forgejo-runner-dns
 
 components:
   - ../../../components/coredns
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-coredns-to-internet
   - ../../../components/networkpolicy-allow-from-forgejo-runners-to-forgejo-runner-dns
   - ../../../components/networkpolicy-deny-all

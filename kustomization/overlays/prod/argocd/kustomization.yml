@@ -4,6 +4,7 @@ kind: Kustomization
 
 components:
   - ../../../components/argo-cd
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-from-prometheus
   - ../../../components/networkpolicy-allow-from-traefik
   - ../../../components/networkpolicy-allow-to-api-server

@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 components:
+  - ../../../components/limitrange-default-cpu-request
   - https://github.com/marinatedconcrete/config/kustomization/components/factorio?ref=kustomize-factorio@v1.0.0
   - ../../../components/networkpolicy-allow-from-choros
   - ../../../components/networkpolicy-allow-from-home-vlan

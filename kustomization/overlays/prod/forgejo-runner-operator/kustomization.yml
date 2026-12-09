@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: forgejo-runner-operator
 
 components:
+  - ../../../components/limitrange-default-cpu-request
   - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/operator?ref=kustomize-forgejo-runner@v1.0.2
   - ../../../components/networkpolicy-allow-from-api-server
   - ../../../components/networkpolicy-allow-to-coredns

@@ -5,6 +5,7 @@ kind: Kustomization
 components:
   - ../../../components/authelia
   - ../../../components/cnpg-backup
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/lldap
   - ../../../components/networkpolicy-allow-from-cnpg-operator
   - ../../../components/networkpolicy-allow-from-prometheus

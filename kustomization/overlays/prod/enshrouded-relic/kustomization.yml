@@ -4,6 +4,7 @@ kind: Kustomization
 
 components:
   - ../../../components/enshrouded
+  - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-from-home-vlan
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-deny-all
