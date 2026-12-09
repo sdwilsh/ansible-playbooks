@@ -2,6 +2,11 @@
 apiVersion: redis.redis.opstreelabs.in/v1beta2
 kind: RedisReplication
 metadata:
+  # The operator copies these labels to the claim template.
+  labels:
+    recurring-job-group.longhorn.io/default: disabled
+    recurring-job-group.longhorn.io/no-backup: enabled
+    recurring-job.longhorn.io/source: enabled
   name: authelia-redis-replication
 spec:
   affinity:
