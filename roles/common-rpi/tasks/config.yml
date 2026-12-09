@@ -9,6 +9,23 @@
     config_path: "/boot/firmware/config.txt"
   when: ansible_lsb.release != "20.04"
 
+# piboot-try keeps the boot files in current/ and tries an update from new/.
+# It writes current/state when it moves the files there.
+- name: "Check if piboot-try manages /boot/firmware"
+  ansible.builtin.stat:
+    path: "/boot/firmware/current/state"
+  register: "common_rpi__piboot_state"
+- name: "Keep the initramfs small"
+  ansible.builtin.copy:
+    content: |
+      # The Pi boot partition holds two boot sets for piboot-try A/B boot.
+      MODULES=dep
+    dest: "/etc/initramfs-tools/conf.d/piboot-size.conf"
+    group: "root"
+    mode: "u=rw,g=r,o=r"
+    owner: "root"
+  when: common_rpi__piboot_state.stat.exists
+
 - name: "Setup {{ config_path }}"
   ansible.builtin.template:
     dest: "{{ config_path }}"

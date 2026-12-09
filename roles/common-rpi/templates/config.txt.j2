@@ -2,11 +2,24 @@
 #
 # See https://www.raspberrypi.com/documentation/computers/config_txt.html
 
+{% if common_rpi__piboot_state.stat.exists %}
+[all]
+os_prefix=current/
+
+[tryboot]
+os_prefix=new/
+
+{% endif %}
 [all]
 kernel=vmlinuz
 cmdline=cmdline.txt
 initramfs initrd.img followkernel
 
+{% if common_rpi__piboot_state.stat.exists %}
+# piboot-try adds the watchdog for tryboot.
+dtparam=watchdog=on
+
+{% endif %}
 # Disable wifi, bluetooth
 dtoverlay=disable-wifi
 dtoverlay=disable-bt
