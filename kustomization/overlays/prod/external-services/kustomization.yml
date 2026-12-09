@@ -8,7 +8,6 @@ components:
 namespace: external-svc
 resources:
   - namespace.yml
-  - endpointslice/garage-admin.yml
   - endpointslice/homeassistant.yml
   - endpointslice/musicassistant.yml
   - endpointslice/nas.yml
@@ -16,7 +15,6 @@ resources:
   - ingress/external-services.yml
   - ingress/musicassistant.yml
   - middleware/musicassistant.yml
-  - service/garage-admin.yml
   - service/homeassistant.yml
   - service/musicassistant.yml
   - service/nas.yml

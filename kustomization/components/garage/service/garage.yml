@@ -8,6 +8,10 @@ metadata:
   name: garage
 spec:
   ports:
+    - name: admin
+      port: 3903
+      protocol: TCP
+      targetPort: admin
     - name: s3-api
       port: 3900
       protocol: TCP

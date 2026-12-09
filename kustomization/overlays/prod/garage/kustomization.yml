@@ -12,7 +12,7 @@ configMapGenerator:
       - configmap/garage/garage.toml
 namespace: garage
 patches:
-  - path: patches/garage/add_rpc_secret.yml
+  - path: patches/garage/add_secrets.yml
     target:
       kind: DaemonSet
       name: garage-ds

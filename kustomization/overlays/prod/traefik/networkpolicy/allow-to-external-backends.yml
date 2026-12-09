@@ -18,11 +18,18 @@ spec:
         - ipBlock:
             cidr: 10.10.0.14/32 # chanttogreen, nas-svc
     - ports:
-        - port: 30190
+        - port: 3903
           protocol: TCP
       to:
+        # Garage uses the host network and runs on each of these nodes.
         - ipBlock:
-            cidr: 10.11.0.14/32 # chanttogreen, garage-admin-svc
+            cidr: 10.11.0.101/32 # node01
+        - ipBlock:
+            cidr: 10.11.0.104/32 # worker01
+        - ipBlock:
+            cidr: 10.11.0.105/32 # worker02
+        - ipBlock:
+            cidr: 10.11.0.106/32 # worker03
     - ports:
         - port: 9981
           protocol: TCP
