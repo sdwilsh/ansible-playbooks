@@ -36,6 +36,7 @@ spec:
               memory: 8Gi
             requests:
               cpu: 500m
+              memory: 2Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
