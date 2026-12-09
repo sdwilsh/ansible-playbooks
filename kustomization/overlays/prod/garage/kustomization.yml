@@ -27,3 +27,4 @@ patches:
 resources:
   - ingress.yml
   - namespace.yml
+  - prometheusrule.yml

@@ -1,0 +1,26 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: garage-rules
+spec:
+  groups:
+    - name: garage
+      rules:
+        # Garage writes need a quorum of the replicas of a partition.  When
+        # Garage cannot get one, it returns 503.  The CNPG backups, the WAL
+        # archive and the Loki chunks then fail.
+        - alert: garage-s3-unavailable
+          annotations:
+            description: "Garage returned {{ $value | humanize }} S3 503 errors in the last 10 minutes.  Writes cannot get a quorum, so backups, WAL archiving and Loki chunks fail."
+          expr: sum(increase(api_s3_error_counter{status_code="503"}[10m])) > 10
+          for: 5m
+          labels:
+            severity: page
+        - alert: garage-node-disconnected
+          annotations:
+            description: "Garage node {{ $labels.id }} in zone {{ $labels.role_zone }} has been disconnected from the cluster for 15 minutes.  Its partitions have one less replica."
+          expr: min by (id, role_zone) (cluster_layout_node_connected) == 0
+          for: 15m
+          labels:
+            severity: warning
