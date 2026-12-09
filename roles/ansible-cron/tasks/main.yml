@@ -119,4 +119,4 @@
     user: ansible
     special_time: "{% if ansible_cron__interval %}{{ ansible_cron__interval }}{% else %}hourly{% endif %}"
     state: present
-  when: ansible_cron__interval
+  when: ansible_cron__interval is truthy
