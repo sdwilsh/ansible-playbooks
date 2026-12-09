@@ -31,7 +31,7 @@ spec:
   privateKey:
     algorithm: ECDSA
     rotationPolicy: Never
-    size: 256
+    size: 384
   secretName: hive-hub-iron-proxy-root-ca-secret
   usages:
     - cert sign

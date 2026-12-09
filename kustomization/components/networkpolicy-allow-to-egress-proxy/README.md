@@ -110,7 +110,7 @@ spec:
     name: <instance>-iron-proxy-ca-clusterissuer
   privateKey:
     algorithm: ECDSA
-    size: 256
+    size: 384
   secretName: egress-proxy-ca-secret
   uris:
     - urn:hogs.tswn.us:egress-proxy-ca:<instance>
