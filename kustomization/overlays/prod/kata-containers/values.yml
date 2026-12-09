@@ -28,3 +28,32 @@ shims:
       # `kata-qemu-oom-kill` alert before you lower this value.
       overhead:
         memory: 768Mi
+  clh-runtime-rs:
+    enabled: true
+    runtimeClass:
+      overhead:
+        memory: 768Mi
+
+customRuntimes:
+  enabled: true
+  runtimes:
+    clh-disk-limited:
+      baseConfig: clh-runtime-rs
+      dropIn: |
+        [hypervisor.clh]
+        disk_rate_limiter_bw_max_rate = 52428800
+        disk_rate_limiter_ops_max_rate = 500
+      runtimeClass: |
+        apiVersion: node.k8s.io/v1
+        kind: RuntimeClass
+        metadata:
+          labels:
+            app.kubernetes.io/managed-by: kata-deploy
+          name: kata-clh-disk-limited
+        handler: kata-clh-disk-limited
+        overhead:
+          podFixed:
+            memory: 768Mi
+        scheduling:
+          nodeSelector:
+            katacontainers.io/kata-runtime: "true"
