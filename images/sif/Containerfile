@@ -1,6 +1,6 @@
 # The commit is the commit of the tag `GUFO_VERSION`.  Renovate changes both lines.
-ARG GUFO_VERSION=v0.39.0
-ARG GUFO_COMMIT=ca42c1761cc900cd823961e58d9c02ee9bf86133
+ARG GUFO_VERSION=v0.41.0
+ARG GUFO_COMMIT=06aea4c2a05a199eb053e10a14ec6ee4b858673f
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS builder
 
@@ -31,12 +31,6 @@ ARG GUFO_COMMIT
 ARG GUFO_FLAKE_REF=github:gufo-org/gufo/${GUFO_COMMIT}
 # A build can limit nix, for example `NIX_CONFIG="max-jobs = 1"`.
 ARG NIX_CONFIG=""
-# The DeepSeek V4.1 Flash extension.  Renovate changes the tag line and the
-# commit line together.  The release must accept the extension API of
-# `GUFO_VERSION`, or the check in the last stage stops the build.
-ARG DS41_URL=https://github.com/franzmoca/ds41-gufo-extension
-ARG DS41_VERSION=v0.7.0
-ARG DS41_REV=235c69c58511f8053d11a1f8cf68f6b5d85c7060
 # The expression sets the release version.  The flake accepts only X.Y.Z in `version.txt`.
 # `bin/gufo` is a wrapper script.  The ELF is `bin/.gufo-wrapped`, so the
 # library checks read that file and must find `libamdhip64`.
@@ -48,8 +42,7 @@ RUN { echo "experimental-features = nix-command flakes"; \
     } >> /etc/nix/nix.conf \
   && nix build --out-link /gufo-result --expr " \
        (builtins.getFlake \"${GUFO_FLAKE_REF}\").packages.x86_64-linux.default.override { \
-         releaseVersion = \"${GUFO_VERSION#v}\"; \
-         extensions = [ (builtins.fetchGit { url = \"${DS41_URL}\"; rev = \"${DS41_REV}\"; }).outPath ]; }" \
+         releaseVersion = \"${GUFO_VERSION#v}\"; }" \
   && LD_TRACE_LOADED_OBJECTS=1 /gufo-result/bin/.gufo-wrapped | grep -q libamdhip64 \
   && ! LD_TRACE_LOADED_OBJECTS=1 /gufo-result/bin/.gufo-wrapped | grep 'not found'
 
