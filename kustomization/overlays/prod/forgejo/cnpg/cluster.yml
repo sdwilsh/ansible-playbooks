@@ -44,6 +44,8 @@ spec:
         # existing, non-empty archive path for that name.
         serverName: forgejo-pg-cluster-2026-08-18
   postgresql:
+    parameters:
+      max_slot_wal_keep_size: 4GB
     synchronous:
       failoverQuorum: true
       method: any

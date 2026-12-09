@@ -26,6 +26,8 @@ spec:
       parameters:
         barmanObjectName: garage-objectstore
   postgresql:
+    parameters:
+      max_slot_wal_keep_size: 2GB
     synchronous:
       failoverQuorum: true
       method: any

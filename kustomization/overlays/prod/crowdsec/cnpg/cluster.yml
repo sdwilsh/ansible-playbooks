@@ -35,6 +35,9 @@ spec:
       name: barman-cloud.cloudnative-pg.io
       parameters:
         barmanObjectName: garage-objectstore
+  postgresql:
+    parameters:
+      max_slot_wal_keep_size: 2GB
   primaryUpdateMethod: switchover
   primaryUpdateStrategy: unsupervised
   priorityClassName: critical-application-infra

@@ -31,6 +31,8 @@ spec:
       parameters:
         barmanObjectName: garage-objectstore
   postgresql:
+    parameters:
+      max_slot_wal_keep_size: 2GB
     synchronous:
       # Without a standby, writes continue.  A failover then needs only the
       # standbys that are available.

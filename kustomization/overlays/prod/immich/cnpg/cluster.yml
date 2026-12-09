@@ -41,6 +41,8 @@ spec:
         image:
           reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1@sha256:bdea43bed2a414e21bbf71767bf6f0739747ac480b267b51772dc214ac28dcb3
         name: vchord
+    parameters:
+      max_slot_wal_keep_size: 2GB
     shared_preload_libraries:
       - vchord
     synchronous:
