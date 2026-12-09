@@ -11,7 +11,7 @@ spec:
         - alert: bifrost-down
           annotations:
             description: "The model gateway has no available replica for more than 5 minutes!  Every unattended agent run that needs a model fails until it returns."
-          expr: kube_deployment_status_replicas_available{exported_namespace="bifrost"} == 0
+          expr: kube_deployment_status_replicas_available{namespace="bifrost"} == 0
           for: 5m
           labels:
             severity: page

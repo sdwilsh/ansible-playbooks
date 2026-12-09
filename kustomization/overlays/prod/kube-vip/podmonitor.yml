@@ -5,7 +5,8 @@ metadata:
   name: kube-vip-podmonitor
 spec:
   podMetricsEndpoints:
-    - path: /metrics
+    - honorLabels: true
+      path: /metrics
       port: metrics
   selector:
     matchExpressions:

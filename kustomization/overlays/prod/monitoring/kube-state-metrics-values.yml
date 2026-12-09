@@ -17,6 +17,7 @@ priorityClassName: application-infra
 prometheus:
   monitor:
     enabled: true
+    honorLabels: true
 
 resources:
   limits:

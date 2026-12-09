@@ -10,7 +10,7 @@ spec:
       rules:
         - alert: container-oom-killed
           annotations:
-            description: "The OOM killer stopped the container {{ $labels.exported_container }} in {{ $labels.exported_namespace }}/{{ $labels.exported_pod }}.  The container used more memory than its limit."
+            description: "The OOM killer stopped the container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }}.  The container used more memory than its limit."
           expr: kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
           for: 1m
           labels:

@@ -11,20 +11,20 @@ spec:
         # lease does not renew.  Page only for a service with a ready endpoint.
         - alert: kube-vip-lease-stale
           annotations:
-            description: "kube-vip lease {{ $labels.lease }} in {{ $labels.exported_namespace }} hasn't renewed in 120s — its VIP is probably not being advertised."
+            description: "kube-vip lease {{ $labels.lease }} in {{ $labels.namespace }} hasn't renewed in 120s — its VIP is probably not being advertised."
           expr: |
             label_replace(
               time() - kube_lease_renew_time{lease=~"kubevip-.*"} > 120,
-              "exported_service", "$1", "lease", "kubevip-(.+)"
+              "service", "$1", "lease", "kubevip-(.+)"
             )
-            and on (exported_namespace, exported_service)
+            and on (namespace, service)
             kube_service_spec_type{type="LoadBalancer"}
-            and on (exported_namespace, exported_service)
+            and on (namespace, service)
             label_replace(
-              count by (exported_namespace, endpointslice) (
+              count by (namespace, endpointslice) (
                 kube_endpointslice_endpoints{ready="true"}
               ),
-              "exported_service", "$1", "endpointslice", "(.+)-[a-z0-9]{5}"
+              "service", "$1", "endpointslice", "(.+)-[a-z0-9]{5}"
             )
           for: 2m
           labels:
@@ -35,29 +35,29 @@ spec:
         # so `kube-vip-lease-stale` cannot find it.
         - alert: kube-vip-service-unmanaged
           annotations:
-            description: "kube-vip runs no election loop for {{ $labels.exported_service }} in {{ $labels.exported_namespace }} — its VIP is not advertised."
+            description: "kube-vip runs no election loop for {{ $labels.service }} in {{ $labels.namespace }} — its VIP is not advertised."
           expr: |
             (
               kube_service_spec_type{type="LoadBalancer"}
-              unless on (exported_namespace, exported_service)
+              unless on (namespace, service)
               label_replace(
                 kube_vip_service_election_loops,
-                "exported_service", "$1", "name", "(.+)"
+                "service", "$1", "name", "(.+)"
               )
             )
-            and on (exported_namespace, exported_service)
+            and on (namespace, service)
             label_replace(
-              count by (exported_namespace, endpointslice) (
+              count by (namespace, endpointslice) (
                 kube_endpointslice_endpoints{ready="true"}
               ),
-              "exported_service", "$1", "endpointslice", "(.+)-[a-z0-9]{5}"
+              "service", "$1", "endpointslice", "(.+)-[a-z0-9]{5}"
             )
           for: 5m
           labels:
             severity: page
         - alert: kube-vip-election-loop-leak
           annotations:
-            description: "{{ $labels.name }} in {{ $labels.exported_namespace }} has more than one active election loop."
+            description: "{{ $labels.name }} in {{ $labels.namespace }} has more than one active election loop."
           expr: kube_vip_service_election_loops > 1
           for: 5m
           labels:
@@ -67,7 +67,7 @@ spec:
         - alert: kube-vip-control-plane-lease-stale
           annotations:
             description: "kube-vip lease plndr-cp-lock hasn't renewed in 60s.  Either the API server is down, or no node advertises its VIP 10.11.0.100."
-          expr: time() - kube_lease_renew_time{exported_namespace="kube-vip", lease="plndr-cp-lock"} > 60
+          expr: time() - kube_lease_renew_time{namespace="kube-vip", lease="plndr-cp-lock"} > 60
           for: 2m
           labels:
             severity: page
