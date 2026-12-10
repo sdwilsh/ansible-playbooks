@@ -72,6 +72,9 @@ spec:
                 # These hosts are behind Traefik in the cluster.
                 - name: NO_PROXY
                   value: bifrost.tswn.us,code.tswn.us,tdarr-svc.tdarr
+                # The log stamps each line in this zone.
+                - name: TZ
+                  value: America/Los_Angeles
                 # disc-ripper reads its keys from $XDG_CONFIG_HOME/disc-tagger.
                 - name: XDG_CONFIG_HOME
                   value: /secrets
