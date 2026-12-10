@@ -34,10 +34,17 @@ spec:
           expr: increase(smartctl_device_media_errors[1h]) > 0
           labels:
             severity: page
+        # An NVMe drive reports its own warning limit.  The alert fires 5 °C
+        # below that limit.  A SATA drive reports no limit, so it uses 60 °C.
         - alert: smart-temperature-high
           annotations:
-            description: "{{ $labels.device }} on {{ $labels.node }} is running at {{ $value }}°C."
-          expr: smartctl_device_temperature{temperature_type="current"} > 60
+            description: "{{ $labels.device }} on {{ $labels.node }} is running at {{ $value }}°C, near its temperature limit."
+          expr: >-
+            smartctl_device_temperature{temperature_type="current"}
+              > ignoring (temperature_type) (smartctl_device_temperature{temperature_type="op_limit_max"} - 5)
+            or
+            smartctl_device_temperature{temperature_type="current"} > 60
+              unless ignoring (temperature_type) smartctl_device_temperature{temperature_type="op_limit_max"}
           for: 15m
           labels:
             severity: warning
