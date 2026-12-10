@@ -1,3 +1,9 @@
+# Unlock the vault
+
+The vault password is in Proton Pass.  On the host, log in with `pass-cli login`.
+The devcontainer runs `scripts/unlock-vault.sh` on the host when it starts.  If
+that fails, run the script again on the host.
+
 # Provision a new host
 
 ## Prerequisites

@@ -23,6 +23,10 @@
     },
     "features": {
     },
+    "initializeCommand": "scripts/unlock-vault.sh || echo 'Could not unlock the vault.  Run scripts/unlock-vault.sh on the host.' >&2",
+    "mounts": [
+        "type=bind,source=${localEnv:XDG_RUNTIME_DIR:/tmp}/ansible-playbooks-vault,target=/run/ansible-vault,readonly"
+    ],
     "portsAttributes": {
         "3000": {
             "label": "OpenPubkey SSH",
