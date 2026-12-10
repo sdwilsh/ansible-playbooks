@@ -52,6 +52,7 @@ spec:
               command:
                 - /app/lldap
                 - healthcheck
+            timeoutSeconds: 5
           name: lldap
           ports:
             - name: web
@@ -67,6 +68,11 @@ spec:
                 - healthcheck
             initialDelaySeconds: 5
             periodSeconds: 15
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
           startupProbe:
             exec:
               command:
