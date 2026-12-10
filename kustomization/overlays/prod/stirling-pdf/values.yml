@@ -29,3 +29,19 @@ ingress:
       path: /
 
 priorityClassName: application
+
+# The chart has no startup probe.  On a busy node, a start can take more than
+# 45 s, and the default liveness probe restarts the container before that.
+# On a busy node, the page can also take more than the default 1 s.
+probes:
+  liveness:
+    initialDelaySeconds: 180
+    timeoutSeconds: 5
+
+# Without a request the pod is BestEffort and gets almost no CPU when tdarr
+# uses the node.  The CPU request is above the 7-day p99 (35m), and the
+# memory request is near the 7-day median.
+resources:
+  requests:
+    cpu: 100m
+    memory: 1Gi
