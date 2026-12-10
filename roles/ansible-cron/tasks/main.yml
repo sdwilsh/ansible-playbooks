@@ -92,6 +92,7 @@
       pip install -r requirements.txt
 
       export ANSIBLE_LOG_PATH=/var/log/ansible.log
+      export ANSIBLE_VAULT_PASSWORD_FILE=/src/ansible-playbooks/.ansible_vault_password
 
       /usr/bin/logger -p user.notice -t ansible-cron -- "Installing collections"
       ansible-galaxy collection install --force -U -p .ansible/collections/ -r requirements.yml
