@@ -23,12 +23,9 @@ EVERYTHING: tuple[str, ...] = (
     ".github/workflows/devcontainer-ci.yml",
 )
 
-# No job reads these paths.  A change to them alone selects no job.  The two
-# workflows run on their own triggers.
+# No job reads these paths.  A change to them alone selects no job.
 IGNORED: tuple[str, ...] = (
     "**/*.md",
-    ".github/workflows/cloudflare-ip-update.yml",
-    ".github/workflows/kairos-upgrade-order.yml",
     ".vscode/**",
 )
 
@@ -97,12 +94,15 @@ TABLE: dict[str, tuple[str, ...]] = {
         "images/nut-shutdown-agent/**",
     ),
     "renovate-validate": ("renovate.json",),
+    # `actionlint` reads every workflow.
     "shell-docker-lint": (
         "**/*.sh",
         "**/*Containerfile*",
         "**/justfile",
+        ".github/actionlint.yaml",
         ".github/scripts/next-calver-version.sh",
         ".github/scripts/test-next-calver-version.sh",
+        ".github/workflows/*.yml",
         ".hadolint.yaml",
     ),
     # The sif test starts each production model list.

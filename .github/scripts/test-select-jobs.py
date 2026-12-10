@@ -70,8 +70,15 @@ CASES: dict[str, tuple[list[str], set[str]]] = {
         [".github/scripts/next-calver-version.sh"],
         {"devcontainer", "mack", "shell-docker-lint"},
     ),
-    "release workflow": ([".github/workflows/release-image.yml"], {"mack"}),
-    "image workflow": ([".github/workflows/build-sif.yml"], {"sif"}),
+    "release workflow": (
+        [".github/workflows/release-image.yml"],
+        {"devcontainer", "mack", "shell-docker-lint"},
+    ),
+    "image workflow": (
+        [".github/workflows/build-sif.yml"],
+        {"devcontainer", "shell-docker-lint", "sif"},
+    ),
+    "actionlint config": ([".github/actionlint.yaml"], {"devcontainer", "shell-docker-lint"}),
     "local-llm model list": (
         ["kustomization/overlays/prod/local-llm/group-b/configmap/models.txt"],
         {"devcontainer", "kustomize-build", "sif"},
@@ -85,7 +92,10 @@ CASES: dict[str, tuple[list[str], set[str]]] = {
         [".github/scripts/select-jobs.py"],
         CONTAINER | IMAGES | {"devcontainer"},
     ),
-    "unrelated workflow": ([".github/workflows/cloudflare-ip-update.yml"], set()),
+    "workflow with its own trigger": (
+        [".github/workflows/cloudflare-ip-update.yml"],
+        {"devcontainer", "shell-docker-lint"},
+    ),
     "two groups": (
         ["plays/k8s/scale-down.yml", "images/sif/Containerfile"],
         {"ansible", "devcontainer", "shell-docker-lint", "sif"},

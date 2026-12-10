@@ -294,7 +294,7 @@ jobs:
           run: just renovate-validate
 
   shell-docker-lint:
-    name: Lint the shell, Docker and just files
+    name: Lint the shell, Docker, just, and workflow files
 
     if: ${{ needs.changes.outputs.shell-docker-lint == 'true' }}
 
@@ -310,6 +310,7 @@ jobs:
       - uses: ./.github/actions/devcontainer
         with:
           run: |
+            just actionlint
             just hadolint
             just justcheck
             just next-calver-version-test
