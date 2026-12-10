@@ -12,6 +12,9 @@ spec:
   podMonitorSelector: {}
   priorityClassName: critical-application-infra
   retention: 4w
+  # Prometheus deletes the oldest blocks at this size, before the volume is
+  # full.  The free space is for compaction.
+  retentionSize: 85GB
   ruleNamespaceSelector: {}
   ruleSelector: {}
   securityContext:
@@ -38,5 +41,5 @@ spec:
         storageClassName: prometheus-storageclass
         resources:
           requests:
-            storage: 60Gi
+            storage: 100Gi
   version: v3.16.0
