@@ -43,6 +43,15 @@ on:
         description: A script that copies the signed image with the signature check that hosts run.  It takes a source and a destination.
         required: false
         type: string
+    # The caller must name each environment secret, or it is empty here.
+    # required only checks that the caller names the secret.
+    secrets:
+      NEXT_SIGNING_KEY:
+        description: A second private key that also signs the image.  Use it during a key rotation.
+        required: false
+      SIGNING_KEY:
+        description: The private key that signs the image.
+        required: true
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
