@@ -1,0 +1,7 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    hogs.tswn.us/prometheus-target: "true"
+  name: this-is-ignored-but-is-required

@@ -1,0 +1,24 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+components:
+  - ../../../components/limitrange-default-cpu-request
+  - ../../../components/networkpolicy-allow-from-prometheus
+  - ../../../components/networkpolicy-deny-all
+  - ../../../components/pod-security-enforce-restricted
+configMapGenerator:
+  - name: graphite-exporter-configmap
+    files:
+      - configmap/mapping.yml
+images:
+  - name: quay.io/prometheus/graphite-exporter
+    newTag: v0.17.0@sha256:c1a266f63a84fd11048ab6ad1552a4c497b14522d02823925247698e41eeac2b
+namespace: truenas-metrics
+resources:
+  - deployment.yml
+  - namespace.yml
+  - networkpolicy/allow-from-nas.yml
+  - service/graphite.yml
+  - service/metrics.yml
+  - servicemonitor.yml

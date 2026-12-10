@@ -1,0 +1,10 @@
+---
+mappings:
+  - match: '^truenas\.([^.]+)\.([^.]+)\.(.+)\.([^.]+)$'
+    match_type: regex
+    name: truenas_netdata
+    labels:
+      chart: ${3}
+      chart_type: ${2}
+      dimension: ${4}
+      host: ${1}

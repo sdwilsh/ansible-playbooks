@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: graphite-exporter
+  name: graphite-exporter-metrics-svc
+spec:
+  ports:
+    - name: metrics
+      port: 9108
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: graphite-exporter

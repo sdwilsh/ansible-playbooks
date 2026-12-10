@@ -1,0 +1,18 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-nas-networkpolicy
+spec:
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.11.0.14/32 # chanttogreen.hogs.tswn.us, on SERVICES
+      ports:
+        - port: graphite
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: graphite-exporter
+  policyTypes:
+    - Ingress

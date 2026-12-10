@@ -63,6 +63,7 @@ resources:
   - application/tdarr.yml
   - application/traefik.yml
   - application/transmission.yml
+  - application/truenas-metrics.yml
   - application/ttlsh.yml
   - application/tvheadend.yml
   - application/unifi-network-mcp.yml
