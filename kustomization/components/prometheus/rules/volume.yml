@@ -13,10 +13,15 @@ spec:
         # `ReadWriteMany` volume reports that volume, and the rule must alert
         # one time.  A kubelet reports a volume only while a node mounts it, so
         # these rules do not watch the volume of a workload that scaled to zero.
+        #
+        # The group-b model cache holds a fixed set of models and is full by
+        # design.  The operator resizes it when a model is added.
         - alert: longhorn-volume-utilization-high
           annotations:
             description: "{{ $value }}% of {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} filesystem used!"
-          expr: (100 * max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_used_bytes) / max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_capacity_bytes)) > 85 < 95
+          expr: >-
+            (100 * max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_used_bytes) / max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_capacity_bytes)) > 85 < 95
+            unless on (namespace, persistentvolumeclaim) kubelet_volume_stats_capacity_bytes{namespace="local-llm",persistentvolumeclaim="group-b-local-llm-model-cache-pvc"}
           for: 5m
           labels:
             severity: warning
