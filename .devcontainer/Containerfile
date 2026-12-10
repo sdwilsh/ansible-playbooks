@@ -1,3 +1,4 @@
+FROM docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 AS actionlint
 FROM docker.io/library/golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS golang
 FROM ghcr.io/hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d AS hadolint
 FROM registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca3ded9b5d764899ff6bdaeccc1d98b1b6ee873e4 AS kustomize
@@ -9,6 +10,7 @@ FROM ghcr.io/marinatedconcrete/devcontainer-base:latest@sha256:3f00ac4b3fadd09c6
 # hadolint ignore=DL3064
 ARG USERNAME=vscode
 
+COPY --chmod=777 --from=actionlint /usr/local/bin/actionlint /usr/local/bin/actionlint
 COPY --from=golang /usr/local/go /usr/local/go
 COPY --chmod=777 --from=hadolint /bin/hadolint /usr/local/bin/hadolint
 COPY --chmod=777 --from=kustomize /app/kustomize /usr/local/bin/kustomize
