@@ -45,3 +45,7 @@ patches:
     target:
       kind: Worker
       name: docker
+  - path: patches/set_buildah_workflow_resources.yml
+    target:
+      kind: Worker
+      name: buildah

@@ -1,0 +1,13 @@
+---
+- op: test
+  path: /spec/podTemplate/spec/containers/0/name
+  value: workflow
+- op: add
+  path: /spec/podTemplate/spec/containers/0/resources
+  value:
+    limits:
+      cpu: "4"
+      memory: 24Gi
+    requests:
+      cpu: "1"
+      memory: 6Gi

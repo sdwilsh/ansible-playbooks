@@ -26,6 +26,12 @@ configMapGenerator:
       annotations:
         config.kubernetes.io/local-config: "true"
 
+patches:
+  - path: patches/set_workflow_resources.yml
+    target:
+      kind: Worker
+      name: container
+
 resources:
   - namespace.yml
   - connection.yml
