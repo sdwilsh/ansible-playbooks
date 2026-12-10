@@ -41,6 +41,12 @@ spec:
   primaryUpdateMethod: switchover
   primaryUpdateStrategy: unsupervised
   priorityClassName: critical-application-infra
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 25m
+      memory: 256Mi
   storage:
     size: 5Gi
     storageClass: cnpg-data-encrypted-storage
