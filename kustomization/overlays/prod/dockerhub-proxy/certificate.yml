@@ -4,10 +4,13 @@ kind: Certificate
 metadata:
   name: proxy-certificate
 spec:
-  secretName: proxy-tls-secret
-  issuerRef:
-    name: letsencrypt
-    kind: ClusterIssuer
   commonName: dockerhub-proxy.hogs.tswn.us
   dnsNames:
     - dockerhub-proxy.hogs.tswn.us
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  secretName: proxy-tls-secret

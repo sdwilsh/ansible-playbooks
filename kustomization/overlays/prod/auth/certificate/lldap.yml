@@ -10,4 +10,7 @@ spec:
   issuerRef:
     name: letsencrypt
     kind: ClusterIssuer
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   secretName: ldap-tswn-us-secret
