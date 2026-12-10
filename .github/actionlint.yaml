@@ -1,0 +1,7 @@
+# Configuration for actionlint.  See
+# https://github.com/rhysd/actionlint/blob/main/docs/config.md.
+self-hosted-runner:
+  # GitHub hosts this runner label, but actionlint 1.7.12 does not know it.
+  # See https://github.com/rhysd/actionlint/issues/682.
+  labels:
+    - ubuntu-26.04

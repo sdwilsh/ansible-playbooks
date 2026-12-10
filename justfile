@@ -3,6 +3,11 @@
 default:
     @just --list
 
+# Run `actionlint` on the GitHub workflows
+[group('lint')]
+actionlint:
+    actionlint
+
 # Run ansible-lint with the configured profile
 [group('lint')]
 ansible-lint:
