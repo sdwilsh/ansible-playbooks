@@ -40,6 +40,10 @@ patches:
     target:
       kind: NetworkPolicy
       name: allow-from-api-server-networkpolicy
+  - path: patches/set_certificate_private_key.yml
+    target:
+      kind: Certificate
+      name: barman-cloud-client|barman-cloud-server
 resources:
   - https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/main/releases/cnpg-1.30.2.yaml
   - https://github.com/cloudnative-pg/plugin-barman-cloud/releases/download/v0.16.0/manifest.yaml

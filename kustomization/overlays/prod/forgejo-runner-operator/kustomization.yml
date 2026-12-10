@@ -22,6 +22,10 @@ patches:
     target:
       kind: NetworkPolicy
       name: allow-from-api-server-networkpolicy
+  - path: patches/set_certificate_private_key.yml
+    target:
+      kind: Certificate
+      name: serving-cert
 
 resources:
   - namespace.yml
