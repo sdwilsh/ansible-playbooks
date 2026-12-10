@@ -59,9 +59,6 @@ jobs:
       id-token: write
       packages: write
 
-    secrets:
-      signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
-
     uses: ./.github/workflows/release-image.yml
 
     with:
@@ -90,9 +87,6 @@ jobs:
       contents: write
       id-token: write
       packages: write
-
-    secrets:
-      signing-key: ${{ secrets.SIGNING_SECRET_RSA4096 }}
 
     uses: ./.github/workflows/release-image.yml
 

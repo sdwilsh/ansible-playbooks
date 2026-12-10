@@ -43,13 +43,6 @@ on:
         description: A script that copies the signed image with the signature check that hosts run.  It takes a source and a destination.
         required: false
         type: string
-    secrets:
-      next-signing-key:
-        description: A second private key that also signs the image.  Use it during a key rotation.
-        required: false
-      signing-key:
-        description: The private key that signs the image.
-        required: false
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}
@@ -217,6 +210,10 @@ jobs:
       - build
       - version
 
+    # Only main can use the signing environment.  It holds SIGNING_KEY, and
+    # NEXT_SIGNING_KEY during a key rotation.
+    environment: signing
+
     if: ${{ inputs.release }}
 
     permissions:
@@ -284,8 +281,8 @@ jobs:
       - name: Sign container image
         env:
           COSIGN_EXPERIMENTAL: false
-          COSIGN_NEXT_PRIVATE_KEY: ${{ secrets.next-signing-key }}
-          COSIGN_PRIVATE_KEY: ${{ secrets.signing-key }}
+          COSIGN_NEXT_PRIVATE_KEY: ${{ secrets.NEXT_SIGNING_KEY }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_KEY }}
           DIGEST: ${{ steps.index.outputs.digest }}
         # Hosts read only the legacy .sig signature, so sign in both formats.
         run: |
