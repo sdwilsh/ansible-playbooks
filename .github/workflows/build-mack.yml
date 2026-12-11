@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - .github/scripts/next-calver-version.sh
+      - .github/scripts/verify-base-image.sh
       - .github/workflows/build-mack.yml
       - .github/workflows/release-image.yml
       - images/mack/**
@@ -91,13 +92,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: images/mack
+          sparse-checkout: |
+            .github/scripts
+            images/mack
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Verify the base image
-        run: images/mack/verify-base-image.sh
+        run: .github/scripts/verify-base-image.sh images/mack/Containerfile kairos-fedora release-package.yml
 
   mack-kairos:
     name: Build and release mack-kairos

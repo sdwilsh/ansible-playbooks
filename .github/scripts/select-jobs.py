@@ -85,6 +85,7 @@ TABLE: dict[str, tuple[str, ...]] = {
     ),
     "mack": (
         ".github/scripts/next-calver-version.sh",
+        ".github/scripts/verify-base-image.sh",
         ".github/workflows/build-mack.yml",
         ".github/workflows/release-image.yml",
         "images/mack/**",
