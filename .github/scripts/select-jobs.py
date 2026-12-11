@@ -34,7 +34,7 @@ DEVCONTAINER: tuple[str, ...] = (
     ".devcontainer/**",
     ".github/actions/devcontainer/**",
     ".github/scripts/devcontainer-run.sh",
-    ".github/scripts/verify-base-image.sh",
+    ".github/scripts/base-image-ref.sh",
     "justfile",
     "package.json",
     "pnpm-lock.yaml",
@@ -86,7 +86,7 @@ TABLE: dict[str, tuple[str, ...]] = {
     ),
     "mack": (
         ".github/scripts/next-calver-version.sh",
-        ".github/scripts/verify-base-image.sh",
+        ".github/scripts/base-image-ref.sh",
         ".github/workflows/build-mack.yml",
         ".github/workflows/release-image.yml",
         "images/mack/**",

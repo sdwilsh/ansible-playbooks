@@ -27,7 +27,7 @@ CASES: dict[str, tuple[list[str], set[str]]] = {
         {"devcontainer", "mack", "shell-docker-lint"},
     ),
     "base image check": (
-        [".github/scripts/verify-base-image.sh"],
+        [".github/scripts/base-image-ref.sh"],
         CONTAINER | {"devcontainer", "mack"},
     ),
     "mack build script": (
