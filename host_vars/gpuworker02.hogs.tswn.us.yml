@@ -7,10 +7,6 @@ common__interfaces:
 common__ip_addresses:
   - 10.11.0.121/23
 
-# The kubelet does not read GTT pages, so this value is the 88 GiB GTT
-# limit of this node.  The scheduler then sees 31.07 GiB.
-k3s_system_reserved_memory: 88Gi
-
 kairos__disks_to_format: []
 
 # This node holds model group B.  `group_vars/kairos_gpuworker.yml` gives
@@ -40,9 +36,9 @@ kairos__disks_to_format: []
 # | EmbeddingGemma 2      |     3.11 |       |        |
 # | group B GTT           |    60.77 | 88.00 |  27.23 |
 #
-# 88 GiB is 23068672 pages.  gufo puts the weights of a model in GTT when
-# 4 GiB stays free after them.  The weights then use no container memory,
-# so the container needs 24 GiB.  A change to the limit needs a reboot.
+# gufo puts the weights of a model in GTT when 4 GiB stays free after
+# them.  The weights then use no container memory, so the container needs
+# 24 GiB.  A change to the limit needs a reboot.
 #
 # gufo loads the image projector beside the model.  The Q8 and ASR value
 # is the peak GTT during image requests to Q8, less a ready EmbeddingGemma
@@ -51,10 +47,4 @@ kairos__disks_to_format: []
 #
 # EmbeddingGemma 2 holds 1.10 GiB of GTT when it is ready.  The first image
 # and the first audio request add their encoders, for 3.11 GiB.
-#
-# The AMD driver stops a compute job after 2 seconds.  A large context
-# makes each job longer, and the GPU then loses its Vulkan context.
-# These values permit 180 seconds for a compute job.
-kairos__extra_cmdline:
-  - amdgpu.lockup_timeout=10000,180000,10000,10000
-  - ttm.pages_limit=23068672
+gpuworker_gtt_limit_gib: 88

@@ -32,7 +32,13 @@ node01.hogs.tswn.us ansible_host=10.11.0.101
 [kairos_controlplane:children]
 kairos_node
 
-[kairos_gpuworker]
+[kairos_gpuworker:children]
+kairos_gpuworker_gorgonhalo
+kairos_gpuworker_strixhalo
+
+[kairos_gpuworker_gorgonhalo]
+
+[kairos_gpuworker_strixhalo]
 gpuworker01.hogs.tswn.us ansible_host=10.11.0.120
 gpuworker02.hogs.tswn.us ansible_host=10.11.0.121
 

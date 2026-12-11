@@ -7,11 +7,6 @@ common__interfaces:
 common__ip_addresses:
   - 10.11.0.120/23
 
-# The GPU holds up to 17.65 GiB of GTT.  The kubelet does not read GTT pages,
-# so this value is the 20 GiB limit of this node.  The scheduler then
-# sees 99.07 GiB.
-k3s_system_reserved_memory: 20Gi
-
 kairos__disks_to_format: []
 
 # This node holds model group A.  `group_vars/kairos_gpuworker.yml` gives
@@ -38,11 +33,5 @@ kairos__disks_to_format: []
 # DeepSeek V4.1 Flash keeps its expert cache in container memory, not in
 # GTT.  The server sizes the cache from the container limit.  GTT holds
 # the dense weights, the DSpark model and the context: 17.65 GiB at
-# 1048576 tokens.  20 GiB is 5242880 pages.
-#
-# The AMD driver stops a compute job after 2 seconds.  A large context
-# makes each job longer, and the GPU then loses its Vulkan context.
-# These values permit 180 seconds for a compute job.
-kairos__extra_cmdline:
-  - amdgpu.lockup_timeout=10000,180000,10000,10000
-  - ttm.pages_limit=5242880
+# 1048576 tokens.
+gpuworker_gtt_limit_gib: 20

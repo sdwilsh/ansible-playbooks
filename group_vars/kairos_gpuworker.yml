@@ -6,19 +6,19 @@
 # This limit and the container memory limits of the node are one budget.
 # Change the values together.  The kubelet charges the memory of the
 # inference process that is not GTT to `kubepods.slice`, not to the floor.
-# Each node has 125.07 GiB of memory, so:
+# The group vars of each GPU family give the memory of its nodes, so:
 #
-#   GTT limit = 125.07 GiB - (the floor of the node)
+#   GTT limit = (the memory of the node) - (the floor of the node)
 #
 # The working set of all pods must also stay below `allocatable`.  The
 # `host_vars` file of the node shows that sum.
 #
 # An affinity term keeps each model group and each NPU server on one node.
-# The floor is thus different on each node, and `kairos__extra_cmdline`
+# The floor is thus different on each node, and `gpuworker_gtt_limit_gib`
 # lives in `host_vars` with the floor table of that node.  A node with no
-# entry takes the kernel default of 62.54 GiB.  That default is too small
-# for a model group, so the server stops at startup.  It does not put the
-# node at risk.
+# entry takes the default of its family, about half of its memory.  That
+# default is too small for a model group, so the server stops at startup.
+# It does not put the node at risk.
 #
 # The GPU does not fail safely.  The kernel does not reclaim GTT pages.
 # `oom_score` does not count GTT pages.  A change to the limit needs a
@@ -40,24 +40,34 @@
 # | **total**                       | 7.31 |                  |
 #
 # The 2.84 GiB is the peak working set of the root cgroup less the
-# inference container, on gpuworker02 from 2026-11-07 to 2026-11-15.  It
-# includes the metrics exporter.  Test pods made the gpuworker01 value too
-# large.
+# inference container, on gpuworker02 (Strix Halo) from 2026-11-07 to
+# 2026-11-15.  It includes the metrics exporter.  Test pods made the
+# gpuworker01 value too large.  Measure the value again on a node of a new
+# GPU family.
 #
 # The GPU page tables map the GTT, so their size follows the limit: 0.47
 # GiB at a limit of 108 GiB, which is 0.44% of the limit.  The floor thus
 # holds a term of the limit that it sets, and the limit is:
 #
-#   GTT limit = (125.07 GiB - the floor with no page tables) / 1.0044
+#   GTT limit = (the memory of the node - the floor with no page tables)
+#               / 1.0044
 #
 # The page tables use 0.43 GiB at a limit of 98 GiB and 0.16 GiB at a limit
 # of 36 GiB.  The value of 0.47 GiB covers both limits and the 88 GiB limit
 # of gpuworker02.  Keep it on each node.
 
-# This value is the memory that `system-reserved` keeps.  The GPU page
-# tables map the GTT ceiling, and they use 0.47 GiB on each node.  A node
-# with a model group sets a larger value in `host_vars`.
-k3s_system_reserved_memory: 512Mi
+# `gpuworker_gtt_limit_gib` sets the GTT limit and `system-reserved`.  The
+# kubelet does not read GTT pages, so `system-reserved` gives the limit to
+# the scheduler.  The group vars of each GPU family set a default.
+k3s_system_reserved_memory: "{{ gpuworker_gtt_limit_gib }}Gi"
+
+# The AMD driver stops a compute job after 2 seconds.  A large context
+# makes each job longer, and the GPU then loses its Vulkan context.  The
+# lockup values permit 180 seconds for a compute job.  A GiB is 262144
+# pages of 4 KiB.
+kairos__extra_cmdline:
+  - amdgpu.lockup_timeout=10000,180000,10000,10000
+  - ttm.pages_limit={{ gpuworker_gtt_limit_gib * 262144 }}
 
 k3s_gpu_kubelet_args:
   # 4Gi gives the kubelet a margin of approximately four read intervals of
@@ -79,6 +89,3 @@ k3s_gpu_kubelet_args:
   # pages, so the scheduler needs this value.
   - system-reserved=memory={{ k3s_system_reserved_memory }}
 k3s_kubelet_args: "{{ k3s_common_kubelet_args + k3s_gpu_kubelet_args }}"
-
-k3s_node_taints:
-  - gpu=strixhalo:NoSchedule
