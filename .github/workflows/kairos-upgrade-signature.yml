@@ -1,0 +1,36 @@
+---
+name: Kairos Upgrade Signature
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/verify-kairos-upgrade-signature.sh
+      - .github/workflows/kairos-upgrade-signature.yml
+      - images/mack/build_files/signing/etc/pki/containers/*.pub
+      - kustomization/overlays/prod/kairos-operator/nodeopupgrade/*.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify the upgrade image signatures
+
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # The nodes do not check the signature, so check each new image here.
+      - name: Check each new image
+        run: .github/scripts/verify-kairos-upgrade-signature.sh origin/main
