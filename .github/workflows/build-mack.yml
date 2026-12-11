@@ -77,10 +77,35 @@ jobs:
       release: ${{ fromJSON(needs.plan.outputs.release) }}
       verify-script: images/mack/verify-signature.sh
 
+  verify-base:
+    name: Verify the kairos-fedora signature
+
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.image == 'all' || inputs.image == 'mack-kairos' }}
+
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: images/mack
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Verify the base image
+        run: images/mack/verify-base-image.sh
+
   mack-kairos:
     name: Build and release mack-kairos
 
-    needs: plan
+    # A failed signature check skips the build and the release.
+    needs:
+      - plan
+      - verify-base
 
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.image == 'all' || inputs.image == 'mack-kairos' }}
 
