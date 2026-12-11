@@ -25,7 +25,7 @@ images:
   - name: ghcr.io/immich-app/immich-machine-learning
     newTag: v3.4.0@sha256:f4e7275c9fbd956ed7bccc738ac57890bcbd9f9c17844d2ea0b137e38a083454
   - name: postgres
-    newTag: 18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    newTag: 19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
 namespace: immich
 patches:
   # cnpg
