@@ -34,6 +34,7 @@ DEVCONTAINER: tuple[str, ...] = (
     ".devcontainer/**",
     ".github/actions/devcontainer/**",
     ".github/scripts/devcontainer-run.sh",
+    ".github/scripts/verify-base-image.sh",
     "justfile",
     "package.json",
     "pnpm-lock.yaml",

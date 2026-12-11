@@ -131,6 +131,12 @@ jobs:
           printf '%s' "${{ secrets.GITHUB_TOKEN }}" |
             buildah login --username "${{ github.repository_owner }}" --password-stdin ghcr.io
 
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Verify the devcontainer-base signature
+        run: .github/scripts/verify-base-image.sh .devcontainer/Containerfile devcontainer-base image-devcontainer-base.yml
+
       # Only a push to main writes the layer cache.  Other runs read it.
       - name: Build the devcontainer image with buildah
         env:
