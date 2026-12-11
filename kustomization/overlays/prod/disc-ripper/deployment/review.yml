@@ -47,7 +47,7 @@ spec:
               port: web
           resources:
             limits:
-              memory: 96Mi
+              memory: 256Mi
             requests:
               cpu: 10m
               memory: 16Mi
