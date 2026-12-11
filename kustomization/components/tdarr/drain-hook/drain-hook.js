@@ -110,7 +110,6 @@ async function drain({ base, nodeName, podIP, markerDir, doFetch = fetch, sleep 
   return log(`${nodeName} has no job; exit`);
 }
 
-// The postStart hook.  A failure here stops the container, so it logs each error and exits with 0.
 async function resume({ base, nodeName, podIP, markerDir, doFetch = fetch, sleep = sleeper, now = Date.now }) {
   const marker = path.join(markerDir, nodeName);
   if (!fs.existsSync(marker)) return log(`no pause from the drain hook for ${nodeName}`);

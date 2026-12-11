@@ -67,12 +67,17 @@ spec:
               value: America/Los_Angeles
           image: ghcr.io/haveagitgat/tdarr_node
           lifecycle:
+            # kube-router drops pod traffic until postStart returns, so resume
+            # runs in the background.  Its output goes to PID 1 because
+            # kubelet waits for the hook output to close.
             postStart:
               exec:
                 command:
-                  - node
-                  - /app/drain-hook/drain-hook.js
-                  - resume
+                  - sh
+                  - -c
+                  - |
+                    node /app/drain-hook/drain-hook.js resume \
+                      >/proc/1/fd/1 2>&1 &
             preStop:
               exec:
                 command:
