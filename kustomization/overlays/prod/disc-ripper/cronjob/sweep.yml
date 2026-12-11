@@ -42,6 +42,13 @@ spec:
                   value: "960"
                 - name: DISC_EPISODES_CACHE
                   value: /cache/episodes
+                # MakeMKV needs no network to read a DVD, but it does DoH
+                # to three public resolvers, which the proxy refuses.  A
+                # closed local port stops each request in the pod.
+                - name: DISC_EXTRACT_MAKEMKVCON
+                  value: >-
+                    env HTTPS_PROXY=http://127.0.0.1:9
+                    https_proxy=http://127.0.0.1:9 makemkvcon
                 - name: DISC_EXTRACT_ROOT
                   value: /media
                 - name: DISC_EXTRA_CA_FILE
