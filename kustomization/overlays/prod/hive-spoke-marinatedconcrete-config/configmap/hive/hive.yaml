@@ -22,6 +22,10 @@ hub:
   enabled: true
   url: https://hive.tswn.us
 
+ioscan:
+  classifier:
+    model: vllm/DeepSeek-V4.1-Flash
+
 dashboard:
   github_sign_in: false
   hub_proxied: false
