@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   name: tdarr-node-deployment
 spec:
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/name: tdarr-node
@@ -18,6 +18,15 @@ spec:
       automountServiceAccountToken: false
       affinity:
         nodeAffinity:
+          # SVT-AV1 encodes faster with AVX-512.
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - preference:
+                matchExpressions:
+                  - key: feature.node.kubernetes.io/cpu-cpuid.AVX512F
+                    operator: In
+                    values:
+                      - "true"
+              weight: 100
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
