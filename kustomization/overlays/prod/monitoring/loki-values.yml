@@ -33,6 +33,9 @@ loki:
     autoforget_unhealthy: true
     chunk_encoding: snappy
     chunk_idle_period: 2h
+    # Keep this less than memcached_client.max_item_size.  Loki does not cache a
+    # larger chunk.
+    chunk_target_size: 900000
     max_chunk_age: 4h
   limits_config:
     allow_structured_metadata: true
@@ -111,8 +114,22 @@ loki:
       s3ForcePathStyle: true
       secretAccessKey: ${GARAGE_SECRET_ACCESS_KEY}
     type: s3
+  structuredConfig:
+    chunk_store_config:
+      chunk_cache_config:
+        memcached_client:
+          # memcached counts the item header and key against
+          # chunksCache.maxItemMemory (1 MiB).  Loki counts only the value.
+          max_item_size: 1047552
   tracing:
     enabled: true
+
+chunksCache:
+  # memcached stores the last part of a chained item in a smaller slab class,
+  # and that class cannot evict it.  When the class is full, sets fail with
+  # "out of memory".  Keep each item in one 1 MiB slab page.
+  extraExtendedOptions: no_chunked_items
+  maxItemMemory: 1
 
 memcached:
   containerSecurityContext:
