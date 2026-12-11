@@ -32,6 +32,8 @@ loki:
   ingester:
     autoforget_unhealthy: true
     chunk_encoding: snappy
+    chunk_idle_period: 2h
+    max_chunk_age: 4h
   limits_config:
     allow_structured_metadata: true
     volume_enabled: true
@@ -73,6 +75,10 @@ loki:
       enabled: true
   querier:
     max_concurrent: 4
+    # Keep this more than loki.ingester.max_chunk_age.  Loki reads data older
+    # than this time from the store only, and a chunk goes to the store only
+    # when the ingester flushes it.
+    query_ingesters_within: 5h
   rulerConfig:
     alertmanager_url: http://_web._tcp.alertmanager-operated.monitoring.svc.cluster.local
     enable_alertmanager_discovery: true
