@@ -6,7 +6,7 @@ configurations:
   - kustomizeconfig.yml
 images:
   - name: docker.io/ironsh/iron-proxy
-    newTag: 0.62.0@sha256:f31b5dd30755bebace5d519d8f803313e00de582d82ef71bb8dff807fffc9daa
+    newTag: 0.64.0@sha256:f474ce2ce66657587350d59e84338ac0e1748b8d4a1f6a82af953b4d6dfe4114
 resources:
   - certificate.yml
   - deployment.yml
