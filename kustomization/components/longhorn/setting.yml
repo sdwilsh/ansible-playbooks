@@ -4,7 +4,9 @@ kind: Setting
 metadata:
   name: taint-toleration
   namespace: longhorn-system
-value: "gpu=strixhalo:NoSchedule"
+# Each GPU node has a `gpu` taint.  The value is the GPU family.  Longhorn
+# applies a change to this value only when all volumes are detached.
+value: "gpu=gorgonhalo:NoSchedule; gpu=strixhalo:NoSchedule"
 ---
 apiVersion: longhorn.io/v1beta2
 kind: Setting
