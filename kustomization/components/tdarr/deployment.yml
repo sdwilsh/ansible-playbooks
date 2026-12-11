@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: tdarr-node-deployment
 spec:
+  # Each node keeps its cache and media on the NAS over NFS, and Garage
+  # also uses the NAS.  Check the NAS disk load before you add nodes.
   replicas: 2
   selector:
     matchLabels:
