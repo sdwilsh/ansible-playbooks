@@ -22,7 +22,7 @@ configurations:
   - kustomizeconfig.yml
 images:
   - name: docker.io/curlimages/curl
-    newTag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    newTag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
   - name: ghcr.io/sdwilsh/sif
     newTag: latest@sha256:48a2f23871f0cc18a1d1b79933111ce275f070ceb8bd715c40ba32c589300d76
 namespace: local-llm
