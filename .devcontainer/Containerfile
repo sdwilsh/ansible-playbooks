@@ -5,8 +5,7 @@ FROM registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca
 FROM docker.io/koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f AS shellcheck
 FROM 11notes/traefik:3.7.17@sha256:5fa3de90a94596d3bd11e95d6f2f3cd0c7254d61a11739c7332be81aa6ab66c8 AS traefik
 
-# Pin the image index: the signature covers the index, not the amd64 manifest.
-FROM ghcr.io/marinatedconcrete/devcontainer-base:latest@sha256:a8e90a69c4d9f552ef1e93a90566cddfccc896ac93acb1989c96cde66e7bd0a8
+FROM ghcr.io/marinatedconcrete/devcontainer-base:2026.12.2@sha256:a8e90a69c4d9f552ef1e93a90566cddfccc896ac93acb1989c96cde66e7bd0a8
 
 # hadolint ignore=DL3064
 ARG USERNAME=vscode
