@@ -17,4 +17,4 @@ collections:
     type: git
     version: ansible-collection@v3.0.0
   - name: kubernetes.core
-    version: 6.6.0
+    version: 7.0.0
