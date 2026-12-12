@@ -45,6 +45,10 @@ patches:
     target:
       kind: Worker
       name: docker
+  - path: patches/set_buildah_max_capacity.yml
+    target:
+      kind: Worker
+      name: buildah
   - path: patches/set_buildah_workflow_resources.yml
     target:
       kind: Worker
