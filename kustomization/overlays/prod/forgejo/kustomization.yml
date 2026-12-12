@@ -60,6 +60,7 @@ resources:
   - namespace.yml
   - cnpg/backup.yml
   - cnpg/cluster.yml
+  - cnpg/monitoring.yml
   - cnpg/scheduledbackup.yml
   - ingress/ci.yml
   - ingress/registry.yml

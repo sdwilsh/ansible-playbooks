@@ -1,0 +1,61 @@
+---
+# The `cnpg_metrics_exporter` role runs these queries.  It reads the table
+# through a grant that CloudNativePG cannot declare:
+# GRANT SELECT ON TABLE public.action_run_job TO cnpg_metrics_exporter;
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  labels:
+    cnpg.io/reload: ""
+  name: forgejo-actions-monitoring-configmap
+data:
+  queries: |
+    forgejo_actions:
+      metrics:
+        - status:
+            description: Forgejo status of the job (waiting, running, blocked, or unknown)
+            usage: LABEL
+        - runs_on:
+            description: The runs-on labels of the job, joined with commas
+            usage: LABEL
+        - jobs:
+            description: Number of jobs in this status
+            usage: GAUGE
+        - oldest_job_age_seconds:
+            description: Seconds since the oldest job in this status last changed
+            usage: GAUGE
+      primary: true
+      query: |
+        WITH pending AS (
+          SELECT
+            status,
+            pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(runs_on::jsonb)), ',') AS runs_on,
+            updated
+          FROM public.action_run_job
+          WHERE status IN (0, 5, 6, 7)
+        ),
+        recent AS (
+          SELECT DISTINCT
+            pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(runs_on::jsonb)), ',') AS runs_on
+          FROM public.action_run_job
+          WHERE updated > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+        ),
+        labels AS (
+          SELECT runs_on FROM recent
+          UNION
+          SELECT runs_on FROM pending
+        ),
+        statuses (status, name) AS (
+          VALUES (0, 'unknown'), (5, 'waiting'), (6, 'running'), (7, 'blocked')
+        )
+        SELECT
+          s.name AS status,
+          l.runs_on,
+          pg_catalog.count(p.status) AS jobs,
+          COALESCE(EXTRACT(EPOCH FROM pg_catalog.now()) - pg_catalog.min(p.updated), 0) AS oldest_job_age_seconds
+        FROM statuses AS s
+        CROSS JOIN labels AS l
+        LEFT JOIN pending AS p ON p.status = s.status AND p.runs_on = l.runs_on
+        GROUP BY s.name, l.runs_on
+      target_databases:
+        - forgejodb

@@ -28,6 +28,13 @@ spec:
       disabledDefaultServices:
         - r
   monitoring:
+    # The defaulting webhook puts `cnpg-default-monitoring` first when it is
+    # missing.  This list gives it in that place, so the live spec matches.
+    customQueriesConfigMap:
+      - key: queries
+        name: cnpg-default-monitoring
+      - key: queries
+        name: forgejo-actions-monitoring-configmap
     tls:
       enabled: true
   plugins:
