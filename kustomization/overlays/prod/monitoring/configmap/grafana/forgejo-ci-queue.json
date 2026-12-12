@@ -1,5 +1,5 @@
 {
-  "description": "Forgejo Actions jobs per runs-on label, from the forgejo-pg-cluster primary.",
+  "description": "Forgejo Actions jobs per runs-on label and per repository, from the forgejo-pg-cluster primary.",
   "editable": true,
   "graphTooltip": 1,
   "panels": [
@@ -8,7 +8,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Jobs that wait for a runner, per runs-on label.",
+      "description": "Waiting jobs that a runner can take now, per runs-on label.  The Held jobs panel shows the other waiting jobs.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -54,14 +54,14 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (runs_on) (cnpg_forgejo_actions_jobs{status=\"waiting\"})",
+          "expr": "max by (runs_on) (cnpg_forgejo_actions_waiting_jobs{reason=\"runner\"})",
           "instant": true,
           "legendFormat": "{{runs_on}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Waiting jobs",
+      "title": "Jobs waiting for a runner",
       "type": "stat"
     },
     {
@@ -69,7 +69,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Time since the oldest waiting job last changed state, per runs-on label.",
+      "description": "Time since the oldest job that waits for a runner last changed, per runs-on label.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -123,14 +123,14 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (runs_on) (cnpg_forgejo_actions_oldest_job_age_seconds{status=\"waiting\"})",
+          "expr": "max by (runs_on) (cnpg_forgejo_actions_waiting_oldest_job_age_seconds{reason=\"runner\"})",
           "instant": true,
           "legendFormat": "{{runs_on}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Oldest waiting job",
+      "title": "Oldest job waiting for a runner",
       "type": "stat"
     },
     {
@@ -203,7 +203,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Jobs that wait for a runner, per runs-on label.",
+      "description": "Waiting jobs that a runner can take now, per runs-on label.  The Held jobs panel shows the other waiting jobs.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -217,7 +217,53 @@
           "min": 0,
           "unit": "none"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^docker( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#338ced",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^buildah( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76624",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^container( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#00a888",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -243,12 +289,12 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (runs_on) (cnpg_forgejo_actions_jobs{status=\"waiting\"})",
+          "expr": "max by (runs_on) (cnpg_forgejo_actions_waiting_jobs{reason=\"runner\"})",
           "legendFormat": "{{runs_on}}",
           "refId": "A"
         }
       ],
-      "title": "Waiting jobs",
+      "title": "Jobs waiting for a runner",
       "type": "timeseries"
     },
     {
@@ -271,6 +317,51 @@
           "unit": "none"
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^docker( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#338ced",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^buildah( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76624",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^container( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#00a888",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byFrameRefID",
@@ -337,7 +428,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Time since the oldest waiting job last changed state, per runs-on label.",
+      "description": "Time since the oldest job that waits for a runner last changed, per runs-on label.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -351,7 +442,53 @@
           "min": 0,
           "unit": "s"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^docker( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#338ced",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^buildah( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76624",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^container( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#00a888",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -377,12 +514,12 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (runs_on) (cnpg_forgejo_actions_oldest_job_age_seconds{status=\"waiting\"})",
+          "expr": "max by (runs_on) (cnpg_forgejo_actions_waiting_oldest_job_age_seconds{reason=\"runner\"})",
           "legendFormat": "{{runs_on}}",
           "refId": "A"
         }
       ],
-      "title": "Oldest waiting job",
+      "title": "Oldest job waiting for a runner",
       "type": "timeseries"
     },
     {
@@ -390,7 +527,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Jobs that Forgejo holds back, for example until the jobs that they need finish, per runs-on label.",
+      "description": "Jobs that wait until the jobs that they need finish, or until their run gets an approval, per runs-on label.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -404,7 +541,53 @@
           "min": 0,
           "unit": "none"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^docker( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#338ced",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^buildah( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76624",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^container( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#00a888",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -436,6 +619,605 @@
         }
       ],
       "title": "Blocked jobs",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Waiting jobs that no runner can take, per runs-on label and reason.  A job has the reason concurrency when a running run, or an older pending run, of the same concurrency group holds it.  A job has the reason disabled when its repository has Actions turned off.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^docker( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#338ced",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^buildah( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76624",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^container( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#00a888",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* disabled$"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (runs_on, reason) (cnpg_forgejo_actions_waiting_jobs{reason!=\"runner\"})",
+          "legendFormat": "{{runs_on}} {{reason}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Held jobs",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Time since the oldest held job last changed, per runs-on label and reason.  A job has the reason concurrency when a running run, or an older pending run, of the same concurrency group holds it.  A job has the reason disabled when its repository has Actions turned off.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "s"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^docker( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#338ced",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^buildah( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76624",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^container( .*)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#00a888",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* disabled$"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (runs_on, reason) (cnpg_forgejo_actions_waiting_oldest_job_age_seconds{reason!=\"runner\"})",
+          "legendFormat": "{{runs_on}} {{reason}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Oldest held job",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "id": 10,
+      "panels": [],
+      "title": "By repository",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Jobs per repository now.  The table shows each repository with a pending job or with job activity in the last 24 hours.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "id": 11,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Waiting for a runner"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"waiting\", reason=\"runner\"})",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"waiting\", reason=\"concurrency\"})",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"waiting\", reason=\"disabled\"})",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"running\"})",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"blocked\"})",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "E"
+        }
+      ],
+      "title": "Jobs by repository",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "repo": 0
+            },
+            "renameByName": {
+              "Value #A": "Waiting for a runner",
+              "Value #B": "Held by concurrency",
+              "Value #C": "Held, Actions disabled",
+              "Value #D": "Running",
+              "Value #E": "Blocked",
+              "repo": "Repository"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 38
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"waiting\", reason=\"runner\"})",
+          "legendFormat": "{{repo}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Jobs waiting for a runner, by repository",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Waiting jobs per repository that a running run, or an older pending run, of the same concurrency group holds.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 38
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"waiting\", reason=\"concurrency\"})",
+          "legendFormat": "{{repo}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Jobs held by concurrency, by repository",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 38
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"running\"})",
+          "legendFormat": "{{repo}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Running jobs, by repository",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Jobs that wait until the jobs that they need finish, or until their run gets an approval, per repository.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 38
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (repo) (cnpg_forgejo_actions_repo_jobs{status=\"blocked\"})",
+          "legendFormat": "{{repo}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Blocked jobs, by repository",
       "type": "timeseries"
     }
   ],

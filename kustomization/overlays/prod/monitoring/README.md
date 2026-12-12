@@ -20,4 +20,22 @@ Each panel uses the `datasource` variable, so the JSON has no datasource UID.
 
 ## Forgejo CI Queue Dashboard
 
-The `Forgejo CI queue` dashboard shows the Forgejo Actions jobs for each `runs-on` label.  The data comes from the `cnpg_forgejo_actions_jobs` and `cnpg_forgejo_actions_oldest_job_age_seconds` metrics of `forgejo-pg-cluster`, which only the primary exports.  Each query takes the `max` for each `runs_on` label, so that a switch of the primary does not count the jobs two times.  The cap panels join `runs_on` to the `worker` label of `kube_customresource_forgejo_worker_max_capacity`.
+The `Forgejo CI queue` dashboard shows the Forgejo Actions jobs for each `runs-on` label and for each repository.  The data comes from three custom queries of `forgejo-pg-cluster`, which only the primary exports.  `kustomization/overlays/prod/forgejo/cnpg/monitoring.yml` holds the queries and the grants that they need.
+
+| Metric | Labels | Jobs counted |
+|---|---|---|
+| `cnpg_forgejo_actions_jobs`, `cnpg_forgejo_actions_oldest_job_age_seconds` | `status`, `runs_on` | All jobs that are not done |
+| `cnpg_forgejo_actions_waiting_jobs`, `cnpg_forgejo_actions_waiting_oldest_job_age_seconds` | `reason`, `runs_on` | The waiting jobs, by reason |
+| `cnpg_forgejo_actions_repo_jobs` | `repo`, `status`, `reason` | The waiting, running, and blocked jobs of each repository |
+
+The `reason` label tells why a waiting job waits.
+
+- `runner` means that Forgejo can give the job to a runner now.  The job waits for a free runner.
+- `concurrency` means that the workflow of the job sets a concurrency group with `cancel-in-progress: false`.  Another run of the same group in the same repository is running, or is older and not done.  Forgejo does not give the job to a runner until that run is done.
+- `disabled` means that the repository has Actions turned off.  Forgejo does not give the job to a runner.
+
+The waiting panels and the oldest-wait panels at the top show only the `runner` jobs, so that they show the runner shortage.  The `Held jobs` and `Oldest held job` panels show the other reasons.
+
+The `repo` label is `owner/name`.  The `forgejo_actions_repo` query gives five series for each repository with a pending job or with job activity in the last 24 hours.  It skips the other repositories.
+
+Each panel query takes the `max` for each set of labels, so that a switch of the primary does not count the jobs two times.  The cap panels join `runs_on` to the `worker` label of `kube_customresource_forgejo_worker_max_capacity`.  Field overrides give each worker one fixed color in each `runs-on` panel, so that a cap line has the color of the running line of its worker.
