@@ -1,7 +1,0 @@
----
-- op: test
-  path: /spec/maxCapacity
-  value: 2
-- op: replace
-  path: /spec/maxCapacity
-  value: 3
