@@ -4,7 +4,7 @@ kind: Component
 
 images:
   - name: mbround18/valheim
-    newTag: 3.8.12@sha256:3c8debff256d54f94b2c8e6389f477ce2d4e57b796baeb51ef37a77df4141024
+    newTag: 3.8.15@sha256:a6e5895469da53357846c2ba0868ed3f88b270a66e9393f9ac4d23de00fe8e45
 resources:
   - statefulset.yml
   - service.yml
