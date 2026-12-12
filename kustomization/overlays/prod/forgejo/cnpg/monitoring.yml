@@ -1,7 +1,12 @@
 ---
-# The `cnpg_metrics_exporter` role runs these queries.  It reads the table
-# through a grant that CloudNativePG cannot declare:
-# GRANT SELECT ON TABLE public.action_run_job TO cnpg_metrics_exporter;
+# The `cnpg_metrics_exporter` role runs these queries.  It reads the tables
+# through grants that CloudNativePG cannot declare:
+# GRANT SELECT (repo_id, run_id, runs_on, status, updated) ON TABLE public.action_run_job TO cnpg_metrics_exporter;
+# GRANT SELECT (concurrency_group, concurrency_type, id, index, repo_id, status) ON TABLE public.action_run TO cnpg_metrics_exporter;
+# GRANT SELECT (repo_id, type) ON TABLE public.repo_unit TO cnpg_metrics_exporter;
+# GRANT SELECT (id, name, owner_name) ON TABLE public.repository TO cnpg_metrics_exporter;
+# Each `waiting` CTE copies the rule of Forgejo 17 that picks a job for a
+# runner (`GetAvailableJobsForRunner`).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -35,10 +40,12 @@ data:
           WHERE status IN (0, 5, 6, 7)
         ),
         recent AS (
-          SELECT DISTINCT
+          SELECT
             pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(runs_on::jsonb)), ',') AS runs_on
-          FROM public.action_run_job
-          WHERE updated > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+          FROM (
+            SELECT DISTINCT runs_on FROM public.action_run_job
+            WHERE updated > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+          ) AS d
         ),
         labels AS (
           SELECT runs_on FROM recent
@@ -57,5 +64,130 @@ data:
         CROSS JOIN labels AS l
         LEFT JOIN pending AS p ON p.status = s.status AND p.runs_on = l.runs_on
         GROUP BY s.name, l.runs_on
+      target_databases:
+        - forgejodb
+    forgejo_actions_repo:
+      metrics:
+        - repo:
+            description: The repository of the job, as owner/name
+            usage: LABEL
+        - status:
+            description: Forgejo status of the job (waiting, running, or blocked)
+            usage: LABEL
+        - reason:
+            description: Why a waiting job waits (runner, concurrency, or disabled), empty for other statuses
+            usage: LABEL
+        - jobs:
+            description: Number of jobs in this status
+            usage: GAUGE
+      primary: true
+      query: |
+        WITH waiting AS (
+          SELECT
+            j.repo_id,
+            pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(j.runs_on::jsonb)), ',') AS runs_on,
+            j.updated,
+            CASE
+              WHEN NOT EXISTS (SELECT FROM public.repo_unit AS u WHERE u.repo_id = j.repo_id AND u.type = 10) THEN 'disabled'
+              WHEN r.concurrency_group = '' OR r.concurrency_group IS NULL OR r.concurrency_type <> 1 OR NOT EXISTS (
+                SELECT FROM public.action_run AS b
+                WHERE b.repo_id = r.repo_id
+                  AND b.concurrency_group = r.concurrency_group
+                  AND b.id <> r.id
+                  AND (b.status = 6 OR (b.status IN (0, 5, 6, 7) AND b.index < r.index))
+              ) THEN 'runner'
+              ELSE 'concurrency'
+            END AS reason
+          FROM public.action_run_job AS j
+          JOIN public.action_run AS r ON r.id = j.run_id
+          WHERE j.status = 5
+        ),
+        pending AS (
+          SELECT repo_id, 5 AS status, reason FROM waiting
+          UNION ALL
+          SELECT repo_id, status, '' FROM public.action_run_job WHERE status IN (6, 7)
+        ),
+        repos AS (
+          SELECT repo_id FROM public.action_run_job
+          WHERE updated > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+          UNION
+          SELECT repo_id FROM pending
+        ),
+        states (status, reason, name) AS (
+          VALUES (5, 'runner', 'waiting'), (5, 'concurrency', 'waiting'), (5, 'disabled', 'waiting'), (6, '', 'running'), (7, '', 'blocked')
+        )
+        SELECT
+          repository.owner_name || '/' || repository.name AS repo,
+          s.name AS status,
+          s.reason,
+          pg_catalog.count(p.status) AS jobs
+        FROM states AS s
+        CROSS JOIN repos
+        JOIN public.repository ON repository.id = repos.repo_id
+        LEFT JOIN pending AS p ON p.repo_id = repos.repo_id AND p.status = s.status AND p.reason = s.reason
+        GROUP BY repository.owner_name, repository.name, s.name, s.reason
+      target_databases:
+        - forgejodb
+    forgejo_actions_waiting:
+      metrics:
+        - reason:
+            description: Why the job waits (runner, concurrency, or disabled)
+            usage: LABEL
+        - runs_on:
+            description: The runs-on labels of the job, joined with commas
+            usage: LABEL
+        - jobs:
+            description: Number of waiting jobs for this reason
+            usage: GAUGE
+        - oldest_job_age_seconds:
+            description: Seconds since the oldest waiting job for this reason last changed
+            usage: GAUGE
+      primary: true
+      query: |
+        WITH waiting AS (
+          SELECT
+            j.repo_id,
+            pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(j.runs_on::jsonb)), ',') AS runs_on,
+            j.updated,
+            CASE
+              WHEN NOT EXISTS (SELECT FROM public.repo_unit AS u WHERE u.repo_id = j.repo_id AND u.type = 10) THEN 'disabled'
+              WHEN r.concurrency_group = '' OR r.concurrency_group IS NULL OR r.concurrency_type <> 1 OR NOT EXISTS (
+                SELECT FROM public.action_run AS b
+                WHERE b.repo_id = r.repo_id
+                  AND b.concurrency_group = r.concurrency_group
+                  AND b.id <> r.id
+                  AND (b.status = 6 OR (b.status IN (0, 5, 6, 7) AND b.index < r.index))
+              ) THEN 'runner'
+              ELSE 'concurrency'
+            END AS reason
+          FROM public.action_run_job AS j
+          JOIN public.action_run AS r ON r.id = j.run_id
+          WHERE j.status = 5
+        ),
+        recent AS (
+          SELECT
+            pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(runs_on::jsonb)), ',') AS runs_on
+          FROM (
+            SELECT DISTINCT runs_on FROM public.action_run_job
+            WHERE updated > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+          ) AS d
+        ),
+        labels AS (
+          SELECT runs_on FROM recent
+          UNION
+          SELECT runs_on FROM waiting
+        ),
+        reasons (reason) AS (
+          VALUES ('runner'), ('concurrency'), ('disabled')
+        )
+        SELECT
+          r.reason,
+          l.runs_on,
+          pg_catalog.count(w.reason) AS jobs,
+          COALESCE(EXTRACT(EPOCH FROM pg_catalog.now()) - pg_catalog.min(w.updated), 0) AS oldest_job_age_seconds
+        FROM reasons AS r
+        CROSS JOIN labels AS l
+        LEFT JOIN waiting AS w ON w.reason = r.reason AND w.runs_on = l.runs_on
+        GROUP BY r.reason, l.runs_on
       target_databases:
         - forgejodb
