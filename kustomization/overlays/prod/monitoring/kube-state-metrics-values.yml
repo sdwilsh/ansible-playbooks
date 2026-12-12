@@ -12,6 +12,28 @@ collectors:
   - services
   - statefulsets
 
+customResourceState:
+  config:
+    kind: CustomResourceStateMetrics
+    spec:
+      resources:
+        - groupVersionKind:
+            group: forgejo.tswn.us
+            kind: Worker
+            version: v1alpha1
+          labelsFromPath:
+            namespace: [metadata, namespace]
+            worker: [metadata, name]
+          metricNamePrefix: kube_customresource_forgejo_worker
+          metrics:
+            - each:
+                gauge:
+                  path: [spec, maxCapacity]
+                type: Gauge
+              help: Maximum number of jobs that the worker runs at once
+              name: max_capacity
+  enabled: true
+
 priorityClassName: application-infra
 
 prometheus:
@@ -23,6 +45,16 @@ prometheus:
     relabelings:
       - action: labeldrop
         regex: container|namespace|pod|service
+
+rbac:
+  extraRules:
+    - apiGroups:
+        - forgejo.tswn.us
+      resources:
+        - workers
+      verbs:
+        - list
+        - watch
 
 resources:
   limits:
