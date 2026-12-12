@@ -2,6 +2,25 @@
 admin:
   existingSecret: grafana-secret
 
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - allowUiUpdates: true
+        disableDeletion: false
+        folder: CI
+        name: ci
+        options:
+          path: /var/lib/grafana/dashboards/ci
+        orgId: 1
+        type: file
+        # At 10 or less, Grafana waits for a change event on a `*.json` name.
+        # A ConfigMap update swaps the `..data` link, so it sends no such event.
+        updateIntervalSeconds: 30
+
+dashboardsConfigMaps:
+  ci: grafana-dashboards-ci
+
 envValueFrom:
   GF_DATABASE_NAME:
     secretKeyRef:

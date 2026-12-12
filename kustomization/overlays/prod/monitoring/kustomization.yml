@@ -21,6 +21,11 @@ configMapGenerator:
     files:
       - configmap/kubernetes.alloy
       - configmap/loki.alloy
+  - files:
+      - configmap/grafana/forgejo-ci-queue.json
+    name: grafana-dashboards-ci
+    options:
+      disableNameSuffixHash: true
   - name: loki-rules-configmap
     files:
       - configmap/loki/blocky.yaml
