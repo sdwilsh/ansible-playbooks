@@ -1,0 +1,28 @@
+---
+# Traefik names the router after this resource.  The CrowdSec parser
+# forgejo-api-token-allowlist matches that name.  Traefik matches a header if
+# any value matches, and Forgejo reads only the first, so the second
+# HeaderRegexp rejects a request with any value that is not a token.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: forgejo-api
+spec:
+  entryPoints:
+    - websecure
+    - websecure-ext
+  routes:
+    - kind: Rule
+      match: "Host(`code.tswn.us`) && PathPrefix(`/api/v1/`) && \
+        HeaderRegexp(`Authorization`, `^token [0-9a-f]{40}$`) && \
+        !HeaderRegexp(`Authorization`, `^(?:.{0,45}|.{47,}|\
+        (?:[^t]|t[^o]|to[^k]|tok[^e]|toke[^n]|token[^ ]).*|\
+        token .*[^0-9a-f].*)$`)"
+      middlewares:
+        - name: forwardauth-middleware
+          namespace: auth
+      priority: 1000
+      services:
+        - name: forgejo-http
+          port: http
+  tls: {}

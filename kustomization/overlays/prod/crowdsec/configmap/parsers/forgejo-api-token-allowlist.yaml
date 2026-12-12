@@ -1,0 +1,17 @@
+---
+# Under /api/v1/, Forgejo answers 401 to a rejected token, so a status below
+# 400 means it accepted the token.  The hash in the router name changes with
+# the rule.
+description: Skip accepted Forgejo API requests that carry a token
+filter: >-
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log'
+name: sdwilsh/forgejo-api-token-allowlist
+whitelist:
+  expression:
+    - >-
+      evt.Unmarshaled.traefik.RouterName matches
+      '^websecure(-ext)?-forgejo-forgejo-api-[0-9a-f]+@kubernetescrd$' &&
+      int(evt.Unmarshaled.traefik.OriginStatus ?? 0) >= 1 &&
+      int(evt.Unmarshaled.traefik.OriginStatus ?? 0) <= 399
+  reason: Forgejo API request with an accepted token

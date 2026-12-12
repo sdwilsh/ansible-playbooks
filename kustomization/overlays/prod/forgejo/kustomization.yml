@@ -64,5 +64,6 @@ resources:
   - cnpg/scheduledbackup.yml
   - ingress/ci.yml
   - ingress/registry.yml
+  - ingressroute/api.yml
   - networkpolicy/allow-ssh.yml
   - service/forgejo-ssh-choros.yml
