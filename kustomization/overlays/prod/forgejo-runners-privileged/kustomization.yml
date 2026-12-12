@@ -49,3 +49,7 @@ patches:
     target:
       kind: Worker
       name: buildah
+  - path: patches/set_docker_max_capacity.yml
+    target:
+      kind: Worker
+      name: docker

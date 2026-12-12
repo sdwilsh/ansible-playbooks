@@ -10,6 +10,10 @@ The `forgejo-runner-docker-daemon-mirror` and `forgejo-runner-registries-mirror`
 
 `scratchStorageClassName` is `longhorn-ephemeral-ssd`, with one replica on the SSD-tagged disks.  This keeps CI writes off the system NVMe of the node.  The patches in `patches/` add the Longhorn recurring-job labels to the scratch volumes, because the backup groups of this cluster use them.
 
+## Docker Capacity
+
+`maxCapacity` of the `docker` worker is `3`.  Each job reserves 510m of CPU and 1792 MiB of memory, including the Kata Pod overhead.  A third job fits on the eligible nodes, `worker01`, `worker02`, and `worker03`, with room to spare.
+
 ## DNS and NetworkPolicy
 
 `dnsServer` is the address of `forgejo-runner-dns`.  That resolver gives `code.tswn.us` and `ephemeral-container-registry.hogs.tswn.us` the Traefik `ClusterIP` `172.17.255.250`, which is pinned in the `172.17.255.0/24` static-IP block.  That address serves only the `websecure-ci` entrypoint, which has routers for Forgejo and ttl.sh only.  A job Pod that sends any Host header cannot reach another internal service behind Traefik.
