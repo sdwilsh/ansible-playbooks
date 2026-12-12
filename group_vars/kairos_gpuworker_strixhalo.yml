@@ -4,6 +4,3 @@
 # memory, the same as the kernel default.  A node with a model group sets
 # its own value in `host_vars`.
 gpuworker_gtt_limit_gib: 62
-
-k3s_node_taints:
-  - gpu=strixhalo:NoSchedule

@@ -56,6 +56,13 @@
 # of 36 GiB.  The value of 0.47 GiB covers both limits and the 88 GiB limit
 # of gpuworker02.  Keep it on each node.
 
+# Gorgon Halo has the same GPU as Strix Halo, with PCI ID 1002:1586 and
+# target gfx1151.  So NFD labels each GPU node `strixhalo`, and each GPU
+# node has this taint.  A new taint value needs a change to the Longhorn
+# tolerations, and Longhorn applies it only when all volumes are detached.
+k3s_node_taints:
+  - gpu=strixhalo:NoSchedule
+
 # `gpuworker_gtt_limit_gib` sets the GTT limit and `system-reserved`.  The
 # kubelet does not read GTT pages, so `system-reserved` gives the limit to
 # the scheduler.  The group vars of each GPU family set a default.

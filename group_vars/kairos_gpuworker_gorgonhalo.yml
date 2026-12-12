@@ -5,6 +5,3 @@
 # This default is about half of the expected memory.  Replace the estimate
 # with the measured value from the first node.
 gpuworker_gtt_limit_gib: 92
-
-k3s_node_taints:
-  - gpu=gorgonhalo:NoSchedule

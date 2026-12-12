@@ -45,8 +45,4 @@ spec:
         - effect: NoSchedule
           key: gpu
           operator: Equal
-          value: gorgonhalo
-        - effect: NoSchedule
-          key: gpu
-          operator: Equal
           value: strixhalo
