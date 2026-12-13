@@ -104,6 +104,7 @@ providers:
   kubernetescrd:
     allowCrossNamespace: true
   kubernetesingress:
+    allowEmptyServices: true
     allowExternalNameServices: true
     ingressEndpoint:
       publishedService: traefik/traefik-svc
