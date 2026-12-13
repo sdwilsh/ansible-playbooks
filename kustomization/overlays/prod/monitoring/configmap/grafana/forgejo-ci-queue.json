@@ -626,7 +626,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Waiting jobs that no runner can take, per runs-on label and reason.  A job has the reason concurrency when a running run, or an older pending run, of the same concurrency group holds it.  A job has the reason disabled when its repository has Actions turned off.",
+      "description": "Waiting jobs that no runner can take, per runs-on label and reason.  A job has the reason concurrency when a running run, or an older pending run, of the same concurrency group holds it.  A job has the reason disabled when its repository has Actions turned off.  A series appears only when it is above zero at some time in the range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -703,6 +703,26 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "lte",
+                "reducer": "max",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -743,7 +763,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Time since the oldest held job last changed, per runs-on label and reason.  A job has the reason concurrency when a running run, or an older pending run, of the same concurrency group holds it.  A job has the reason disabled when its repository has Actions turned off.",
+      "description": "Time since the oldest held job last changed, per runs-on label and reason.  A job has the reason concurrency when a running run, or an older pending run, of the same concurrency group holds it.  A job has the reason disabled when its repository has Actions turned off.  A series appears only when it is above zero at some time in the range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -820,6 +840,26 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "lte",
+                "reducer": "max",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -881,7 +921,20 @@
           },
           "unit": "none"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Repository"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 360
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
