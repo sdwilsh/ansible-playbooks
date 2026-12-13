@@ -17,7 +17,7 @@ configMapGenerator:
       - configmap/hive/hive.yaml
 images:
   - name: ghcr.io/hivecommons/hive
-    newTag: v6.170.0@sha256:ff19c9661f47d7967fc17a659a75e2911b9dbc34f4eea2917a576a0804ad2908
+    newTag: v6.197.2@sha256:b3de46e5b2b554e9d388142d9629deb04d526077be2b1c101df23ff3543e1c31
 namespace: hive-spoke-marinatedconcrete-config
 patches:
   - path: patches/set_egress_proxy_instance.yml
