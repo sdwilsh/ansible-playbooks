@@ -9,7 +9,7 @@ spec:
     # fix for github.com/ROCm/k8s-device-plugin/issues/186.  The
     # `latest` tag includes the fix.  Pin its digest until a new
     # release ships.
-    devicePluginImage: rocm/k8s-device-plugin:latest@sha256:1bb79e22e29d8732303c6ae14c4e06d626b1d25080f91d15ec60397273c32b40
+    devicePluginImage: rocm/k8s-device-plugin:latest@sha256:85adbda7522a876085819090ce4fd7fb247ca713c2eb87ee6e6d54310b273484
     enableDevicePlugin: true
     enableNodeLabeller: true
     # No release tag exists past v1.31.0.10.  That release lacks the
