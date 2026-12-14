@@ -34,6 +34,27 @@ spec:
           expr: increase(smartctl_device_media_errors[1h]) > 0
           labels:
             severity: page
+        # Fires when a drive will reach 100% of its rated wear in under 6 months,
+        # at the faster of its lifetime rate and its 28-day rate.  A drive
+        # needs 30 days of power-on time.  A SATA drive counts down from 100.
+        - alert: smart-wear-high
+          annotations:
+            description: "{{ $labels.device }} on {{ $labels.node }} is projected to reach 100% of its rated write endurance in {{ $value | humanizeDuration }}."
+          expr: >-
+            (
+              clamp_min(100 - (smartctl_device_percentage_used or 100 - smartctl_device_attribute{attribute_name="Wear_Leveling_Count",attribute_value_type="value"}), 0)
+              / on (device, node)
+              max by (device, node) (
+                (smartctl_device_percentage_used or 100 - smartctl_device_attribute{attribute_name="Wear_Leveling_Count",attribute_value_type="value"}) / on (device, node) smartctl_device_power_on_seconds
+                or
+                delta((smartctl_device_percentage_used or 100 - smartctl_device_attribute{attribute_name="Wear_Leveling_Count",attribute_value_type="value"})[28d:6h]) / (28 * 24 * 3600)
+              )
+            ) < 6 * 30 * 24 * 3600
+            and on (device, node)
+            smartctl_device_power_on_seconds > 30 * 24 * 3600
+          for: 15m
+          labels:
+            severity: warning
         # An NVMe drive reports its own warning limit.  The alert fires 5 °C
         # below that limit.  A SATA drive reports no limit, so it uses 60 °C.
         - alert: smart-temperature-high
