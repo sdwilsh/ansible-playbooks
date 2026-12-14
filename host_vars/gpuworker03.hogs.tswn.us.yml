@@ -8,3 +8,19 @@ common__ip_addresses:
   - 10.11.0.122/23
 
 kairos__disks_to_format: []
+
+# This node has 184.56 GiB of memory and no model group yet.  The GTT
+# limit is the one of group A.  The DeepSeek V4.1 Flash expert cache
+# lives in container memory, so the container gets the rest.
+# `group_vars/kairos_gpuworker.yml` gives the rule.
+#
+# | Item                  |    GiB | Source                          |
+# | --------------------- | -----: | ------------------------------- |
+# | common floor          |   7.31 | group vars                      |
+# | GTT for DeepSeek      |  20.00 | limit                           |
+# | container, at most    | 157.25 | 184.56 less floor and GTT       |
+#
+# `allocatable` is 158.56 GiB: 184.56 less 20 `system-reserved`, 2
+# `kube-reserved` and 4 `eviction-hard`.  No measurement of this node
+# exists yet.
+gpuworker_gtt_limit_gib: 20
