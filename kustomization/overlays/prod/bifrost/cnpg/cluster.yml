@@ -50,7 +50,7 @@ spec:
       cpu: 50m
       memory: 384Mi
   storage:
-    size: 32Gi
+    size: 64Gi
     storageClass: cnpg-data-encrypted-storage
   walStorage:
     size: 16Gi
