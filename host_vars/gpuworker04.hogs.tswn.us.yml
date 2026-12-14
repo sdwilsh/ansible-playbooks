@@ -1,0 +1,10 @@
+---
+common__interfaces:
+  interfaces:
+    - mac: 9c:bf:0d:02:04:e6
+      name: enp191s0
+
+common__ip_addresses:
+  - 10.11.0.123/23
+
+kairos__disks_to_format: []

@@ -37,6 +37,8 @@ kairos_gpuworker_gorgonhalo
 kairos_gpuworker_strixhalo
 
 [kairos_gpuworker_gorgonhalo]
+gpuworker03.hogs.tswn.us ansible_host=10.11.0.122
+gpuworker04.hogs.tswn.us ansible_host=10.11.0.123
 
 [kairos_gpuworker_strixhalo]
 gpuworker01.hogs.tswn.us ansible_host=10.11.0.120

@@ -1,7 +1,5 @@
 ---
-# Each Gorgon Halo node has 192 GB of memory installed.  The usable memory
-# is not measured yet.  On Strix Halo, 128 GB gives 125.07 GiB, so expect
-# about 187.6 GiB.  The budget rule is in `group_vars/kairos_gpuworker.yml`.
-# This default is about half of the expected memory.  Replace the estimate
-# with the measured value from the first node.
+# Each Gorgon Halo node has 184.56 GiB of memory.  The budget rule is in
+# `group_vars/kairos_gpuworker.yml`.  This default is about half of the
+# memory.  A node with a model group sets its own value in `host_vars`.
 gpuworker_gtt_limit_gib: 92
