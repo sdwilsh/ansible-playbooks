@@ -15,6 +15,8 @@ The rule admits these addresses:
 - `10.11.0.106/32`, worker03, on SERVICES.
 - `10.11.0.120/32`, gpuworker01, on SERVICES.
 - `10.11.0.121/32`, gpuworker02, on SERVICES.
+- `10.11.0.122/32`, gpuworker03, on SERVICES.
+- `10.11.0.123/32`, gpuworker04, on SERVICES.
 
 Without this component, the `deny-all` rule in your `Namespace` drops these connections.
 
