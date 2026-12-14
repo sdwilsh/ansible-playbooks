@@ -39,6 +39,20 @@ rules:
       - -read_log_file
   - action: ssh_default
     all_users: true
+    host: gpuworker03.hogs.tswn.us
+    tools:
+      - "@fixed"
+      - -read_file
+      - -read_log_file
+  - action: ssh_default
+    all_users: true
+    host: gpuworker04.hogs.tswn.us
+    tools:
+      - "@fixed"
+      - -read_file
+      - -read_log_file
+  - action: ssh_default
+    all_users: true
     host: monitor.house.gem.hogs.tswn.us
     tools:
       - "@fixed"
