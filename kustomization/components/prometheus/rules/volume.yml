@@ -41,10 +41,15 @@ spec:
           for: 30m
           labels:
             severity: warning
+        # Longhorn gives the reason `NodeNotReady` for each disk of a node that
+        # is not ready.  The disk rules do not fire for that reason on a
+        # cordoned node, the same as `node-not-ready`.
         - alert: longhorn-disk-not-ready
           annotations:
             description: "{{ $labels.disk }} on {{ $labels.node }} is not ready because {{ $labels.condition_reason }}"
-          expr: longhorn_disk_status{condition="ready"} == 0
+          expr: >-
+            longhorn_disk_status{condition="ready"} == 0
+            unless (longhorn_disk_status{condition_reason="NodeNotReady"} and on (node) kube_node_spec_unschedulable == 1)
           for: 15m
           labels:
             severity: page
@@ -54,7 +59,9 @@ spec:
         - alert: longhorn-disk-not-schedulable
           annotations:
             description: "{{ $labels.disk }} on {{ $labels.node }} cannot be scheduled because {{ $labels.condition_reason }}"
-          expr: longhorn_disk_status{condition="schedulable"} == 0
+          expr: >-
+            longhorn_disk_status{condition="schedulable"} == 0
+            unless (longhorn_disk_status{condition_reason="NodeNotReady"} and on (node) kube_node_spec_unschedulable == 1)
           for: 15m
           labels:
             severity: warning
