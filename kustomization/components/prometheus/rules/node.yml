@@ -7,10 +7,14 @@ spec:
   groups:
     - name: node
       rules:
+        # A planned reboot occurs on a cordoned node.  The kairos-operator
+        # removes the cordon after the reboot, before the window ends.
         - alert: node-rebooted
           annotations:
             description: "{{ $labels.node }} rebooted (boot time changed) within the last 15 minutes."
-          expr: changes((max by (node) (node_boot_time_seconds))[15m:1m]) > 0
+          expr: >-
+            changes((max by (node) (node_boot_time_seconds))[15m:1m]) > 0
+            unless on (node) max_over_time(kube_node_spec_unschedulable[15m]) == 1
           labels:
             severity: page
         # The operator cordons a node before maintenance, so the rules for
