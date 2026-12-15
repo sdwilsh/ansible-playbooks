@@ -47,7 +47,7 @@ spec:
             readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /models
-              name: model-cache
+              name: models
             - mountPath: /scripts
               name: local-llm-scripts
               readOnly: true
@@ -82,7 +82,7 @@ spec:
             - mountPath: /cache
               name: disk-cache
             - mountPath: /models
-              name: model-cache
+              name: models
             - mountPath: /run
               name: run
             - mountPath: /scripts
@@ -151,7 +151,9 @@ spec:
         - configMap:
             name: local-llm-scripts-configmap
           name: local-llm-scripts
-        - name: model-cache
+        # The claim holds the model files.  Its name stays, because a new
+        # claim name makes ArgoCD replace the claim and fetch every model again.
+        - name: models
           persistentVolumeClaim:
             claimName: local-llm-model-cache-pvc
         - emptyDir:

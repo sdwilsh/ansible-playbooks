@@ -9,4 +9,4 @@ spec:
       volumes:
         - emptyDir:
             sizeLimit: 4Gi
-          name: model-cache
+          name: models

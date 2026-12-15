@@ -13,6 +13,6 @@ spec:
   template:
     spec:
       volumes:
-        - name: model-cache
+        - name: models
           persistentVolumeClaim:
             claimName: local-llm-model-local-pvc

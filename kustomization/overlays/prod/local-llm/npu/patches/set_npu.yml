@@ -30,5 +30,5 @@ spec:
         - $patch: delete
           name: disk-cache
         - emptyDir: {}
-          name: model-cache
+          name: models
           persistentVolumeClaim: null

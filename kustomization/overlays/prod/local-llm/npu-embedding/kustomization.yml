@@ -17,7 +17,7 @@ labels:
       app.kubernetes.io/name: local-llm-npu-embedding
 namePrefix: npu-embedding-
 patches:
-  - path: patches/set_cache_sizes.yml
+  - path: patches/set_model_size.yml
     target:
       kind: Deployment
       name: local-llm-deployment
