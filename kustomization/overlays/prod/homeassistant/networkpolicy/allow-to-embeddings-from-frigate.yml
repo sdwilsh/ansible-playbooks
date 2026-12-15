@@ -15,6 +15,16 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: local-llm-group-b
+    - ports:
+        - port: model-api
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: local-llm
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: local-llm-npu-embedding
   podSelector:
     matchLabels:
       app.kubernetes.io/name: frigate
