@@ -1,0 +1,1 @@
+embeddinggemma-2|http://olah-svc.olah.svc.cluster.local:8090/google/embeddinggemma-2/resolve/914f7f89142e33e77833254d9c9b90c3cef7303b|embeddinggemma-2 config.json config_sentence_transformers.json model.safetensors processor_config.json tokenizer.json|8080||--npu|embedding

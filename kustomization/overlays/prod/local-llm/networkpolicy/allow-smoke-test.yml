@@ -25,6 +25,7 @@ spec:
         values:
           - local-llm
           - local-llm-group-b
+          - local-llm-npu-embedding
   policyTypes:
     - Ingress
 ---
@@ -51,6 +52,7 @@ spec:
                 values:
                   - local-llm
                   - local-llm-group-b
+                  - local-llm-npu-embedding
   podSelector:
     matchLabels:
       hogs.tswn.us/local-llm-smoke-test: "true"

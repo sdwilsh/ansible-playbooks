@@ -1,0 +1,41 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+components:
+  - ../base
+  - ../smoke-test
+configMapGenerator:
+  - name: local-llm-models-configmap
+    files:
+      - MODELS=configmap/models.txt
+labels:
+  - includeSelectors: true
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/name: local-llm-npu-embedding
+namePrefix: npu-embedding-
+patches:
+  - path: patches/set_cache_sizes.yml
+  - path: patches/set_progress_deadline.yml
+  - path: patches/set_models.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
+replacements:
+  - source:
+      kind: Rollout
+      name: npu-embedding-local-llm-rollout
+    targets:
+      - fieldPaths:
+          - spec.metrics.[name=smoke-test].provider.job.spec.template.spec.containers.[name=smoke-test].env.[name=ROLLOUT].value
+        select:
+          kind: AnalysisTemplate
+  - source:
+      kind: Service
+      name: npu-embedding-local-llm-svc
+    targets:
+      - fieldPaths:
+          - spec.metrics.[name=smoke-test].provider.job.spec.template.spec.containers.[name=smoke-test].env.[name=SERVICE].value
+        select:
+          kind: AnalysisTemplate

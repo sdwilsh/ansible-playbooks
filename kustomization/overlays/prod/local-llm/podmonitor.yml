@@ -51,3 +51,19 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: local-llm-group-b
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: npu-embedding-local-llm-podmonitor
+spec:
+  podMetricsEndpoints:
+    - path: /metrics
+      port: model-api
+      relabelings:
+        - action: replace
+          replacement: embeddinggemma-2
+          targetLabel: model
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: local-llm-npu-embedding

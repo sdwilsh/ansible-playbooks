@@ -1,0 +1,57 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      # Any node with an NPU can run this `Pod`.  The memory limit counts in
+      # the budget of that node.
+      affinity: null
+      containers:
+        - name: llama-server
+          env:
+            - &models
+              name: MODELS
+              valueFrom:
+                configMapKeyRef:
+                  key: MODELS
+                  name: local-llm-models-configmap
+            - name: HIP_VISIBLE_DEVICES
+              value: "-1"
+          # check-servers.sh asks one server.  The rule is
+          # timeoutSeconds >= 4 * N + 2, periodSeconds >= timeoutSeconds + 5.
+          readinessProbe:
+            periodSeconds: 11
+            timeoutSeconds: 6
+          # Requests are the median use, rounded up to 25m and 128Mi: 0.002
+          # cores and 3.07 GiB.  The memory limit is the 7.70 GiB peak working
+          # set (2048 inputs and 4K images), rounded up to 256Mi, plus one
+          # step.  2.88 GiB of the memory is NPU buffers, which count as
+          # container memory.
+          resources:
+            limits:
+              amd.com/gpu: null
+              cpu: 12000m
+              devic.es/npu: 1
+              memory: 8Gi
+            requests:
+              amd.com/gpu: null
+              cpu: 25m
+              devic.es/npu: 1
+              memory: 3200Mi
+          startupProbe:
+            failureThreshold: 40
+            periodSeconds: 15
+            timeoutSeconds: 6
+          volumeMounts:
+            - $patch: delete
+              mountPath: /cache
+      initContainers:
+        - name: fetch-model
+          env:
+            - *models
+      volumes:
+        - $patch: delete
+          name: disk-cache

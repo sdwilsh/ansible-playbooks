@@ -40,3 +40,4 @@ resources:
   - rbac/smoke-test.yml
   - ./group-a
   - ./group-b
+  - ./npu-embedding
