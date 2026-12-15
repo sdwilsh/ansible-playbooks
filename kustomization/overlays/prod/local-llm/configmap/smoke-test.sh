@@ -1,13 +1,15 @@
 #!/bin/sh
-# Ask each model in `MODELS` for one answer, and exit 1 when one fails.  Skip a
-# Rollout stopped on purpose (`spec.replicas` 0).  Env: MODELS, ROLLOUT and
-# SERVICE (host of the Service).
+# Ask each model in `MODELS` for one answer, and exit 1 when one fails.  An
+# embedding server also gets an image.  Skip a Rollout stopped on purpose
+# (`spec.replicas` 0).  Env: MODELS, ROLLOUT and SERVICE (host of the Service).
 set -u
 
 ATTEMPTS=3
 PAUSE=15
 TIMEOUT=180
 BODY=/tmp/body
+# A 32x32 JPEG, as Frigate sends its images.
+IMAGE=/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDgIbbPar0Np7VbgtunFadvadOKVGHtQw2KsZ8NlntV6Gx9qvpCsZA25b0qzFBI/t9OKupHDwfLbmfZH0WExTZQtrbOOK0Vg8tBgfMelWLS26cVdjtt8p44HFcdHEOGHXLvLRH55hsTdlS2s+MkVcjhLHCDA9e9W1tyzbB0HX61cjt8fIg57n0rCdZQXLHRL72+y/r8D6TC4m5//9k=
 
 log() { echo "$(date -u +%H:%M:%S) $*"; }
 
@@ -48,6 +50,16 @@ check() {
       [ "$code" = 200 ] || { echo "POST /v1/embeddings answered HTTP $code: $(head -c 200 "$BODY")"; return 1; }
       grep -Eq '"embedding"[[:space:]]*:[[:space:]]*\[[[:space:]]*-?[0-9]' "$BODY" ||
         { echo "no embedding in: $(head -c 200 "$BODY")"; return 1; }
+      # Frigate's request: one text and one image, each with a vector back.
+      # A server without `/props` gets the default media marker.  Some builds
+      # serve images on the GPU only, and this check fails on those.
+      code=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code}' \
+        -H 'Content-Type: application/json' \
+        -d "{\"model\":\"$alias\",\"content\":[{\"prompt_string\":\"a test\"},{\"prompt_string\":\"<__media__>\\n\",\"multimodal_data\":[\"$IMAGE\"]}]}" \
+        "$base/embeddings") || code=000
+      [ "$code" = 200 ] || { echo "POST /embeddings with an image answered HTTP $code: $(head -c 200 "$BODY")"; return 1; }
+      [ "$(tr -d ' \n\t' < "$BODY" | grep -Eo '"embedding":\[\[?-?[0-9]' | wc -l)" -ge 2 ] ||
+        { echo "fewer than 2 vectors for an image and a text in: $(head -c 200 "$BODY")"; return 1; }
       ;;
     *)
       code=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code}' \
