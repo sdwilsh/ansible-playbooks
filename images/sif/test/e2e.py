@@ -31,7 +31,7 @@ SCRIPTS_DIR = "/usr/local/bin"
 
 # The suite must make this many results.  A scenario that stops early makes
 # fewer.
-EXPECTED_ASSERTIONS = 59
+EXPECTED_ASSERTIONS = 60
 
 
 class Report:
