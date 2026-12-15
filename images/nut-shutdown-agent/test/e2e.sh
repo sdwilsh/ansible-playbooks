@@ -322,6 +322,38 @@ probe_scenario_during_shutdown() {
     cleanup_scenario_resources
 }
 
+shutdown_scenario_deletes_opted_in_pods() {
+    local name="shutdown-deletes-opted-in-pods-before-the-drain"
+    echo "=== ${name} ==="
+
+    local run_id
+    start_fake_upsd "${name}" "fsd.dev" || return 0
+
+    local log
+    set_agent_options
+    set +e
+    log="$("${CONTAINER_RUNTIME}" run --rm \
+        --name "${NAME_PREFIX}-agent-${run_id}" \
+        "${agent_options[@]}" \
+        --entrypoint /bin/sh \
+        "${IMAGE}" \
+        -c 'timeout 12 /monitor.sh >/dev/null; cat /tmp/shutdown.log 2>/dev/null || true' 2>&1)"
+    set -e
+
+    local delete_line drain_line
+    delete_line="$(grep -n -- "kubectl delete pods .*hogs.tswn.us/delete-on-shutdown=true .*spec.nodeName=test-node" <<< "${log}" | head -n1 | cut -d: -f1 || true)"
+    drain_line="$(grep -n "kubectl drain" <<< "${log}" | head -n1 | cut -d: -f1 || true)"
+
+    if [ -z "${delete_line}" ] || [ -z "${drain_line}" ] || [ "${delete_line}" -ge "${drain_line}" ]; then
+        echo "FAIL: ${name} (no delete of the opted-in pods before the drain)"
+        echo "${log}"
+        failures=$((failures + 1))
+    else
+        echo "PASS: ${name}"
+    fi
+    cleanup_scenario_resources
+}
+
 run_scenario "on-battery-duration" "on-battery.dev" "yes" \
     -e SHUTDOWN_AFTER_SECONDS_ON_BATTERY=3
 
@@ -342,6 +374,7 @@ probe_scenario_after_healthy_poll
 probe_scenario_upsd_unreachable
 probe_scenario_bad_mode
 probe_scenario_during_shutdown
+shutdown_scenario_deletes_opted_in_pods
 
 if [ "${failures}" -ne 0 ]; then
     echo "${failures} scenario(s) failed"
