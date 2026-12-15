@@ -121,7 +121,7 @@ face_recognition:
 genai:
   embeddings:
     provider: llamacpp
-    base_url: http://group-b-local-llm-svc.local-llm.svc.cluster.local:8083
+    base_url: http://npu-embedding-local-llm-svc.local-llm.svc.cluster.local:8080
     model: embeddinggemma-2
     roles:
       - embeddings
