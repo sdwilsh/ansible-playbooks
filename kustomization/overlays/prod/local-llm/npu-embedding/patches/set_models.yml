@@ -6,9 +6,8 @@ metadata:
 spec:
   template:
     spec:
-      # Any node with an NPU can run this `Pod`.  The memory limit counts in
-      # the budget of that node.
-      affinity: null
+      # Keep the base affinity.  The NPU of worker03 cannot load the encoder
+      # (`CREATE_HWCTX` err=-22).
       containers:
         - name: llama-server
           env:
