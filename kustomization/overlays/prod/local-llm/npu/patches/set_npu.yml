@@ -1,0 +1,29 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    metadata:
+      labels:
+        hogs.tswn.us/delete-on-shutdown: "true"
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            - name: HIP_VISIBLE_DEVICES
+              value: "-1"
+          resources:
+            limits:
+              amd.com/gpu: null
+              devic.es/npu: 1
+            requests:
+              amd.com/gpu: null
+              devic.es/npu: 1
+          volumeMounts:
+            - $patch: delete
+              mountPath: /cache
+      volumes:
+        - $patch: delete
+          name: disk-cache

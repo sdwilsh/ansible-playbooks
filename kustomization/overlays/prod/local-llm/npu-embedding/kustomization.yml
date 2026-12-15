@@ -4,6 +4,7 @@ kind: Kustomization
 
 components:
   - ../base
+  - ../npu
   - ../smoke-test
 configMapGenerator:
   - name: local-llm-models-configmap

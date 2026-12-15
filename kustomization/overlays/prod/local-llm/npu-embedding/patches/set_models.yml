@@ -6,8 +6,6 @@ metadata:
 spec:
   template:
     spec:
-      # Keep the base affinity.  The NPU of worker03 cannot load the encoder
-      # (`CREATE_HWCTX` err=-22).
       containers:
         - name: llama-server
           env:
@@ -17,8 +15,6 @@ spec:
                 configMapKeyRef:
                   key: MODELS
                   name: local-llm-models-configmap
-            - name: HIP_VISIBLE_DEVICES
-              value: "-1"
           # check-servers.sh asks one server.  The rule is
           # timeoutSeconds >= 4 * N + 2, periodSeconds >= timeoutSeconds + 5.
           readinessProbe:
@@ -31,26 +27,16 @@ spec:
           # container memory.
           resources:
             limits:
-              amd.com/gpu: null
               cpu: 12000m
-              devic.es/npu: 1
               memory: 8Gi
             requests:
-              amd.com/gpu: null
               cpu: 25m
-              devic.es/npu: 1
               memory: 3200Mi
           startupProbe:
             failureThreshold: 40
             periodSeconds: 15
             timeoutSeconds: 6
-          volumeMounts:
-            - $patch: delete
-              mountPath: /cache
       initContainers:
         - name: fetch-model
           env:
             - *models
-      volumes:
-        - $patch: delete
-          name: disk-cache
