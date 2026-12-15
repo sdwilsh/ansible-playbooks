@@ -1,0 +1,15 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            - name: WAIT_IDLE_SECONDS
+              value: "25"
+      # 5 s, `WAIT_IDLE_SECONDS`, and 30 s for gufo to stop.
+      terminationGracePeriodSeconds: 60

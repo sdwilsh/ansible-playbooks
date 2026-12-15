@@ -65,6 +65,14 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
+            - name: WAIT_IDLE_SECONDS
+              value: "600"
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - sh
+                  - /scripts/wait-idle.sh
           ports:
             # Each model is hosted on a port defined in `MODELS` above.
             - containerPort: 8080
@@ -77,6 +85,9 @@ spec:
               name: model-cache
             - mountPath: /run
               name: run
+            - mountPath: /scripts
+              name: local-llm-scripts
+              readOnly: true
             - mountPath: /tmp
               name: tmp
           startupProbe:
@@ -131,6 +142,8 @@ spec:
         runAsUser: 1000
         seccompProfile:
           type: RuntimeDefault
+      # 5 s, `WAIT_IDLE_SECONDS`, and 60 s for gufo to stop (DeepSeek took 27 s).
+      terminationGracePeriodSeconds: 665
       volumes:
         - name: disk-cache
           persistentVolumeClaim:

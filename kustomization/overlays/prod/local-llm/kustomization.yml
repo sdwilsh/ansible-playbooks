@@ -15,6 +15,7 @@ configMapGenerator:
   - name: local-llm-scripts-configmap
     files:
       - configmap/fetch-model.sh
+      - configmap/wait-idle.sh
   - name: local-llm-smoke-test-scripts-configmap
     files:
       - configmap/smoke-test.sh
