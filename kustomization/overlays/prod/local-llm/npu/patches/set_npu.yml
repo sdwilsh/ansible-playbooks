@@ -24,6 +24,11 @@ spec:
           volumeMounts:
             - $patch: delete
               mountPath: /cache
+      # An NPU server starts its new pod first, often on another node.  A
+      # claim attaches to one node, so each pod fetches its own model copy.
       volumes:
         - $patch: delete
           name: disk-cache
+        - emptyDir: {}
+          name: model-cache
+          persistentVolumeClaim: null

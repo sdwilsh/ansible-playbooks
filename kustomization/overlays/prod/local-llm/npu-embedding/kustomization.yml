@@ -18,6 +18,9 @@ labels:
 namePrefix: npu-embedding-
 patches:
   - path: patches/set_cache_sizes.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
   - path: patches/set_progress_deadline.yml
   - path: patches/set_models.yml
     target:

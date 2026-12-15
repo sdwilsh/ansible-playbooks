@@ -5,6 +5,7 @@ kind: Component
 
 patches:
   - path: patches/delete_disk_cache_claim.yml
+  - path: patches/delete_model_cache_claim.yml
   - path: patches/set_surge.yml
   - path: patches/set_npu.yml
     target:

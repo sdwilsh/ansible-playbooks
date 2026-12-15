@@ -1,9 +1,12 @@
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: local-llm-model-cache-pvc
+  name: this-is-ignored-but-is-required
 spec:
-  resources:
-    requests:
-      storage: 4Gi
+  template:
+    spec:
+      volumes:
+        - emptyDir:
+            sizeLimit: 4Gi
+          name: model-cache
