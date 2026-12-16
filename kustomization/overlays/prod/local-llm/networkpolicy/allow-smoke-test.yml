@@ -16,8 +16,6 @@ spec:
           protocol: TCP
         - port: model-api3
           protocol: TCP
-        - port: model-api4
-          protocol: TCP
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
@@ -41,8 +39,6 @@ spec:
         - port: model-api2
           protocol: TCP
         - port: model-api3
-          protocol: TCP
-        - port: model-api4
           protocol: TCP
       to:
         - podSelector:

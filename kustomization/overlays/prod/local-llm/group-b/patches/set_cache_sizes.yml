@@ -6,7 +6,7 @@ metadata:
 spec:
   resources:
     requests:
-      # The files in `models.txt` total 53.93 GiB.  64Gi keeps 10.07 GiB free.
+      # The files in `models.txt` total 52.51 GiB.  64Gi keeps 11.49 GiB free.
       storage: 64Gi
 ---
 apiVersion: v1

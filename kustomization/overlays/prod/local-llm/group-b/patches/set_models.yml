@@ -24,7 +24,7 @@ spec:
           # periodSeconds >= timeoutSeconds + 5.
           readinessProbe:
             periodSeconds: 23
-            timeoutSeconds: 18
+            timeoutSeconds: 14
           # The weights are in GTT, so the container holds the 6 GiB RAM
           # caches of Q8 and of Inkling, and the file cache.
           # `host_vars/gpuworker02.hogs.tswn.us.yml` holds the memory budget.
@@ -36,7 +36,7 @@ spec:
           startupProbe:
             failureThreshold: 240
             periodSeconds: 23
-            timeoutSeconds: 18
+            timeoutSeconds: 14
       initContainers:
         - name: fetch-model
           env:

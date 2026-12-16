@@ -42,12 +42,6 @@ spec:
         - action: replace
           replacement: Qwen3-ASR-1.7B
           targetLabel: model
-    - path: /metrics
-      port: model-api4
-      relabelings:
-        - action: replace
-          replacement: embeddinggemma-2
-          targetLabel: model
   selector:
     matchLabels:
       app.kubernetes.io/name: local-llm-group-b

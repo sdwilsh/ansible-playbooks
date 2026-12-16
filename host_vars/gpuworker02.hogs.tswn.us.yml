@@ -33,18 +33,14 @@ kairos__disks_to_format: []
 # | Item                  | measured | limit | margin |
 # | --------------------- | -------: | ----: | -----: |
 # | Q8 and ASR            |    57.66 |       |        |
-# | EmbeddingGemma 2      |     3.11 |       |        |
-# | group B GTT           |    60.77 | 88.00 |  27.23 |
+# | group B GTT           |    57.66 | 88.00 |  30.34 |
 #
 # gufo puts the weights of a model in GTT when 4 GiB stays free after
 # them.  The weights then use no container memory, so the container needs
 # 24 GiB.  A change to the limit needs a reboot.
 #
 # gufo loads the image projector beside the model.  The Q8 and ASR value
-# is the peak GTT during image requests to Q8, less a ready EmbeddingGemma
-# 2 (1.10 GiB).  Q8 takes the GTT for its context at load.  A prompt of
-# 251848 tokens and image requests then added 0.41 GiB.
-#
-# EmbeddingGemma 2 holds 1.10 GiB of GTT when it is ready.  The first image
-# and the first audio request add their encoders, for 3.11 GiB.
+# is the peak GTT during image requests to Q8.  Q8 takes the GTT for its
+# context at load.  A prompt of 251848 tokens and image requests then
+# added 0.41 GiB.
 gpuworker_gtt_limit_gib: 88

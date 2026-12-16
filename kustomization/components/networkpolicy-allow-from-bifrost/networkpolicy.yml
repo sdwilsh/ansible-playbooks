@@ -19,8 +19,6 @@ spec:
           protocol: TCP
         - port: model-api3
           protocol: TCP
-        - port: model-api4
-          protocol: TCP
         - port: web
           protocol: TCP
   podSelector:

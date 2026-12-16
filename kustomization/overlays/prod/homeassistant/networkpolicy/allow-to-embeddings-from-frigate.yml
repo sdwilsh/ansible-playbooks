@@ -6,16 +6,6 @@ metadata:
 spec:
   egress:
     - ports:
-        - port: model-api4
-          protocol: TCP
-      to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: local-llm
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: local-llm-group-b
-    - ports:
         - port: model-api
           protocol: TCP
       to:
