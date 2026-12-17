@@ -1,7 +1,7 @@
 ---
-# Only workflow jobs can connect to websecure-ci.  They send Forgejo tokens,
-# and Authelia records each token as a failed login.  Forgejo checks the
-# tokens itself.
+# Only workflow jobs and forgejo-mcp can connect to websecure-ci.  They send
+# Forgejo tokens, and Authelia records each token as a failed login.  Forgejo
+# checks the tokens itself.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

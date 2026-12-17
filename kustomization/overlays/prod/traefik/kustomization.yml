@@ -62,6 +62,7 @@ resources:
   - ingress/traefik-dashboard.yml
   - networkpolicy/allow-from-cloudflare.yml
   - networkpolicy/allow-from-forgejo-ci-peers.yml
+  - networkpolicy/allow-from-forgejo-mcp.yml
   - networkpolicy/allow-from-pods.yml
   - networkpolicy/allow-from-workflow-jobs.yml
   - networkpolicy/allow-postgres-from-home-assistant.yml

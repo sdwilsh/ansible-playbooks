@@ -1,0 +1,18 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+components:
+  - ../../../components/limitrange-default-cpu-request
+  - ../../../components/networkpolicy-allow-from-bifrost
+  - ../../../components/networkpolicy-deny-all
+  - ../../../components/pod-security-enforce-restricted
+images:
+  - name: git.b4mad.industries/agentic-forges/forgejo-mcp
+    newTag: v3.7.1@sha256:a994aa5100a5dba31b90840c963e67f7c6896d1349a077ddbbeb0e515588bba4
+namespace: forgejo-mcp
+resources:
+  - namespace.yml
+  - deployment.yml
+  - networkpolicy/allow-to-traefik-ci.yml
+  - service.yml

@@ -1,0 +1,80 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo-mcp-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: forgejo-mcp
+        hogs.tswn.us/bifrost-route: "true"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - --transport
+            - http
+            - --url
+            - https://code.tswn.us
+            - --host
+            - $(POD_IP)
+            - --http-port
+            - "9101"
+            # Bifrost reaches this server on the pod network, so the Host
+            # header carries the name of the Service.  This server compares
+            # the name only, so one value covers the port as well.
+            - --allowed-hosts
+            - forgejo-mcp-svc.forgejo-mcp.svc.cluster.local
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          image: git.b4mad.industries/agentic-forges/forgejo-mcp
+          livenessProbe:
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: web
+            timeoutSeconds: 5
+          name: forgejo-mcp
+          ports:
+            - containerPort: 9101
+              name: web
+          readinessProbe:
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: web
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+      enableServiceLinks: false
+      # 172.17.255.250 is traefik-ci-svc.  Its websecure-ci entrypoint routes
+      # only Forgejo and ttl.sh, so this pod needs no DNS.
+      hostAliases:
+        - hostnames:
+            - code.tswn.us
+          ip: 172.17.255.250
+      priorityClassName: application-infra
