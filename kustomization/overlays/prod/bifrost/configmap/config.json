@@ -74,6 +74,19 @@
       },
       {
         "auth_type": "per_user_headers",
+        "connection_string": "http://forgejo-mcp-svc.forgejo-mcp.svc.cluster.local:8080/mcp",
+        "connection_type": "http",
+        "is_code_mode_client": true,
+        "name": "forgejo",
+        "per_user_header_keys": [
+          "Authorization"
+        ],
+        "tools_to_execute": [
+          "*"
+        ]
+      },
+      {
+        "auth_type": "per_user_headers",
         "connection_string": "https://api.githubcopilot.com/mcp/",
         "connection_type": "http",
         "is_code_mode_client": true,
