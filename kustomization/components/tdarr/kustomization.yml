@@ -8,9 +8,9 @@ configMapGenerator:
     name: tdarr-drain-hook
 images:
   - name: ghcr.io/haveagitgat/tdarr
-    newTag: 3.12.00@sha256:335e6744d751a96633732fc45aa3e16b895d25ba20525b7179866c4b697203ff
+    newTag: 3.14.00@sha256:ed671e45a30d3d28ea0d29358953db17a61c7174990202015ee84f68dcbcdc34
   - name: ghcr.io/haveagitgat/tdarr_node
-    newTag: 3.12.00@sha256:9cde746e9aa98cbfeff0cf99d8b575ccb7c182bac89cdafa864e14e753186c23
+    newTag: 3.14.00@sha256:4487beb6578ebbdfdcc28e28320e5c02265af372356384df646a5a721f8f3c4b
 resources:
   - deployment.yml
   - service.yml
