@@ -185,6 +185,7 @@ customDNS:
     prometheus.hogs IN CNAME traefik.hogs
     recipes IN CNAME traefik.hogs
     s3 IN CNAME traefik.hogs
+    sdwilsh.hermes-api.hogs IN CNAME traefik.hogs
     smtp.hogs IN CNAME traefik.hogs
     spoolman IN CNAME traefik.hogs
     spoolman.hogs IN CNAME traefik.hogs
