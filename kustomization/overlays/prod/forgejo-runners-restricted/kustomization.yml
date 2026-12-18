@@ -27,6 +27,10 @@ configMapGenerator:
         config.kubernetes.io/local-config: "true"
 
 patches:
+  - path: patches/set_container_max_capacity.yml
+    target:
+      kind: Worker
+      name: container
   - path: patches/set_workflow_resources.yml
     target:
       kind: Worker
