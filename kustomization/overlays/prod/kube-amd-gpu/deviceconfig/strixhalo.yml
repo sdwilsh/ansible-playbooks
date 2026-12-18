@@ -9,7 +9,7 @@ spec:
     # fix for github.com/ROCm/k8s-device-plugin/issues/186.  The
     # `latest` tag includes the fix.  Pin its digest until a new
     # release ships.
-    devicePluginImage: rocm/k8s-device-plugin:latest@sha256:85adbda7522a876085819090ce4fd7fb247ca713c2eb87ee6e6d54310b273484
+    devicePluginImage: rocm/k8s-device-plugin:latest@sha256:26fd98b14dcd23a54741c22fd98a6688ad89779cc4fae493f520de168e411760
     # gpuworker01/gpuworker02 carry this taint.  Without it, the
     # device-plugin and node-labeller pods never schedule there.  The
     # operator then never advertises amd.com/gpu on these nodes.
