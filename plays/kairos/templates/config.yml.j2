@@ -131,7 +131,8 @@ stages:
 {% set keyed_users = (common__unix_users + hostvars[host].common__host_unix_users | default([]))
      | selectattr('authorized_keys', 'defined') | list %}
 {% set disks_to_format = hostvars[host].kairos__disks_to_format | default([]) %}
-{% if disks_to_format | length > 0 or keyed_users | length > 0 %}
+{% set expert_drives = hostvars[host].kairos__expert_drives | default([]) %}
+{% if disks_to_format | length > 0 or expert_drives | length > 0 or keyed_users | length > 0 %}
   boot:
 {% endif %}
 {% if disks_to_format | length > 0 %}
@@ -163,6 +164,28 @@ stages:
         - mkdir -p /usr/local/disk{{ loop.index0 }}/longhorn
 {% endfor %}
 {% endif %}
+{# Expert drives use the whole device, as ext4 with no journal and few inodes.
+   This step formats a drive only when `blkid` finds no signature. #}
+{% for disk in expert_drives %}
+    - name: Mount expert drive {{ disk }}
+      commands:
+        - |
+          dev={{ disk }}
+          mnt=/usr/local/expert{{ loop.index0 }}
+          [ -b "$dev" ] || { echo "no block device $dev" >&2; exit 1; }
+          mountpoint -q "$mnt" && exit 0
+          rc=0
+          blkid -p "$dev" >/dev/null 2>&1 || rc=$?
+          if [ "$rc" -eq 2 ]; then
+            mkfs.ext4 -F -O ^has_journal -T largefile4 "$dev" || exit 1
+          fi
+          tune2fs -m 0 "$dev" || exit 1
+          rc=0
+          e2fsck -p "$dev" || rc=$?
+          [ "$rc" -le 1 ] || exit 1
+          mkdir -p "$mnt"
+          mount -o noatime,rw "$dev" "$mnt"
+{% endfor %}
 {# yip adds an `ssh_authorized_keys` entry, and it never removes one.  A key
    that leaves the list stays on the host.  This step writes the whole file on
    each boot. #}

@@ -9,6 +9,12 @@ common__ip_addresses:
 
 kairos__disks_to_format: []
 
+# Mounts at `/usr/local/expert0` and `/usr/local/expert1`, in list order.
+# Use `by-id` paths.  The `nvmeXn1` numbers change between boots.
+kairos__expert_drives:
+  - /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S73VNJ0L905465N
+  - /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S7LANJ0L600035H
+
 # This node has 184.56 GiB of memory and no model group yet.  The GTT
 # limit is the one of group A.  The DeepSeek V4.1 Flash expert cache
 # lives in container memory, so the container gets the rest.
