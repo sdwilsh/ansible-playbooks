@@ -1,0 +1,16 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            # A full queue of 18 clips of 60 s takes 126 s.
+            - name: WAIT_IDLE_SECONDS
+              value: "180"
+      # 5 s, `WAIT_IDLE_SECONDS`, and 60 s for gufo to stop.
+      terminationGracePeriodSeconds: 245

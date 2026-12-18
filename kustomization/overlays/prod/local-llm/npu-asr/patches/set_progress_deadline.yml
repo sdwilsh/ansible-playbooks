@@ -1,0 +1,8 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: local-llm-rollout
+spec:
+  # More than the startup probe budget, with time to fetch a changed model.
+  progressDeadlineSeconds: 1800

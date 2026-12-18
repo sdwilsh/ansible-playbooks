@@ -1,0 +1,1 @@
+Qwen3-ASR-1.7B|http://olah-svc.olah.svc.cluster.local:8090/Qwen/Qwen3-ASR-1.7B/resolve/7278e1e70fe206f11671096ffdd38061171dd6e5|Qwen3-ASR-1.7B model-00001-of-00002.safetensors model-00002-of-00002.safetensors chat_template.json config.json generation_config.json merges.txt model.safetensors.index.json preprocessor_config.json tokenizer_config.json vocab.json|8080||--npu|asr

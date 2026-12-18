@@ -15,6 +15,7 @@ rules:
       - group-a-local-llm-rollout
       - group-b-local-llm-rollout
       - group-c-local-llm-rollout
+      - npu-asr-local-llm-rollout
       - npu-embedding-local-llm-rollout
     resources:
       - rollouts/scale

@@ -42,4 +42,5 @@ resources:
   - ./group-a
   - ./group-b
   - ./group-c
+  - ./npu-asr
   - ./npu-embedding

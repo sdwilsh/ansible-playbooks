@@ -1,0 +1,13 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      volumes:
+        # The files in `models.txt` total 4.38 GiB.  6Gi keeps 1.62 GiB free.
+        - emptyDir:
+            sizeLimit: 6Gi
+          name: models

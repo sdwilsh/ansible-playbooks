@@ -1,0 +1,41 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            - &models
+              name: MODELS
+              valueFrom:
+                configMapKeyRef:
+                  key: MODELS
+                  name: local-llm-models-configmap
+          # check-servers.sh asks one server.  The rule is
+          # timeoutSeconds >= 4 * N + 2, periodSeconds >= timeoutSeconds + 5.
+          readinessProbe:
+            periodSeconds: 11
+            timeoutSeconds: 6
+          # Requests are the median use of the soak, rounded up to 25m and
+          # 128Mi: 0.036 cores and 11.60 GiB.  The memory limit is the 12.01
+          # GiB peak working set (17 requests in flight), rounded up to 256Mi.
+          # 9.10 GiB of the memory is NPU buffers, which count as container
+          # memory.  The CPU limit stays at the base value.
+          resources:
+            limits:
+              memory: 12544Mi
+            requests:
+              cpu: 50m
+              memory: 11904Mi
+          startupProbe:
+            failureThreshold: 40
+            periodSeconds: 15
+            timeoutSeconds: 6
+      initContainers:
+        - name: fetch-model
+          env:
+            - *models

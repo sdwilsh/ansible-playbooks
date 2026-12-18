@@ -1,0 +1,49 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+components:
+  - ../base
+  - ../npu
+  - ../smoke-test
+configMapGenerator:
+  - name: local-llm-models-configmap
+    files:
+      - MODELS=configmap/models.txt
+labels:
+  - includeSelectors: true
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/name: local-llm-npu-asr
+namePrefix: npu-asr-
+patches:
+  - path: patches/set_model_size.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
+  - path: patches/set_progress_deadline.yml
+  - path: patches/set_models.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
+  - path: patches/set_wait_idle.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
+replacements:
+  - source:
+      kind: Rollout
+      name: npu-asr-local-llm-rollout
+    targets:
+      - fieldPaths:
+          - spec.metrics.[name=smoke-test].provider.job.spec.template.spec.containers.[name=smoke-test].env.[name=ROLLOUT].value
+        select:
+          kind: AnalysisTemplate
+  - source:
+      kind: Service
+      name: npu-asr-local-llm-svc
+    targets:
+      - fieldPaths:
+          - spec.metrics.[name=smoke-test].provider.job.spec.template.spec.containers.[name=smoke-test].env.[name=SERVICE].value
+        select:
+          kind: AnalysisTemplate
