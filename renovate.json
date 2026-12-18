@@ -72,6 +72,18 @@
     {
       "customType": "regex",
       "datasourceTemplate": "docker",
+      "description": "The kubernetes manager matches no file here and does not read the image fields of a HermesAgent.  This manager reads the one pin, which the init container shares through a YAML anchor.",
+      "managerFilePatterns": [
+        "/^kustomization/overlays/prod/hermes-agent/patches/set_shared_agent_settings\\.yml$/"
+      ],
+      "matchStrings": [
+        "&hermes-image\\s+(?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "datasourceTemplate": "docker",
       "managerFilePatterns": [
         "/^kustomization/overlays/prod/kube-amd-gpu/deviceconfig/.+\\.yml$/"
       ],

@@ -33,6 +33,7 @@ resources:
   - application/generic-device-plugin.yml
   - application/grafana-mcp.yml
   - application/hermes-agent-operator.yml
+  - application/hermes-agent.yml
   - application/hive-hub.yml
   - application/hive-spoke-marinatedconcrete-config.yml
   - application/hive-spoke-marinatedconcrete-private.yml

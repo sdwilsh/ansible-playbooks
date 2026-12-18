@@ -92,6 +92,7 @@ k8s_scale_down_order:
   - enshrouded-relic
   - factorio-relic
   - forgejo
+  - hermes-agent
   - hive-hub
   - hive-spoke-marinatedconcrete-config
   - hive-spoke-marinatedconcrete-private
@@ -145,6 +146,7 @@ k8s_scale_up_order:
   - enshrouded-relic
   - factorio-relic
   - forgejo
+  - hermes-agent
   - hive-hub
   - hive-spoke-marinatedconcrete-config
   - hive-spoke-marinatedconcrete-private

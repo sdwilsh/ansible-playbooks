@@ -1,0 +1,309 @@
+---
+# Every `HermesAgent` takes these settings.  Each `test` fails the build when
+# an agent file sets the path, so a list never gets replaced in silence.  The
+# tests cover each field of the 0.12.0 `HermesAgentSpec` that changes what an
+# agent runs, installs, or reaches.  Two stay open on purpose: `spec.suspend`,
+# because stopping one agent is a per-agent choice, and
+# `spec.hermes.workspace.dotEnv`.  An agent file sets only `metadata.name` and
+# `spec.hermes.workspace.dotEnv`.  After an operator upgrade, check this list
+# against the CRD.
+- op: test
+  path: /spec/camofox
+  value: null
+- op: test
+  path: /spec/extraVolumeMounts
+  value: null
+- op: test
+  path: /spec/extraVolumes
+  value: null
+- op: test
+  path: /spec/hermes/bundles
+  value: null
+- op: test
+  path: /spec/hermes/config
+  value: null
+- op: test
+  path: /spec/hermes/crons
+  value: null
+- op: test
+  path: /spec/hermes/env
+  value: null
+- op: test
+  path: /spec/hermes/envFrom
+  value: null
+- op: test
+  path: /spec/hermes/image
+  value: null
+- op: test
+  path: /spec/hermes/initChownData
+  value: null
+- op: test
+  path: /spec/hermes/initScripts
+  value: null
+- op: test
+  path: /spec/hermes/packages
+  value: null
+- op: test
+  path: /spec/hermes/plugins
+  value: null
+- op: test
+  path: /spec/hermes/ports
+  value: null
+- op: test
+  path: /spec/hermes/probes
+  value: null
+- op: test
+  path: /spec/hermes/profiles
+  value: null
+- op: test
+  path: /spec/hermes/resources
+  value: null
+- op: test
+  path: /spec/hermes/skills
+  value: null
+- op: test
+  path: /spec/hermes/storage
+  value: null
+- op: test
+  path: /spec/hermes/workspace/files
+  value: null
+- op: test
+  path: /spec/hostUsers
+  value: null
+- op: test
+  path: /spec/initContainers
+  value: null
+- op: test
+  path: /spec/networking
+  value: null
+- op: test
+  path: /spec/podAnnotations
+  value: null
+- op: test
+  path: /spec/podLabels
+  value: null
+- op: test
+  path: /spec/priorityClassName
+  value: null
+- op: test
+  path: /spec/runtimeClassName
+  value: null
+- op: test
+  path: /spec/searxng
+  value: null
+- op: test
+  path: /spec/security
+  value: null
+- op: test
+  path: /spec/sidecars
+  value: null
+- op: add
+  path: /spec/extraVolumeMounts
+  value:
+    - mountPath: /egress-proxy-ca
+      name: egress-proxy-ca
+      readOnly: true
+- op: add
+  path: /spec/extraVolumes
+  value:
+    - name: egress-proxy-ca
+      secret:
+        items:
+          - key: ca.crt
+            path: ca.crt
+        secretName: egress-proxy-ca-secret
+- op: add
+  path: /spec/hermes/config
+  value:
+    # The operator copies this over config.yaml at each start.
+    raw:
+      # `auto` inherits the main model.  These tasks name the Qwen model on
+      # Bifrost instead.  The list covers the tasks of the pinned image, so
+      # an image bump can add one.  `kanban_estimator` and `side_question` are
+      # not in the image defaults, but its code calls them.
+      auxiliary:
+        approval: &auxiliary-task
+          model: vllm/Qwen3.8-27B-Q8_K_XL
+          provider: custom:bifrost
+        background_review: *auxiliary-task
+        compression: *auxiliary-task
+        curator: *auxiliary-task
+        goal_judge: *auxiliary-task
+        group_router: *auxiliary-task
+        kanban_decomposer: *auxiliary-task
+        kanban_estimator: *auxiliary-task
+        mcp: *auxiliary-task
+        memory_query_rewrite: *auxiliary-task
+        moa_aggregator: *auxiliary-task
+        moa_reference: *auxiliary-task
+        monitor: *auxiliary-task
+        profile_describer: *auxiliary-task
+        review: *auxiliary-task
+        side_question: *auxiliary-task
+        title_generation: *auxiliary-task
+        triage_specifier: *auxiliary-task
+        tts_audio_tags: *auxiliary-task
+        vision: *auxiliary-task
+        voice_chat: *auxiliary-task
+      model:
+        context_length: 1048576
+        default: vllm/DeepSeek-V4.1-Flash
+        provider: custom:bifrost
+        retries: 3
+        retry_delay: 2
+        timeout: 600
+      plugins:
+        # 0 stops the daily update check, which the proxy rejects.
+        auto_update_check_hours: 0
+        enabled:
+          - pstack
+      providers:
+        bifrost:
+          # Hermes sends each turn to `/chat/completions`.  The proxy allows
+          # no other path to this host.
+          api_mode: chat_completions
+          # The agent reaches this name through the proxy, which resolves it
+          # and connects to Traefik.
+          base_url: https://bifrost.tswn.us/v1
+          discover_models: true
+          key_env: HERMES_CUSTOM_BIFROST_API_KEY
+          models:
+            vllm/DeepSeek-V4.1-Flash:
+              context_length: 1048576
+            vllm/Qwen3.8-27B-Q8_K_XL:
+              context_length: 262144
+          name: bifrost
+          # Hermes treats a local model as a cloud one, and a slow first
+          # token then looks like a dead stream.
+          stale_timeout_seconds: 900
+      security:
+        allow_lazy_installs: false
+      skills:
+        external_dirs:
+          - plugins/pstack/skills
+      updates:
+        check: false
+- op: add
+  path: /spec/hermes/env
+  # Hermes reads `HTTPS_PROXY` for its model calls.  `HTTP_PROXY` names the
+  # same proxy, so a plain `http://` request fails at the proxy and shows in
+  # its log, not as a stall on DNS.  `SSL_CERT_FILE` adds the CA of the proxy
+  # to the trust of its HTTP clients, and `REQUESTS_CA_BUNDLE` does the same
+  # for `requests`.  The pod has no DNS, so this is the pinned `clusterIP` of
+  # the proxy.  `NO_PROXY` keeps loopback calls off the proxy.
+  value:
+    - name: HERMES_DISABLE_LAZY_INSTALLS
+      value: "1"
+    - name: HTTPS_PROXY
+      value: &egress-proxy http://172.17.0.21:8080
+    - name: HTTP_PROXY
+      value: *egress-proxy
+    - name: NO_PROXY
+      value: 127.0.0.1,localhost
+    - name: REQUESTS_CA_BUNDLE
+      value: /egress-proxy-ca/ca.crt
+    - name: SSL_CERT_FILE
+      value: /egress-proxy-ca/ca.crt
+- op: add
+  path: /spec/hermes/image
+  value: &hermes-image docker.io/nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+# Longhorn provisions the volume with root ownership, and `init-hermes` runs
+# as UID 10000.
+- op: add
+  path: /spec/hermes/initChownData
+  value: true
+- op: add
+  path: /spec/hermes/resources
+  value:
+    limits:
+      memory: 2Gi
+    requests:
+      cpu: 100m
+      memory: 512Mi
+- op: add
+  path: /spec/hermes/storage
+  value:
+    persistence:
+      enabled: true
+      # `longhorn-encrypted` cannot grow online.
+      size: 10Gi
+      storageClassName: longhorn-encrypted
+- op: add
+  path: /spec/hostUsers
+  value: false
+- op: add
+  path: /spec/initContainers
+  # The `plugins` list of the spec cannot do this install.  The operator gives
+  # its init containers neither the proxy CA nor a way to mount it.
+  value:
+    - args:
+        - |
+          d="$HERMES_HOME/plugins/pstack"
+          # Python caches in the plugin directory are not part of the pin.
+          find "$d" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" = "$PSTACK_REV" ] &&
+            dirty=$(git -C "$d" status --porcelain --ignored) && [ -z "$dirty" ]; then
+            echo "pstack is at $PSTACK_REV"
+            exit 0
+          fi
+          rm -rf "$d"
+          mkdir -p "$HOME"
+          hermes plugins install -p default --enable --force --ref "$PSTACK_REV" https://github.com/sdwilsh/hermes-pstack
+      command:
+        - /bin/sh
+        - -ec
+      env:
+        - name: GIT_SSL_CAINFO
+          value: /egress-proxy-ca/ca.crt
+        - name: HERMES_DISABLE_LAZY_INSTALLS
+          value: "1"
+        - name: HERMES_HOME
+          value: /opt/data
+        - name: HOME
+          value: /opt/data/home
+        # The pod has no DNS.  This is the pinned `clusterIP` of the proxy.
+        - name: HTTPS_PROXY
+          value: *egress-proxy
+        - name: HTTP_PROXY
+          value: *egress-proxy
+        # `--force` skips the refusal for a `caution` verdict, and only this
+        # commit is reviewed for it.  A new pin needs a new review.
+        - name: PSTACK_REV
+          value: cdac113c813be25eaec614c45c2a52a5e0dd4557
+      image: *hermes-image
+      name: install-pstack
+      resources:
+        limits:
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 256Mi
+      # The operator gives `init-hermes` this context.  UID 10000 is the
+      # `hermes` user, so the files of the plugin belong to the agent.
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsGroup: 10000
+        runAsNonRoot: true
+        runAsUser: 10000
+        seccompProfile:
+          type: RuntimeDefault
+      # The `InitFailed` condition of the operator reads the termination message.
+      terminationMessagePolicy: FallbackToLogsOnError
+      volumeMounts:
+        - mountPath: /opt/data
+          name: hermes-data
+        - mountPath: /egress-proxy-ca
+          name: egress-proxy-ca
+          readOnly: true
+        - mountPath: /tmp
+          name: tmp
+- op: add
+  path: /spec/podLabels
+  value:
+    hogs.tswn.us/egress-proxy-client: hermes-agent
+- op: add
+  path: /spec/priorityClassName
+  value: application
