@@ -4,6 +4,7 @@ kind: Kustomization
 
 components:
   - ../../../components/limitrange-default-cpu-request
+  - ../../../components/networkpolicy-allow-from-prometheus
   - ../../../components/networkpolicy-allow-to-api-server
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-deny-all
@@ -18,5 +19,10 @@ helmCharts:
     valuesFile: values.yml
     version: 0.6.0
 namespace: hermes-agent-operator
+patches:
+  - path: patches/set_prometheus_networkpolicy_port.yml
+    target:
+      kind: NetworkPolicy
+      name: allow-from-prometheus-networkpolicy
 resources:
   - namespace.yml

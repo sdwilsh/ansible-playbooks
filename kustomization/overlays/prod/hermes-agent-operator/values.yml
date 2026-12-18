@@ -1,12 +1,13 @@
 ---
 certManager:
-  enable: true
+  enabled: true
 manager:
   heartbeat:
     enabled: false
   pod:
     labels:
       hogs.tswn.us/api-server-client: "true"
+      hogs.tswn.us/prometheus-target: "true"
   priorityClassName: application-infra
 prometheus:
-  enable: true
+  enabled: true
