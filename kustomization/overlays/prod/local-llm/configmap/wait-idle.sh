@@ -12,8 +12,14 @@ in_flight() {
   # shellcheck disable=SC2034
   while IFS='|' read -r alias base shards port ctx extra kind; do
     [ -n "$alias" ] || continue
-    n=$(curl -fs --max-time 2 "http://$POD_IP:$port/metrics" |
-      awk '/^(llamacpp:requests_(processing|deferred)|gufo_(asr|embedding|rerank)_requests_in_flight)[ {]/ { sum += $NF } END { print sum + 0 }')
+    # gufo refuses /metrics with 503 when its connections are full.  A failed
+    # scrape counts as busy.  WAIT_IDLE_SECONDS still ends the wait.
+    if m=$(curl -fs --max-time 2 "http://$POD_IP:$port/metrics"); then
+      n=$(printf '%s\n' "$m" |
+        awk '/^(llamacpp:requests_(processing|deferred)|gufo_(asr|embedding|rerank)_requests_in_flight)[ {]/ { sum += $NF } END { print sum + 0 }')
+    else
+      n=1
+    fi
     total=$((total + n))
   done <<EOF2
 $MODELS
