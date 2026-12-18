@@ -6,5 +6,3 @@
       protocol: TCP
     - port: model-api2
       protocol: TCP
-    - port: model-api3
-      protocol: TCP

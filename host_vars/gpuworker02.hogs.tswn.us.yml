@@ -15,10 +15,10 @@ kairos__disks_to_format: []
 # | Item                  |    GiB | Source            |
 # | --------------------- | -----: | ----------------- |
 # | common floor          |   7.31 | group vars        |
-# | `local-llm` container |   7.00 | group B patch     |
+# | `local-llm` container |   6.25 | group B patch     |
 # | GTT for group B       |  88.00 | limit             |
-# | **total**             | 102.31 |                   |
-# | host memory not used  |  22.76 | 125.07 less total |
+# | **total**             | 101.56 |                   |
+# | host memory not used  |  23.51 | 125.07 less total |
 #
 # The pods total must stay below `allocatable`.  `allocatable` is 31.07
 # GiB: 125.07 less 88 `system-reserved`, 2 `kube-reserved`, and 4
@@ -26,9 +26,9 @@ kairos__disks_to_format: []
 #
 # | Item                  |   GiB | Source                        |
 # | --------------------- | ----: | ----------------------------- |
-# | `local-llm` container |  7.00 | group B patch                 |
+# | `local-llm` container |  6.25 | group B patch                 |
 # | other pods            |  2.35 | peak, 2026-11-07 to 11-15     |
-# | **total**             |  9.35 |                               |
+# | **total**             |  8.60 |                               |
 #
 # | Item                  | measured | limit | margin |
 # | --------------------- | -------: | ----: | -----: |
@@ -36,8 +36,8 @@ kairos__disks_to_format: []
 #
 # gufo puts the weights of a model in GTT when 4 GiB stays free after
 # them.  The weights then use no container memory, so the container needs
-# 7 GiB.  A change to the limit needs a reboot.
+# 6.25 GiB.  A change to the limit needs a reboot.
 #
 # The Qwen4 value is the peak GTT of 200 reviews on gpuworker04.  The
-# second session and ASR add GTT that is not measured on this node.
+# second session adds GTT that is not measured on this node.
 gpuworker_gtt_limit_gib: 88

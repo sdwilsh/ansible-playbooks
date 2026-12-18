@@ -57,7 +57,6 @@ spec:
 Additionally, the network policy assumes the `port` is named one of the following:
 - `model-api`
 - `model-api2`
-- `model-api3`
 - `web`
 
 The pods that Bifrost reaches must use one number for each port name.  An MCP server listens on

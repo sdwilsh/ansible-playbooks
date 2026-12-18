@@ -23,22 +23,22 @@ spec:
           # each.  The rule is timeoutSeconds >= 4 * N + 2,
           # periodSeconds >= timeoutSeconds + 5.
           readinessProbe:
-            periodSeconds: 15
-            timeoutSeconds: 10
+            periodSeconds: 11
+            timeoutSeconds: 6
           # Requests are the median use, rounded up to 25m and 128Mi: 1.08
-          # cores and 6.23 GiB.  The memory limit is the 6.70 GiB peak, rounded
+          # cores and 5.95 GiB.  The memory limit is the 5.97 GiB peak, rounded
           # up to 256Mi, plus one step.
           # `host_vars/gpuworker02.hogs.tswn.us.yml` holds the memory budget.
           resources:
             limits:
-              memory: 7Gi
+              memory: 6400Mi
             requests:
               cpu: 1100m
-              memory: 6400Mi
+              memory: 6144Mi
           startupProbe:
             failureThreshold: 240
             periodSeconds: 15
-            timeoutSeconds: 10
+            timeoutSeconds: 6
       initContainers:
         - name: fetch-model
           env:

@@ -36,12 +36,6 @@ spec:
         - action: replace
           replacement: Qwen4-35B-A3B
           targetLabel: model
-    - path: /metrics
-      port: model-api3
-      relabelings:
-        - action: replace
-          replacement: Qwen3-ASR-1.7B
-          targetLabel: model
   selector:
     matchLabels:
       app.kubernetes.io/name: local-llm-group-b
