@@ -21,7 +21,7 @@ images:
   - name: docker.io/bitnami/kubectl
     newTag: latest@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
   - name: ghcr.io/atuinsh/atuin
-    newTag: 18.28.0@sha256:a48cb1a4821244db2e6c5dd05016acacc95fa0a0f2a4c0083c6e879bee28d80a
+    newTag: 18.29.0@sha256:b489e06ee1b0273856e93ee82ff27060b62ee85f986f28b5f46f1bf237b29e93
   - name: postgres
     newTag: 18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
 namespace: atuin
