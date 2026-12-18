@@ -7,7 +7,7 @@ spec:
   accessModes:
     - ReadWriteMany
   capacity:
-    storage: 1Ti
+    storage: 2Ti
   claimRef:
     name: olah-cache-pvc
     namespace: olah

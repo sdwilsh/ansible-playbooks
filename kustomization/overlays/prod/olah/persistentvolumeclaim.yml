@@ -9,5 +9,5 @@ spec:
   storageClassName: ""
   resources:
     requests:
-      storage: 1Ti
+      storage: 2Ti
   volumeName: olah-cache-pv

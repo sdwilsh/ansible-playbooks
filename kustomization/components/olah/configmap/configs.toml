@@ -2,15 +2,10 @@
 host = "0.0.0.0"
 port = 8090
 repos-path = "/data/repos"
-# olah reads "900GB" as 900 * 1024**3.  The ZFS dataset has a quota of 1 TiB,
-# and olah deletes old files one time each hour, so this value leaves 124 GiB
-# for the files that arrive between two of those hours.
-#
-# An NFS volume does not apply the capacity in the PersistentVolume, so this
-# value and the quota are the only two controls.  Keep this value below the
-# quota.  olah must delete files first, because a full dataset makes olah
-# answer with an error.
-cache-size-limit = "900GB"
+# olah reads "1900GB" as 1900 * 1024**3.  The ZFS dataset has a quota of 2 TiB,
+# so this value leaves 148 GiB for one hour of new files.  Four workers clean
+# at once and delete whole files, so a cache over this value loses most files.
+cache-size-limit = "1900GB"
 cache-clean-strategy = "LRU"
 cache-compression = "none"
 # Keep Xet files in the cache, and do not send the client to xethub.hf.co.  A
