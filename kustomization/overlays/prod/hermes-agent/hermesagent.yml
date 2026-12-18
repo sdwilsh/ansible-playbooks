@@ -1,8 +1,9 @@
 ---
 # The settings that every agent shares are in
 # `patches/set_shared_agent_settings.yml`.  An agent sets only
-# `metadata.name` and `spec.hermes.workspace.dotEnv` here.  The build fails
-# when an agent sets a guarded path.
+# `metadata.name`, `spec.hermes.workspace.dotEnv`, and
+# `spec.networking.ingress.hosts` here.  The build fails when an agent sets a
+# guarded path.
 apiVersion: agents.hermeum.app/v1alpha1
 kind: HermesAgent
 metadata:
@@ -13,3 +14,11 @@ spec:
       dotEnv:
         secretRefs:
           - name: sdwilsh-bifrost-secret
+  networking:
+    ingress:
+      hosts:
+        - host: sdwilsh.hermes-api.hogs.tswn.us
+          paths:
+            - path: /
+              pathType: Prefix
+              port: 8642

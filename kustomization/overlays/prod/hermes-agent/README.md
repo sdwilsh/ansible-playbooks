@@ -10,25 +10,26 @@ of Bifrost, through Traefik, and the install of one plugin.
 each `HermesAgent`, so all agents have the same access.  Its image, proxy, CA, init container,
 labels, resources, storage, and model settings are there and nowhere else.
 
-An agent file sets only `metadata.name` and `spec.hermes.workspace.dotEnv`.  A patch on a custom
-resource replaces a list and does not merge it, so a list in an agent file would vanish, or would
-erase the shared one.  The patch starts with a `test` for each field of the 0.12.0
-`HermesAgentSpec` that changes what an agent runs, installs, or reaches, such as `security`,
-`plugins`, `sidecars`, and `hermes.workspace.files`.  The last one matters because the operator
-copies workspace files after it writes `config.yaml`, so a `config.yaml` entry would overwrite the
-shared config.  The build fails when an agent file sets one of them.  Two paths stay open on
-purpose: `spec.suspend`, because stopping one agent is a per-agent choice, and
-`spec.hermes.workspace.dotEnv`.  After an operator upgrade, compare the `test` operations with the
-CRD, and add one for each new field.  To give an agent something of its own, take
-that path out of the shared patch and its `test`, and give the setting to each agent file.
+An agent file sets only `metadata.name`, `spec.hermes.workspace.dotEnv`, and
+`spec.networking.ingress.hosts`.  A patch on a custom resource replaces a list and does not merge
+it, so a list in an agent file would vanish, or would erase the shared one.  The patch starts with a
+`test` for each field of the 0.12.0 `HermesAgentSpec` that changes what an agent runs, installs, or
+reaches, such as `security`, `plugins`, `sidecars`, and `hermes.workspace.files`.  The last one
+matters because the operator copies workspace files after it writes `config.yaml`, so a
+`config.yaml` entry would overwrite the shared config.  The build fails when an agent file sets one
+of them.  Two paths stay open on purpose: `spec.suspend`, because stopping one agent is a per-agent
+choice, and `spec.hermes.workspace.dotEnv`.  After an operator upgrade, compare the `test`
+operations with the CRD, and add one for each new field.  To give an agent something of its own,
+take that path out of the shared patch and its `test`, and give the setting to each agent file.
 
 `sdwilsh` is the first agent, named after its owner.  The operator names its `StatefulSet` and
 `Service` `sdwilsh`, so its `Pod` is `sdwilsh-0`.  Its generated `Secret` is `sdwilsh-hermes`.
 
 To add an agent:
 
-1. Add a `HermesAgent` to `hermesagent.yml`, or to a new file in `resources`, with its own name
-   and a `spec.hermes.workspace.dotEnv.secretRefs` entry for its own Secret.
+1. Add a `HermesAgent` to `hermesagent.yml`, or to a new file in `resources`, with its own name,
+   a `spec.hermes.workspace.dotEnv.secretRefs` entry for its own Secret, and its own API host
+   under `spec.networking.ingress.hosts`.
 2. Add that Secret to `secrets` in `group_vars/kairos_prod.yml`, named `<agent>-bifrost-secret`,
    with a new virtual key from Bifrost.  Each agent has its own key, so the key of one agent can
    change or end without the others.
@@ -45,6 +46,7 @@ is one allowed path.  The `NetworkPolicy` of the `Namespace` drops all other tra
 | Path | Egress side, in this `Namespace` | Ingress side |
 | --- | --- | --- |
 | Proxy tunnel, for Bifrost and the plugin repository | `networkpolicy-allow-to-egress-proxy` | The `hermes-agent` instance, in `egress-proxy/` |
+| API, port `api-server` | Not needed | `networkpolicy-allow-from-traefik` |
 
 The `HermesAgent` has no `spec.security.networkPolicy`.  A block there makes the operator add its
 own rule for port 443 to any address, and that rule adds to ours.
@@ -94,6 +96,37 @@ error, and each call to Bifrost fails with a certificate error.
 `stale_timeout_seconds: 900` stays, because the public name makes Hermes treat Bifrost as a cloud
 endpoint, and a slow first token looks like a dead stream.  The proxy does not cut a stream.  A
 wait of 450 seconds with only heartbeat lines went through it.
+
+## The API
+
+The gateway API server of the agent answers at `https://sdwilsh.hermes-api.hogs.tswn.us`.  A phone
+app or a laptop client connects there.  The name resolves to Traefik.  The `Ingress` uses the
+`websecure` entry point only, so the internet cannot reach it.  The `*.hermes-api.hogs.tswn.us`
+certificate comes from the `traefik` overlay.
+
+`spec.networking.ingress` makes the `Ingress`, and the operator points it at its own `Service`, on
+port 8642.  Each agent file sets the host, and a file without `networking.ingress` fails the build
+with a `missing path` error.  The shared patch sets the annotations, and the operator copies them
+over as they are.  `spec.hermes.config.apiServer`, also in the shared patch, binds the server to all
+interfaces, so Traefik can reach the `Pod`.  The `Namespace` and the `Pod` carry
+`hogs.tswn.us/traefik-route`, and `patches/set_traefik_port.yml` opens only the `api-server` port to
+Traefik.
+
+`websecure` admits every `Pod`, the MAN VLAN, and the nodes, so the route needs its own limit.
+`middleware.yml` holds an `ipAllowList` that admits only the HOME VLAN (`10.117.0.0/23`) and the
+VPN (`10.117.2.0/24`).  The `Ingress` names it in `router.middlewares`.  The `Service` of Traefik
+uses `externalTrafficPolicy: Local`, so Traefik sees the client address.  The route has no
+forward-auth middleware.  After the allowlist, the only control is the API key.
+
+A client sends the API key as `Authorization: Bearer <key>`.  The operator makes the key once, and
+it keeps it across restarts.  The key is `API_SERVER_KEY` in the `Secret` `sdwilsh-hermes`:
+
+```sh
+kubectl -n hermes-agent get secret sdwilsh-hermes -o jsonpath='{.data.API_SERVER_KEY}' | base64 -d
+```
+
+The operator writes both keys, this one and the Bifrost key, to `/opt/data/.env` on the encrypted
+volume of the agent, in clear text.
 
 ## The plugin
 
@@ -160,3 +193,8 @@ The overlay works around these gaps.  Each line names the upstream fix.
 - In the agent container, `curl -x http://172.17.0.21:8080 http://example.com` fails at once, and
   the proxy log shows the request.
 - In the agent container, `/var/run/secrets/kubernetes.io/serviceaccount` does not exist.
+- `curl https://sdwilsh.hermes-api.hogs.tswn.us/health` answers from the HOME VLAN and from the VPN.
+- A `curl` to `https://sdwilsh.hermes-api.hogs.tswn.us/health` from a `Pod` in another `Namespace`
+  returns 403, because the allowlist refuses it.
+- `curl -H "Authorization: Bearer <key>" https://sdwilsh.hermes-api.hogs.tswn.us/v1/models` answers,
+  and the same request without the header answers 401.

@@ -4,11 +4,16 @@ kind: Kustomization
 
 components:
   - ../../../components/limitrange-default-cpu-request
+  - ../../../components/networkpolicy-allow-from-traefik
   - ../../../components/networkpolicy-allow-to-egress-proxy
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-baseline
 namespace: hermes-agent
 patches:
+  - path: patches/set_traefik_port.yml
+    target:
+      kind: NetworkPolicy
+      name: allow-from-traefik-networkpolicy
   - path: patches/set_egress_proxy_instance.yml
     target:
       kind: NetworkPolicy
@@ -19,5 +24,6 @@ patches:
 resources:
   - certificate.yml
   - hermesagent.yml
+  - middleware.yml
   - namespace.yml
   - serviceaccount.yml

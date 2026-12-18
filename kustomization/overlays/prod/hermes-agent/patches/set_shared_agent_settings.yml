@@ -4,8 +4,10 @@
 # tests cover each field of the 0.12.0 `HermesAgentSpec` that changes what an
 # agent runs, installs, or reaches.  Two stay open on purpose: `spec.suspend`,
 # because stopping one agent is a per-agent choice, and
-# `spec.hermes.workspace.dotEnv`.  An agent file sets only `metadata.name` and
-# `spec.hermes.workspace.dotEnv`.  After an operator upgrade, check this list
+# `spec.hermes.workspace.dotEnv`.  The `networking` tests cover `service` and
+# each field of `ingress` except `hosts`.  An agent file sets only
+# `metadata.name`, `spec.hermes.workspace.dotEnv`, and
+# `spec.networking.ingress.hosts`.  After an operator upgrade, check this list
 # against the CRD.
 - op: test
   path: /spec/camofox
@@ -74,7 +76,19 @@
   path: /spec/initContainers
   value: null
 - op: test
-  path: /spec/networking
+  path: /spec/networking/ingress/annotations
+  value: null
+- op: test
+  path: /spec/networking/ingress/className
+  value: null
+- op: test
+  path: /spec/networking/ingress/enabled
+  value: null
+- op: test
+  path: /spec/networking/ingress/tls
+  value: null
+- op: test
+  path: /spec/networking/service
   value: null
 - op: test
   path: /spec/podAnnotations
@@ -115,6 +129,10 @@
 - op: add
   path: /spec/hermes/config
   value:
+    # The operator binds the server to all interfaces and writes a random
+    # `API_SERVER_KEY` to the Secret `<agent>-hermes`.
+    apiServer:
+      enabled: true
     # The operator copies this over config.yaml at each start.
     raw:
       # `auto` inherits the main model.  These tasks name the Qwen model on
@@ -305,9 +323,19 @@
         - mountPath: /tmp
           name: tmp
 - op: add
+  path: /spec/networking/ingress/annotations
+  value:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: hermes-agent-api-clients-middleware@kubernetescrd
+    traefik.ingress.kubernetes.io/router.tls: "true"
+- op: add
+  path: /spec/networking/ingress/enabled
+  value: true
+- op: add
   path: /spec/podLabels
   value:
     hogs.tswn.us/egress-proxy-client: hermes-agent
+    hogs.tswn.us/traefik-route: "true"
 - op: add
   path: /spec/priorityClassName
   value: application
