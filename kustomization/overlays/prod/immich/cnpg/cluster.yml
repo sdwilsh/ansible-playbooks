@@ -16,7 +16,7 @@ spec:
   env:
     - name: TZ
       value: America/Los_Angeles
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-system-bookworm@sha256:d59de8a3f5f43696fe47faf38162e2fdbe5af231da8c43385d4b8b659763d654
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-system-bookworm@sha256:70f9bd7c77f1b30c1040b101be23f6f49c526eaa5cd612e98afe778731989ec3
   instances: 3
   managed:
     services:
