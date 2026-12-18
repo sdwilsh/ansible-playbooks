@@ -7,6 +7,7 @@ components:
   - ../../../components/limitrange-default-cpu-request
   - ../../../components/networkpolicy-allow-to-coredns
   - ../../../components/networkpolicy-allow-to-internet
+  - ../../../components/networkpolicy-allow-to-traefik
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-restricted
 namespace: egress-proxy

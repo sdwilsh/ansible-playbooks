@@ -1,0 +1,60 @@
+# hermes-agent
+
+This instance of Iron Proxy serves each Hermes agent in the `hermes-agent` `Namespace`.  All of
+the agents get the same access.  The `Pod` of an agent needs the label
+`hogs.tswn.us/egress-proxy-client: hermes-agent`.  An agent that needs different access needs its
+own instance.  `../README.md` tells how an instance works.
+
+## What the instance allows
+
+The agent has no other path to the internet.  The allowlist holds the model calls to Bifrost and
+the git fetch of one plugin repository.  `egressproxy.yml` gives each method and path.
+
+- On `bifrost.tswn.us`: `GET /v1/models` and `POST /v1/chat/completions`.  This configuration of
+  Hermes lists the models and sends each turn with these two requests.  The Traefik route of
+  Bifrost serves `/v1` and `/mcp`.  The proxy allows only the two `/v1` paths, so `/mcp` and the
+  management API of Bifrost stay closed to the agent.  The virtual key of the agent, not the path,
+  limits what a chat request can do inside Bifrost.
+- On `github.com`: `GET /sdwilsh/hermes-pstack/info/refs` and
+  `POST /sdwilsh/hermes-pstack/git-upload-pack`.  These two requests make a `git clone` and a
+  `git fetch` of the pstack plugin.  Nothing allows `git-receive-pack`, so the agent cannot push.
+
+## The path to Bifrost
+
+`bifrost.tswn.us` resolves to the Traefik address `10.11.1.64`, which lies in `10.0.0.0/8`.  The
+proxy denies that range, so `spec.upstream.allow` in `egressproxy.yml` removes this one address
+from the deny list of this instance.  Each other address in the range stays denied.  The proxy
+`Pod`s have the label `hogs.tswn.us/traefik-client` (`spec.upstream.traefik`), so the
+`networkpolicy-allow-to-traefik` component lets them reach Traefik.  The proxy streams the
+responses of Bifrost without a buffer.  A wait of 450 seconds with only heartbeat lines does not
+close the connection.
+
+## The allowlist is the boundary
+
+The agent container and the `install-pstack` init container of the `HermesAgent` set
+`HTTPS_PROXY` and trust the root CA of this instance.  The agent uses `SSL_CERT_FILE` and
+`REQUESTS_CA_BUNDLE`, and `install-pstack` uses `GIT_SSL_CAINFO`.  The variables are a convenience
+and not a control.  The `NetworkPolicy` selects `Pod`s, not containers, so the whole `Pod` can
+reach the proxy.  A process in the agent container can use the proxy with certificate checks off.
+A path that you add to the allowlist later also widens what the agent can reach.
+
+## The allowed path leads into the agent
+
+`sdwilsh/hermes-pstack` is a public fork of `Cloeille/pstack`.  GitHub can serve objects of the
+whole fork network from `git-upload-pack`, and it serves `refs/pull/*`.  So any GitHub user can
+put content where a compromised agent can fetch it.  The path is an inbound channel to the agent.
+It is not an outbound one, because nothing allows `git-receive-pack`.
+
+## Update the plugin
+
+The install pins the commit of `sdwilsh/hermes-pstack`.  A new commit needs only a new pin in the
+`HermesAgent`.  The allowlist does not change, because the paths name the repository and not a
+commit.
+
+## DNS is closed
+
+The agent has no DNS.  Its `Namespace` lacks the `networkpolicy-allow-to-coredns` component, so
+no query leaves the `Pod`.  The agent reaches the proxy at the fixed `clusterIP`
+`172.17.0.21` (`spec.service.clusterIP` in `egressproxy.yml`).  Do not change the address
+while the agent uses it.  The proxy resolves `github.com` itself, so the `CONNECT` needs no name
+lookup in the agent.

@@ -34,7 +34,10 @@ The `disc-ripper/` instance is an example.
 1. Write `<client>/egressproxy.yml`.  It has the shape of a Kubernetes resource, but no
    kustomization reads it.  Set `metadata.name` to `<client>`, `spec.client.namespace` to the
    `Namespace` of the client, and `spec.rules` to the allowlist.  Do not write the `CONNECT`
-   rules.
+   rules.  A client with no DNS needs a fixed address for the proxy.  Set `spec.service.clusterIP`
+   to a free address in the static band 172.17.0.0/24, because dynamic allocation uses the rest of
+   the range first.  The codegen writes the address into the `Service` of the instance.  Without
+   the field, the `Service` gets a random address.
 2. Run `just generate-egress-proxy`.  It writes the instance in
    `kustomization/components/codegen-egress-proxy-prod/<client>/`, and the root CA and the
    `ClusterIssuer` in `kustomization/components/codegen-egress-proxy-ca-prod/`.  It adds the
@@ -51,6 +54,25 @@ trusts the CA file.  A client that uses `HTTPS_PROXY` but does not trust the CA 
 connection through the proxy, and the proxy logs no blocked request.  Then merge the `cert-manager`
 and `egress-proxy` changes, and wait until the proxy `Pod`s are ready.  Then merge the client
 change.  The client `Pod` does not start before its CA `Secret` exists.
+
+## Reach an address in the network
+
+The proxy does not connect to private, loopback, link-local, or carrier-grade NAT addresses.  A
+public name that resolves into one of these ranges fails.  Some clients must reach one service in
+the network by its public name, such as an API behind Traefik.  Two fields in `spec.upstream` allow
+this:
+
+- `allow` lists addresses that the proxy may connect to.  Write each as one address, such as
+  `10.11.1.64/32`.  The codegen removes it from the deny list of this instance and leaves the
+  other ranges as they are.  It stops with an error when an entry is not an address, is not one
+  address (`/32` or `/128`), lies in no denied range, or is a loopback, link-local, or
+  unspecified address.  The generated `proxy.yaml` names the allowed addresses.
+- `traefik: true` gives the proxy `Pod`s the label `hogs.tswn.us/traefik-client`.  The
+  `networkpolicy-allow-to-traefik` component of this overlay then lets them reach Traefik.  Set it
+  when an allowed address is the Traefik address.
+
+The allowlist stays the boundary.  The rules still choose the host, the method, and the path of
+each request, and the CA name constraints still permit only the hosts of the rules.
 
 ## Reissue the CAs
 

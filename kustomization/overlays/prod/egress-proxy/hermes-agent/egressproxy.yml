@@ -1,0 +1,48 @@
+---
+# `just generate-egress-proxy` writes the resources of this instance from this
+# file.  No kustomization reads this file.
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: hermes-agent
+spec:
+  client:
+    namespace: hermes-agent
+  # `?*` matches one path segment.  A trailing `/*` also matches deeper
+  # paths.  Rules cannot match query strings.  Codegen adds the CONNECT rule
+  # of each host.
+  rules:
+    # Bifrost, through Traefik.  Hermes needs `GET /v1/models` to list the
+    # models and `POST /v1/chat/completions` for each turn.  The rules allow
+    # nothing else, so the agent cannot reach `/mcp` or the management API.
+    - host: bifrost.tswn.us
+      methods: [GET]
+      paths:
+        - "/v1/models"
+    - host: bifrost.tswn.us
+      methods: [POST]
+      paths:
+        - "/v1/chat/completions"
+    # A rule cannot match the `service` query, so the `GET info/refs` of a push
+    # reaches GitHub, which returns only the advertisement.  No rule allows a
+    # `git-receive-pack` POST.
+    - host: github.com
+      methods: [GET]
+      paths:
+        - "/sdwilsh/hermes-pstack/info/refs"
+    - host: github.com
+      methods: [POST]
+      paths:
+        - "/sdwilsh/hermes-pstack/git-upload-pack"
+  # Never change this while a client uses it.  Clients with no DNS need a fixed
+  # address, from the static band 172.17.0.0/24.  Dynamic allocation uses that
+  # band only when the rest of the range is full.
+  service:
+    clusterIP: 172.17.0.21
+  upstream:
+    # `bifrost.tswn.us` resolves to the Traefik address.  It lies in
+    # 10.0.0.0/8, which the proxy denies, so this entry opens that one address.
+    allow:
+      - 10.11.1.64/32
+    # The proxy `Pod`s need a path to Traefik.
+    traefik: true

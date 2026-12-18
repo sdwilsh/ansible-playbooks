@@ -6,5 +6,6 @@ kind: Component
 
 resources:
   - disc-ripper
+  - hermes-agent
   - hive-hub
   - hive-spoke-marinatedconcrete-config

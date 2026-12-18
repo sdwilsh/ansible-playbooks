@@ -42,23 +42,27 @@
           {{ item.directory }}/egressproxy.yml is not valid.  It needs
           `apiVersion: egress-proxy.hogs.tswn.us/v1alpha1`, `kind: EgressProxy`,
           `metadata.name` equal to its directory, `spec.client.namespace`,
-          `spec.rules` and optionally `spec.upstream.allow` and
-          `spec.warn`.  A rule has `host` and
-          optionally `methods` and `paths`.  A rule must not have the CONNECT
-          method.
+          `spec.rules`, and optionally `spec.service.clusterIP`,
+          `spec.upstream.allow`, `spec.upstream.traefik`, and `spec.warn`.  A
+          rule has `host` and optionally `methods` and `paths`.  A rule must
+          not have the CONNECT method.
         quiet: true
         that:
           - item.apiVersion == 'egress-proxy.hogs.tswn.us/v1alpha1'
           - item.kind == 'EgressProxy'
           - item.metadata.name == item.directory
           - item.spec.client.namespace is string
-          - item.spec.keys() | difference(['client', 'rules', 'upstream', 'warn']) | length == 0
+          - item.spec.keys() | difference(['client', 'rules', 'service', 'upstream', 'warn']) | length == 0
+          - item.spec.service | default({}) is mapping
+          - item.spec.service | default({}) | dict2items | map(attribute='key') | difference(['clusterIP']) | length == 0
+          - item.spec.service.clusterIP | default('0.0.0.0') is string
           - item.spec.rules | length > 0
           - item.spec.upstream | default({}) is mapping
-          - item.spec.upstream | default({}) | dict2items | map(attribute='key') | difference(['allow']) | length == 0
+          - item.spec.upstream | default({}) | dict2items | map(attribute='key') | difference(['allow', 'traefik']) | length == 0
           - item.spec.upstream.allow | default([]) is sequence
           - item.spec.upstream.allow | default([]) is not string
           - item.spec.upstream.allow | default([]) | map('string') | list == item.spec.upstream.allow | default([])
+          - item.spec.upstream.traefik | default(false) is boolean
           - item.spec.warn | default(false) is boolean
           - item.spec.rules | map('dict2items') | flatten | map(attribute='key') | difference(['host', 'methods', 'paths']) | length == 0
           - item.spec.rules | selectattr('host', 'undefined') | list | length == 0

@@ -29,3 +29,24 @@ spec:
       ports:
         - port: tunnel
           protocol: TCP
+{% if item.spec.service.clusterIP is defined %}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iron-proxy-svc
+spec:
+  clusterIP: {{ item.spec.service.clusterIP }}
+{% endif %}
+{% if item.spec.upstream.traefik | default(false) %}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iron-proxy-deployment
+spec:
+  template:
+    metadata:
+      labels:
+        hogs.tswn.us/traefik-client: "true"
+{% endif %}
