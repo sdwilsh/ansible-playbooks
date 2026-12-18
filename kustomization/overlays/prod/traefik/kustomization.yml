@@ -33,7 +33,7 @@ configMapGenerator:
 images:
   - name: traefik
     newName: 11notes/traefik
-    newTag: 3.7.17@sha256:5fa3de90a94596d3bd11e95d6f2f3cd0c7254d61a11739c7332be81aa6ab66c8
+    newTag: 3.8.3@sha256:4e561e90e3b0ffb338e952336903c490b36aa9c094999fa6e1f2231230234888
 namespace: traefik
 patches:
   - path: patches/crowdsec/add_pages.yml
