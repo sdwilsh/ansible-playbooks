@@ -804,6 +804,11 @@ kustomize-build:
 named-port-check:
     .github/scripts/check-named-ports.py
 
+# Fail when a pinned Service address and the literals that use it disagree
+[group('lint')]
+pinned-ip-check:
+    .github/scripts/check-pinned-ips.py
+
 # Test the script that picks the next release version of an image
 [group('lint')]
 next-calver-version-test:

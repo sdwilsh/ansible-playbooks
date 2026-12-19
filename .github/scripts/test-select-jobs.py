@@ -70,6 +70,10 @@ CASES: dict[str, tuple[list[str], set[str]]] = {
         [".github/scripts/check-image-pins.py"],
         {"devcontainer", "kustomize-build"},
     ),
+    "service range source": (
+        ["plays/kairos/templates/config.yml.j2"],
+        {"ansible", "devcontainer", "kustomize-build"},
+    ),
     "calver script": (
         [".github/scripts/next-calver-version.sh"],
         {"devcontainer", "mack", "shell-docker-lint"},

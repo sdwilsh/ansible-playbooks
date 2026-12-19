@@ -214,6 +214,7 @@ jobs:
             just egress-proxy-codegen-check
             just image-pin-check
             just named-port-check
+            just pinned-ip-check
             just coredns-drift-check
             just tdarr-flows-test
             just traefik-pin-check
