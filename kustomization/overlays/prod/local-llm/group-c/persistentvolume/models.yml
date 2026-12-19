@@ -1,0 +1,24 @@
+---
+# The directory must exist on the node before the pod starts.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-llm-models-pv
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 900Gi
+  local:
+    path: /usr/local/expert0/local-llm-group-c
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - gpuworker03
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  volumeMode: Filesystem

@@ -23,6 +23,7 @@ spec:
         values:
           - local-llm
           - local-llm-group-b
+          - local-llm-group-c
           - local-llm-npu-embedding
   policyTypes:
     - Ingress
@@ -48,6 +49,7 @@ spec:
                 values:
                   - local-llm
                   - local-llm-group-b
+                  - local-llm-group-c
                   - local-llm-npu-embedding
   podSelector:
     matchLabels:

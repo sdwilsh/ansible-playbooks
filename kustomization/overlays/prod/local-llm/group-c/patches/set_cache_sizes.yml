@@ -1,0 +1,11 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: local-llm-disk-cache-pvc
+spec:
+  resources:
+    requests:
+      storage: 72Gi
+  storageClassName: ""
+  volumeName: group-c-local-llm-disk-cache-pv

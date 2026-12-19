@@ -15,19 +15,29 @@ kairos__expert_drives:
   - /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S73VNJ0L905465N
   - /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S7LANJ0L600035H
 
-# This node has 184.56 GiB of memory and no model group yet.  GTT and the
-# container share one budget.  `group_vars/kairos_gpuworker.yml` gives the
-# rule.  DeepSeek V4.1 Flash keeps its expert cache in container memory.
-# GTT holds the dense weights, the DSpark model, and the context of each
-# session.  Four sessions at 1048576 tokens with vision use 21.76 GiB at
-# their highest.
+# This node holds model group C.  `group_vars/kairos_gpuworker.yml` gives
+# the common floor and the rule for the GTT limit.  DeepSeek V4.1 Flash
+# keeps its expert cache in container memory.  GTT holds the dense weights,
+# the DSpark model, the projector, and the context of each session.  Four
+# sessions at 1048576 tokens with vision use 21.76 GiB of GTT at their
+# highest.
 #
-# | Item                  |    GiB | Source                          |
-# | --------------------- | -----: | ------------------------------- |
-# | common floor          |   7.31 | group vars                      |
-# | GTT for DeepSeek      |  24.00 | limit                           |
-# | container, at most    | 153.25 | 184.56 less floor and GTT       |
+# | Item                   |    GiB | Source                          |
+# | ---------------------- | -----: | ------------------------------- |
+# | node memory            | 184.56 | `kubectl get node`              |
+# | common floor           |   7.31 | group vars                      |
+# | GTT for group C        |  24.00 | limit                           |
+# | `local-llm` container  | 150.00 | group C patch                   |
+# | host memory not used   |   3.25 | node less the three above       |
 #
+# The container peak was 135.76 GiB of RSS and 134.28 GiB of cgroup
+# anonymous memory.  The pods total must stay below `allocatable`.
 # `allocatable` is 154.56 GiB: 184.56 less 24 `system-reserved`, 2
 # `kube-reserved`, and 4 `eviction-hard`.
+#
+# | Item                   |    GiB | Source                          |
+# | ---------------------- | -----: | ------------------------------- |
+# | `local-llm` container  | 150.00 | group C patch                   |
+# | other pods             |   0.90 | measured                        |
+# | **total**              | 150.90 |                                 |
 gpuworker_gtt_limit_gib: 24

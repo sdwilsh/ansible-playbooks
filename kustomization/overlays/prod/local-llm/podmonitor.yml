@@ -49,6 +49,22 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
+  name: group-c-local-llm-podmonitor
+spec:
+  podMetricsEndpoints:
+    - path: /metrics
+      port: model-api
+      relabelings:
+        - action: replace
+          replacement: DeepSeek-V4.1-Flash-1214
+          targetLabel: model
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: local-llm-group-c
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
   name: npu-embedding-local-llm-podmonitor
 spec:
   podMetricsEndpoints:
