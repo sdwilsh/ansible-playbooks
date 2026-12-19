@@ -15,18 +15,19 @@ kairos__expert_drives:
   - /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S73VNJ0L905465N
   - /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S7LANJ0L600035H
 
-# This node has 184.56 GiB of memory and no model group yet.  The GTT
-# limit is the one of group A.  The DeepSeek V4.1 Flash expert cache
-# lives in container memory, so the container gets the rest.
-# `group_vars/kairos_gpuworker.yml` gives the rule.
+# This node has 184.56 GiB of memory and no model group yet.  GTT and the
+# container share one budget.  `group_vars/kairos_gpuworker.yml` gives the
+# rule.  DeepSeek V4.1 Flash keeps its expert cache in container memory.
+# GTT holds the dense weights, the DSpark model, and the context of each
+# session.  Four sessions at 1048576 tokens with vision use 21.76 GiB at
+# their highest.
 #
 # | Item                  |    GiB | Source                          |
 # | --------------------- | -----: | ------------------------------- |
 # | common floor          |   7.31 | group vars                      |
-# | GTT for DeepSeek      |  20.00 | limit                           |
-# | container, at most    | 157.25 | 184.56 less floor and GTT       |
+# | GTT for DeepSeek      |  24.00 | limit                           |
+# | container, at most    | 153.25 | 184.56 less floor and GTT       |
 #
-# `allocatable` is 158.56 GiB: 184.56 less 20 `system-reserved`, 2
-# `kube-reserved` and 4 `eviction-hard`.  No measurement of this node
-# exists yet.
-gpuworker_gtt_limit_gib: 20
+# `allocatable` is 154.56 GiB: 184.56 less 24 `system-reserved`, 2
+# `kube-reserved`, and 4 `eviction-hard`.
+gpuworker_gtt_limit_gib: 24
