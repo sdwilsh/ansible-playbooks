@@ -22,7 +22,7 @@ helmCharts:
     valuesFile: alloy-values.yml
 images:
   - name: docker.io/grafana/alloy
-    newTag: v1.22.1@sha256:74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9
+    newTag: v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
 namespace: unifi-syslog
 patches:
   - path: patches/add_loki_client_label.yml

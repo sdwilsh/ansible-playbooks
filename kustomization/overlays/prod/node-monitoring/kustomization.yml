@@ -34,7 +34,7 @@ helmCharts:
     valuesFile: smartctl-exporter-values.yml
 images:
   - name: docker.io/grafana/alloy
-    newTag: v1.22.1@sha256:74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9
+    newTag: v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
   - name: quay.io/prometheus-operator/prometheus-config-reloader
     newTag: v0.95.2@sha256:cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304
   - name: quay.io/prometheus/node-exporter
