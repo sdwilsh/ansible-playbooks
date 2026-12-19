@@ -16,7 +16,7 @@ spec:
     # fix for github.com/ROCm/k8s-device-plugin/issues/186.  The
     # `labeller-latest` tag includes the fix.  Pin its digest until a
     # new release ships.
-    nodeLabellerImage: rocm/k8s-device-plugin:labeller-latest@sha256:e1f43669c9af7c670e824d96486d797cba77180b4e8f57ef7dc13d9ba169a923
+    nodeLabellerImage: rocm/k8s-device-plugin:labeller-latest@sha256:71da82f4368f20799c858a414420fd8f43d831f84398d2d8460dfd9d248d8e2a
   driver:
     # The OS image build already includes the `amdgpu` driver and
     # firmware.  The operator must not build or load the driver again.
