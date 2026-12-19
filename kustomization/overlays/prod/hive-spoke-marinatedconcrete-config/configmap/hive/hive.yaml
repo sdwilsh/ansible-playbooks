@@ -1,4 +1,4 @@
-acmm_level: 2
+acmm_level: 5
 
 project:
   forge: github
@@ -24,7 +24,8 @@ hub:
 
 ioscan:
   classifier:
-    model: vllm/DeepSeek-V4.1-Flash
+    model: vllm/Qwen3.8-27B-Q8_K_XL
+    reasoning_effort: none
 
 dashboard:
   github_sign_in: false
