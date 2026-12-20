@@ -53,3 +53,5 @@ replacements:
           - spec.metrics.[name=smoke-test].provider.job.spec.template.spec.containers.[name=smoke-test].env.[name=SERVICE].value
         select:
           kind: AnalysisTemplate
+resources:
+  - persistentvolumeclaim/model-cache.yml
