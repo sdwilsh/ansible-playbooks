@@ -151,9 +151,8 @@ spec:
         - configMap:
             name: local-llm-scripts-configmap
           name: local-llm-scripts
-        # The claim holds the model files.  Group B defines this claim.  Other
-        # groups patch the name.  A new name makes ArgoCD replace the claim and
-        # fetch every model again.
+        # A new claim name makes ArgoCD replace the claim and fetch every
+        # model again.
         - name: models
           persistentVolumeClaim:
             claimName: local-llm-model-cache-pvc

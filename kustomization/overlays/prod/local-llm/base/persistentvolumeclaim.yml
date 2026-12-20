@@ -1,7 +1,6 @@
 ---
-# Each group sets the size of this claim.  local-path does not enforce this
-# size.  A 1Gi test claim showed the whole 3.6T disk.  Each server limits its
-# cache with --cache-disk-bytes.
+# local-path does not enforce the size of this claim.  Each server limits
+# its cache with --cache-disk-bytes.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

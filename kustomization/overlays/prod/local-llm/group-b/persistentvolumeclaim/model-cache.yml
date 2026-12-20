@@ -4,7 +4,6 @@ kind: PersistentVolumeClaim
 metadata:
   labels:
     recurring-job-group.longhorn.io/default: disabled
-    # olah can rebuild this cache.  A backup of it wastes backup storage.
     recurring-job-group.longhorn.io/no-backup: enabled
     recurring-job.longhorn.io/source: enabled
   name: local-llm-model-cache-pvc
