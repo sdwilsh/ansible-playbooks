@@ -30,7 +30,7 @@ images:
   - name: docker.io/maximhq/bifrost
     newTag: v2.9.1@sha256:f258ac001ad64e708be5b477f1648683cc1edc6dbe693aa48195a0526caa7fac
   - name: postgres
-    newTag: 18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    newTag: 18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 namespace: bifrost
 patches:
   - path: patches/cnpg/set_backup_path.yml

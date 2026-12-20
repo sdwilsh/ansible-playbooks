@@ -71,7 +71,7 @@ images:
   - name: docker.io/grafana/alloy
     newTag: v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
   - name: postgres
-    newTag: 18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    newTag: 18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
   - name: registry.k8s.io/kube-state-metrics/kube-state-metrics
     newTag: v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
   - name: registry.k8s.io/prometheus-adapter/prometheus-adapter
