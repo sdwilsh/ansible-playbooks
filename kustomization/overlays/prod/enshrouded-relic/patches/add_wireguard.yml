@@ -12,8 +12,10 @@ spec:
               value: 10.11.2.225/32
             - name: WG_EXCLUDE_CIDRS
               value: 10.0.0.0/8 172.16.0.0/16 172.17.0.0/16
+            # choros sets the same MTU for wg2.  Steam game packets need more
+            # than 1280.
             - name: WG_MTU
-              value: "1280"
+              value: "1420"
           image: ghcr.io/sdwilsh/wireguard-egress
           name: setup-wireguard
           securityContext:

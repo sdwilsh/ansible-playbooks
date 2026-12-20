@@ -561,7 +561,9 @@
           [Interface]
           Address = 10.11.2.224/32
           ListenPort = 51825
-          MTU = 1280
+          # The game pod sets WG_MTU to the same value.  Steam game packets need
+          # more than 1280.
+          MTU = 1420
           PrivateKey = {{ wireguard__privkey }}
 
           PreUp = iptables --append FORWARD --in-interface wg2 --destination 10.0.0.0/8 --jump DROP
