@@ -15,23 +15,29 @@ kairos__disks_to_format: []
 # | Item                  |    GiB | Source            |
 # | --------------------- | -----: | ----------------- |
 # | common floor          |   7.31 | group vars        |
-# | `local-llm` container |  93.00 | group A patch     |
-# | GTT for group A       |  20.00 | limit             |
-# | **total**             | 120.31 |                   |
-# | host memory not used  |   4.76 | 125.07 less total |
+# | `local-llm` container |  24.00 | group A patch     |
+# | GTT for group A       |  88.00 | limit             |
+# | **total**             | 119.31 |                   |
+# | host memory not used  |   5.76 | 125.07 less total |
 #
-# The pods total must stay below `allocatable`.  `allocatable` is 99.07
-# GiB: 125.07 less 20 `system-reserved`, 2 `kube-reserved` and 4
+# The pods total must stay below `allocatable`.  `allocatable` is 31.07
+# GiB: 125.07 less 88 `system-reserved`, 2 `kube-reserved`, and 4
 # `eviction-hard`.
 #
 # | Item                  |   GiB | Source                        |
 # | --------------------- | ----: | ----------------------------- |
-# | `local-llm` container | 93.00 | group A patch                 |
+# | `local-llm` container | 24.00 | group A patch                 |
 # | other pods            |  2.32 | peak, 2026-11-07 to 11-15     |
-# | **total**             | 95.32 |                               |
+# | **total**             | 26.32 |                               |
 #
-# DeepSeek V4.1 Flash keeps its expert cache in container memory, not in
-# GTT.  The server sizes the cache from the container limit.  GTT holds
-# the dense weights, the DSpark model and the context: 17.65 GiB at
-# 1048576 tokens.
-gpuworker_gtt_limit_gib: 20
+# | Item                  | measured | limit | margin |
+# | --------------------- | -------: | ----: | -----: |
+# | Inkling, Q8, and ASR  |    79.46 | 88.00 |   8.54 |
+#
+# gufo puts the weights of a model in GTT when 4 GiB stays free after
+# them.  The weights then use no container memory, so the container needs
+# 24 GiB.
+#
+# Group A serves two of the three group B models.  The measured value is
+# the peak GTT of group B from 2026-12-14 to 12-21.
+gpuworker_gtt_limit_gib: 88
