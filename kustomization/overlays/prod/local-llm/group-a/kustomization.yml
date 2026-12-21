@@ -14,6 +14,10 @@ patches:
   - path: patches/use_local_model_claim.yml
   - path: patches/set_cache_sizes.yml
   - path: patches/set_progress_deadline.yml
+  - path: patches/add_ports.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
   - path: patches/pin_node.yml
     target:
       kind: Deployment
@@ -22,6 +26,10 @@ patches:
     target:
       kind: Deployment
       name: local-llm-deployment
+  - path: patches/serve_additional_models.yml
+    target:
+      kind: Service
+      name: local-llm-svc
 replacements:
   - source:
       kind: Rollout
@@ -40,4 +48,4 @@ replacements:
         select:
           kind: AnalysisTemplate
 resources:
-  - persistentvolumeclaim.yml
+  - persistentvolumeclaim/models.yml

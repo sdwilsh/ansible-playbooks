@@ -1,0 +1,13 @@
+---
+# local-path does not enforce the size of this claim.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: local-llm-models-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Gi
+  storageClassName: local-path

@@ -12,7 +12,13 @@ spec:
       port: model-api
       relabelings:
         - action: replace
-          replacement: DeepSeek-V4.1-Flash
+          replacement: Inkling-2-Mini-Q4_K_XL
+          targetLabel: model
+    - path: /metrics
+      port: model-api2
+      relabelings:
+        - action: replace
+          replacement: Qwen3.8-27B-Q8_K_XL
           targetLabel: model
   selector:
     matchLabels:

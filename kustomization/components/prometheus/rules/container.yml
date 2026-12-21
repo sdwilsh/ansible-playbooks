@@ -25,15 +25,14 @@ spec:
             description: "The container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} uses {{ $value }}% of its memory limit.  The OOM killer stops the container at 100%."
           # These containers stay near their limit by design:
           # - The AMD metrics exporter has no OOM kills.
-          # - The group A and group C model servers hold a model sized to their
-          #   limit.
+          # - The group C model server holds a model sized to its limit.
           # - The chart sets the memcached limit of the Loki chunks cache to
           #   1.2 times the cache size, and memcached fills the cache.
           expr: >-
             100 * container_memory_working_set_bytes{container!=""} / (container_spec_memory_limit_bytes{container!=""} > 0) > 80
             unless on (namespace, pod, container) (
               container_memory_working_set_bytes{namespace="kube-amd-gpu",container="metrics-exporter-container"}
-              or container_memory_working_set_bytes{namespace="local-llm",pod=~"group-[ac]-.+",container="llama-server"}
+              or container_memory_working_set_bytes{namespace="local-llm",pod=~"group-c-.+",container="llama-server"}
               or container_memory_working_set_bytes{namespace="monitoring",pod=~"loki-chunks-cache-.+",container="memcached"}
             )
           for: 10m

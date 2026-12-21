@@ -15,22 +15,28 @@ spec:
                 configMapKeyRef:
                   key: MODELS
                   name: local-llm-models-configmap
-          # check-servers.sh asks one server.  The rule is
-          # timeoutSeconds >= 4 * N + 2, periodSeconds >= timeoutSeconds + 5.
+            # The GPU maps 8 compute queues for all processes together.  Each
+            # server holds 2 queues at a cap of 1, so at most 4 servers fit.
+            - name: GPU_MAX_HW_QUEUES
+              value: "1"
+          # check-servers.sh asks each server in sequence, for at most 4 seconds
+          # each.  The rule is timeoutSeconds >= 4 * N + 2,
+          # periodSeconds >= timeoutSeconds + 5.
           readinessProbe:
-            periodSeconds: 11
-            timeoutSeconds: 6
-          # `host_vars/gpuworker01.hogs.tswn.us.yml` holds the memory budget
-          # for this limit.  Change them together.
+            periodSeconds: 15
+            timeoutSeconds: 10
+          # The weights are in GTT, so the container holds the 6 GiB RAM
+          # caches of Q8 and of Inkling, and the file cache.
+          # `host_vars/gpuworker01.hogs.tswn.us.yml` holds the memory budget.
           resources:
             limits:
-              memory: 93Gi
+              memory: 24Gi
             requests:
-              memory: 89Gi
+              memory: 20Gi
           startupProbe:
             failureThreshold: 240
             periodSeconds: 15
-            timeoutSeconds: 6
+            timeoutSeconds: 10
       initContainers:
         - name: fetch-model
           env:
