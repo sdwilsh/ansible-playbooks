@@ -16,6 +16,7 @@ spec:
           expr: >-
             kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
             and on (namespace, pod, container) increase(kube_pod_container_status_restarts_total[15m]) > 0
+            unless on (namespace, pod) (kube_pod_info * on (node) group_left () (kube_node_spec_unschedulable == 1))
           for: 1m
           labels:
             severity: page
