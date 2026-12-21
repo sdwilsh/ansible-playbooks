@@ -1,7 +1,7 @@
 # The commit is on gufo main after the tag `GUFO_VERSION`.  Renovate changes both lines
 # for a new release tag and sets the commit to that tag.
-ARG GUFO_VERSION=v0.43.0
-ARG GUFO_COMMIT=a90a6502ff726c7ecf6ea6714eff0cf2d80eb74c
+ARG GUFO_VERSION=v0.44.0
+ARG GUFO_COMMIT=6162ae2b8e6a1368fa421eddf60ecca300c2869d
 
 FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS builder
 
