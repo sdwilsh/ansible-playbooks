@@ -10,10 +10,12 @@ http:
         crowdsec-bouncer:
           banHTMLFilePath: /pages/ban.html
           crowdsecAppsecEnabled: true
-          # Docker streams a layer with no Content-Length.  AppSec cannot read
-          # such a body, and the bouncer then blocks the upload.  Decisions of
-          # CrowdSec still apply.
+          # AppSec cannot inspect these bodies.  Docker streams layers with no
+          # Content-Length, and long LLM chat bodies exceed the WAF argument
+          # limit.  The bouncer then blocks the request.  Decisions of CrowdSec
+          # still apply.
           crowdsecAppsecExcludedLocations:
+            - bifrost.tswn.us/v1/
             - code.tswn.us/v2/
           crowdsecAppsecHost: crowdsec-appsec-svc.crowdsec.svc.cluster.local:7422
           crowdsecLapiHost: crowdsec-svc.crowdsec.svc.cluster.local:3000
