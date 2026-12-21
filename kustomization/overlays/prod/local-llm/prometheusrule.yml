@@ -25,7 +25,14 @@ spec:
         - alert: gufo-server-stuck
           annotations:
             description: "{{ $labels.model }} in {{ $labels.pod }} has a request in progress and made no tokens for 20 minutes."
-          expr: max by (model, pod) (llamacpp:requests_processing) > 0 and on (model, pod) sum by (model, pod) (increase(llamacpp:tokens_predicted_total[15m]) + increase(llamacpp:prompt_tokens_total[15m])) == 0
+          expr: max by (model, pod) (llamacpp:requests_processing{job!="local-llm/group-c-local-llm-podmonitor"}) > 0 and on (model, pod) sum by (model, pod) (increase(llamacpp:tokens_predicted_total[15m]) + increase(llamacpp:prompt_tokens_total[15m])) == 0
+          for: 5m
+          labels:
+            severity: warning
+        - alert: gufo-server-stuck-group-c
+          annotations:
+            description: "{{ $labels.model }} in {{ $labels.pod }} has a request in progress and made no tokens for 100 minutes."
+          expr: max by (model, pod) (llamacpp:requests_processing{job="local-llm/group-c-local-llm-podmonitor"}) > 0 and on (model, pod) sum by (model, pod) (increase(llamacpp:tokens_predicted_total[95m]) + increase(llamacpp:prompt_tokens_total[95m])) == 0
           for: 5m
           labels:
             severity: warning
