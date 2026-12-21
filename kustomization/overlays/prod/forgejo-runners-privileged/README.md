@@ -16,6 +16,6 @@ The `docker` and `buildah` workers each have `maxCapacity` `3`.  A docker job re
 
 ## DNS and NetworkPolicy
 
-`dnsServer` is the address of `forgejo-runner-dns`.  That resolver gives `code.tswn.us` and `ephemeral-container-registry.hogs.tswn.us` the Traefik `ClusterIP` `172.17.255.250`, which is pinned in the `172.17.255.0/24` static-IP block.  That address serves only the `websecure-ci` entrypoint, which has routers for Forgejo and ttl.sh only.  A job Pod that sends any Host header cannot reach another internal service behind Traefik.
+`dnsServer` is the `ClusterIP` of `forgejo-runner-dns`, `172.17.0.22`.  It is pinned in `172.17.0.0/24`, the low band of the Service range that Kubernetes keeps for static addresses.  That resolver gives `code.tswn.us` and `ephemeral-container-registry.hogs.tswn.us` the Traefik `ClusterIP` `172.17.255.250`, which is pinned in the `172.17.255.0/24` static-IP block.  That address serves only the `websecure-ci` entrypoint, which has routers for Forgejo and ttl.sh only.  A job Pod that sends any Host header cannot reach another internal service behind Traefik.
 
 The `connection-manager` Pods do not run attacker-controlled code.  They use the cluster DNS and the general `websecure` entrypoint.  A policy as narrow as the `workflow-job` policy broke task reporting, because their DNS does not go through the CI-only resolver.

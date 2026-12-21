@@ -25,9 +25,7 @@ ROOT: Path = Path("kustomization")
 OVERLAYS: Path = ROOT / "overlays"
 CIDR_SOURCE: Path = Path("plays/kairos/templates/config.yml.j2")
 
-EXEMPT: dict[ipaddress.IPv4Address, str] = {
-    ipaddress.IPv4Address("172.17.251.13"): "forgejo-runner-dns has no pinned clusterIP.",
-}
+EXEMPT: dict[ipaddress.IPv4Address, str] = {}
 
 LITERAL = re.compile(r"(?<![\d.])(?P<address>\d{1,3}(?:\.\d{1,3}){3})(?:/(?P<prefix>\d{1,2}))?(?![\d.]*\d)")
 EXPANDED_CHARTS = "charts"

@@ -20,7 +20,7 @@ components:
 
 configMapGenerator:
   - literals:
-      - dnsServer=172.17.251.13
+      - dnsServer=172.17.0.22
     name: forgejo-runner-site
     options:
       annotations:

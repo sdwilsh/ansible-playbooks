@@ -28,5 +28,9 @@ patches:
     target:
       kind: Deployment
       name: coredns-deployment
+  - path: patches/coredns/set_cluster_ip.yml
+    target:
+      kind: Service
+      name: coredns-svc
 resources:
   - namespace.yml
