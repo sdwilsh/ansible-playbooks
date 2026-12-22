@@ -145,17 +145,15 @@ spec:
       # 5 s, `WAIT_IDLE_SECONDS`, and 60 s for gufo to stop (DeepSeek took 27 s).
       terminationGracePeriodSeconds: 665
       volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: local-llm-models-pvc
         - name: disk-cache
           persistentVolumeClaim:
             claimName: local-llm-disk-cache-pvc
         - configMap:
             name: local-llm-scripts-configmap
           name: local-llm-scripts
-        # A new claim name makes ArgoCD replace the claim and fetch every
-        # model again.
-        - name: models
-          persistentVolumeClaim:
-            claimName: local-llm-model-cache-pvc
         - emptyDir:
             medium: Memory
             sizeLimit: 16Mi

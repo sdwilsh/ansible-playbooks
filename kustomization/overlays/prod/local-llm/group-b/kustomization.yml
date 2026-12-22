@@ -19,7 +19,6 @@ labels:
 namePrefix: group-b-
 patches:
   - path: patches/delete_disk_cache.yml
-  - path: patches/use_local_model_claim.yml
   - path: patches/set_progress_deadline.yml
   - path: patches/pin_node.yml
     target:
