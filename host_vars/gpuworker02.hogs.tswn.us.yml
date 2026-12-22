@@ -15,32 +15,29 @@ kairos__disks_to_format: []
 # | Item                  |    GiB | Source            |
 # | --------------------- | -----: | ----------------- |
 # | common floor          |   7.31 | group vars        |
-# | `local-llm` container |  24.00 | group B patch     |
+# | `local-llm` container |   7.00 | group B patch     |
 # | GTT for group B       |  88.00 | limit             |
-# | **total**             | 119.31 |                   |
-# | host memory not used  |   5.76 | 125.07 less total |
+# | **total**             | 102.31 |                   |
+# | host memory not used  |  22.76 | 125.07 less total |
 #
 # The pods total must stay below `allocatable`.  `allocatable` is 31.07
-# GiB: 125.07 less 88 `system-reserved`, 2 `kube-reserved` and 4
+# GiB: 125.07 less 88 `system-reserved`, 2 `kube-reserved`, and 4
 # `eviction-hard`.
 #
 # | Item                  |   GiB | Source                        |
 # | --------------------- | ----: | ----------------------------- |
-# | `local-llm` container | 24.00 | group B patch                 |
+# | `local-llm` container |  7.00 | group B patch                 |
 # | other pods            |  2.35 | peak, 2026-11-07 to 11-15     |
-# | **total**             | 26.35 |                               |
+# | **total**             |  9.35 |                               |
 #
 # | Item                  | measured | limit | margin |
 # | --------------------- | -------: | ----: | -----: |
-# | Q8 and ASR            |    57.66 |       |        |
-# | group B GTT           |    57.66 | 88.00 |  30.34 |
+# | Qwen4, 1 session      |    32.39 | 88.00 |  55.61 |
 #
 # gufo puts the weights of a model in GTT when 4 GiB stays free after
 # them.  The weights then use no container memory, so the container needs
-# 24 GiB.  A change to the limit needs a reboot.
+# 7 GiB.  A change to the limit needs a reboot.
 #
-# gufo loads the image projector beside the model.  The Q8 and ASR value
-# is the peak GTT during image requests to Q8.  Q8 takes the GTT for its
-# context at load.  A prompt of 251848 tokens and image requests then
-# added 0.41 GiB.
+# The Qwen4 value is the peak GTT of 200 reviews on gpuworker04.  The
+# second session and ASR add GTT that is not measured on this node.
 gpuworker_gtt_limit_gib: 88

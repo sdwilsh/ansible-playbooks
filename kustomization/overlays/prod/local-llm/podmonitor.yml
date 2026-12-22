@@ -34,13 +34,7 @@ spec:
       port: model-api
       relabelings:
         - action: replace
-          replacement: Inkling-2-Mini-Q4_K_XL
-          targetLabel: model
-    - path: /metrics
-      port: model-api2
-      relabelings:
-        - action: replace
-          replacement: Qwen3.8-27B-Q8_K_XL
+          replacement: Qwen4-35B-A3B
           targetLabel: model
     - path: /metrics
       port: model-api3

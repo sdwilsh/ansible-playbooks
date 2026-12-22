@@ -23,20 +23,22 @@ spec:
           # each.  The rule is timeoutSeconds >= 4 * N + 2,
           # periodSeconds >= timeoutSeconds + 5.
           readinessProbe:
-            periodSeconds: 23
-            timeoutSeconds: 14
-          # The weights are in GTT, so the container holds the 6 GiB RAM
-          # caches of Q8 and of Inkling, and the file cache.
+            periodSeconds: 15
+            timeoutSeconds: 10
+          # Requests are the median use, rounded up to 25m and 128Mi: 1.08
+          # cores and 6.23 GiB.  The memory limit is the 6.70 GiB peak, rounded
+          # up to 256Mi, plus one step.
           # `host_vars/gpuworker02.hogs.tswn.us.yml` holds the memory budget.
           resources:
             limits:
-              memory: 24Gi
+              memory: 7Gi
             requests:
-              memory: 20Gi
+              cpu: 1100m
+              memory: 6400Mi
           startupProbe:
             failureThreshold: 240
-            periodSeconds: 23
-            timeoutSeconds: 14
+            periodSeconds: 15
+            timeoutSeconds: 10
       initContainers:
         - name: fetch-model
           env:

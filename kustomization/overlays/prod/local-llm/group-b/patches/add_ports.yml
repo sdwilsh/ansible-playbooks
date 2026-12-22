@@ -9,7 +9,5 @@ spec:
       containers:
         - name: llama-server
           ports:
-            - containerPort: 8081
-              name: model-api2
             - containerPort: 8082
               name: model-api3

@@ -1,0 +1,22 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: local-llm-disk-cache-pvc
+$patch: delete
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-llm-deployment
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          volumeMounts:
+            - $patch: delete
+              mountPath: /cache
+      volumes:
+        - $patch: delete
+          name: disk-cache

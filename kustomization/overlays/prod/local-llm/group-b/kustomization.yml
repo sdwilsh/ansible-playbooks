@@ -18,7 +18,8 @@ labels:
       app.kubernetes.io/name: local-llm-group-b
 namePrefix: group-b-
 patches:
-  - path: patches/set_cache_sizes.yml
+  - path: patches/delete_disk_cache.yml
+  - path: patches/use_local_model_claim.yml
   - path: patches/set_progress_deadline.yml
   - path: patches/add_ports.yml
     target:
@@ -54,4 +55,4 @@ replacements:
         select:
           kind: AnalysisTemplate
 resources:
-  - persistentvolumeclaim/model-cache.yml
+  - persistentvolumeclaim/models.yml
