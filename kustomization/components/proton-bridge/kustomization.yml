@@ -4,7 +4,7 @@ kind: Component
 
 images:
   - name: ghcr.io/dancwilliams/protonmail-bridge-docker
-    newTag: v3.27.2@sha256:1ef136b0769c5630adb706bf267de1e38a6763da43a545f7e8bac9da3d0011ed
+    newTag: v3.27.2@sha256:ddcb5abdf7d3bd0f2bbe040ab8e47300b54b979ad12eb476e53e0afb106c0216
 resources:
   - service.yml
   - statefulset.yml
