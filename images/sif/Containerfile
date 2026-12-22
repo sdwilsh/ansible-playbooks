@@ -97,7 +97,7 @@ RUN set -o pipefail \
   && test -x /usr/bin/curl \
   && test -x /usr/local/bin/ps \
   && ! ldd "$(readlink -f /usr/local/bin/ps)" | grep "not found" \
-  && ldd "$(dirname "$(readlink -f /usr/local/bin/gufo)")/.gufo-wrapped" | grep -q libamdhip64 \
+  && ldd "$(dirname "$(readlink -f /usr/local/bin/gufo)")/.gufo-wrapped" | grep libamdhip64 \
   && ! ldd "$(dirname "$(readlink -f /usr/local/bin/gufo)")/.gufo-wrapped" | grep "not found" \
   && /usr/local/bin/gufo --version | grep deepseek41flash \
   && /usr/local/bin/ps --version \
