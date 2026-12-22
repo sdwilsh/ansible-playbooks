@@ -2,10 +2,10 @@
 apiVersion: operator.kairos.io/v1alpha1
 kind: NodeOpUpgrade
 metadata:
-  name: kairos-upgrade-workers-mack-2026-12-8
+  name: kairos-upgrade-workers-mack-2026-12-10
 spec:
   concurrency: 1
-  image: ghcr.io/sdwilsh/mack-kairos:2026.12.8@sha256:5c223fbb654818d6ced407d382518794bcec138b72ded4dacd9b08587452cb56
+  image: ghcr.io/sdwilsh/mack-kairos:2026.12.10@sha256:b49ea988aaf2c91286c85c25670e4ee1f35ac17f5820cdf602bce11b7bb3b34e
   nodeSelector:
     matchExpressions:
       - key: node-role.kubernetes.io/control-plane
