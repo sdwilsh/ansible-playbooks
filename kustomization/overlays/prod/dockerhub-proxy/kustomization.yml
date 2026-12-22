@@ -14,7 +14,7 @@ images:
   - name: busybox
     newTag: 1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
   - name: ghcr.io/distribution/distribution
-    newTag: 3.1.4@sha256:94008c394651b45f139c049c66cb4cdeb419b58bbc209af22d89165896a3813f
+    newTag: 3.1.5@sha256:93f96e7500eb57652d2c7cdeb70dd7616c50ba8ddac1d07776862217a976a3cc
 namespace: dockerhub-proxy
 patches:
   - path: patches/add_internet_client_label.yml
