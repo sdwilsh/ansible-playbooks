@@ -7,7 +7,7 @@ components:
   - ../../../components/pod-security-enforce-privileged
 images:
   - name: quay.io/kairos/operator
-    newTag: v0.4.0@sha256:0d9b340727e52be45a74097cdf90190a296707fbe33e8620be2b96e412c5de07
+    newTag: v0.5.0@sha256:28d43034a0219ee95d704cb6240d02c75c4699953b0858d8f82e7819e4bbb088
 namespace: kairos-operator
 patches:
   - path: patches/set_node_labeler_image.yml
@@ -28,6 +28,6 @@ replacements:
           kind: Deployment
           name: operator-kairos-operator
 resources:
-  - https://github.com/kairos-io/kairos-operator/config/default?ref=v0.4.0
+  - https://github.com/kairos-io/kairos-operator/config/default?ref=v0.5.0
   - nodeopupgrade/controlplane.yml
   - nodeopupgrade/workers.yml
