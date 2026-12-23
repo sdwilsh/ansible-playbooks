@@ -103,7 +103,7 @@ jobs:
           echo "image=${image}" >> "${GITHUB_OUTPUT}"
 
       - name: Verify the base image
-        uses: marinatedconcrete/config/actions/verify-image@0b0263093124e4bd8daf6277fa75655935be2d59 # verify-image-1.0.0
+        uses: marinatedconcrete/config/actions/verify-image@7ddae5ff5b4820fa7c478fb12de3b2dd322366cb # verify-image-1.0.1
         with:
           image: ${{ steps.base.outputs.image }}
 
