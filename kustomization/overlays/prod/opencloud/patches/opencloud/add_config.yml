@@ -23,12 +23,14 @@ spec:
               value: notifications
             # Authelia OIDC Config
             # See https://docs.opencloud.eu/docs/admin/configuration/authentication-and-user-management/external-idp#opencloud-configuration
-            # Note that this should be `false`, but is not due to this issue:
-            # https://github.com/opencloud-eu/desktop/issues/217
             - name: GRAPH_ASSIGN_DEFAULT_USER_ROLE
-              value: "true"
+              value: "false"
             - name: GRAPH_USERNAME_MATCH
               value: none
+            - name: WEBFINGER_ANDROID_OIDC_CLIENT_SCOPES
+              value: openid profile email offline_access groups
+            - name: WEBFINGER_DESKTOP_OIDC_CLIENT_SCOPES
+              value: openid profile email offline_access groups
             - name: WEB_OIDC_CLIENT_ID
               value: OpenCloudWeb
             - name: WEB_OIDC_SCOPE
