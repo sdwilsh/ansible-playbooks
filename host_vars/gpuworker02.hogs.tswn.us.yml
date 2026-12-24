@@ -32,12 +32,12 @@ kairos__disks_to_format: []
 #
 # | Item                  | measured | limit | margin |
 # | --------------------- | -------: | ----: | -----: |
-# | Qwen4, 1 session      |    32.39 | 88.00 |  55.61 |
+# | Qwen4, 2 sessions     |    32.50 | 88.00 |  55.50 |
 #
 # gufo puts the weights of a model in GTT when 4 GiB stays free after
 # them.  The weights then use no container memory, so the container needs
 # 6.25 GiB.  A change to the limit needs a reboot.
 #
-# The Qwen4 value is the peak GTT of 200 reviews on gpuworker04.  The
-# second session adds GTT that is not measured on this node.
+# The Qwen4 value is the peak GTT of 60 events on gpuworker04, with the
+# vision projector loaded and 2 sessions.
 gpuworker_gtt_limit_gib: 88
