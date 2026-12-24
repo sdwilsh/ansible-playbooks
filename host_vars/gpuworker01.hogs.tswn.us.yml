@@ -32,12 +32,14 @@ kairos__disks_to_format: []
 #
 # | Item                  | measured | limit | margin |
 # | --------------------- | -------: | ----: | -----: |
-# | Inkling, Q8, and ASR  |    79.46 | 88.00 |   8.54 |
+# | Inkling and Q8        |    73.24 | 88.00 |  14.76 |
 #
 # gufo puts the weights of a model in GTT when 4 GiB stays free after
 # them.  The weights then use no container memory, so the container needs
 # 24 GiB.
 #
-# Group A serves two of the three group B models.  The measured value is
-# the peak GTT of group B from 2026-12-14 to 12-21.
+# The measured value is the peak GTT of group A in the 2 days to
+# 2026-12-23, 71.24 GiB, plus 2.00 GiB.  The 2.00 GiB is the growth when
+# the Inkling context goes from 131072 to 196608.  gufo reserves the KV
+# cache at load, so it does not grow when the context fills.
 gpuworker_gtt_limit_gib: 88
