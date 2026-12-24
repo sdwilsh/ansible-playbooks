@@ -30,7 +30,7 @@ images:
   - name: ghcr.io/manyfold3d/manyfold
     newTag: 0.156.0@sha256:e193c9732daf7e982e933fe6d6668236cf366d9ed3d31cef7acea1b4eb415a10
   - name: postgres
-    newTag: 18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    newTag: 19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
   - name: quay.io/opstree/redis
     newTag: v8.10.1@sha256:d3ef5a7f11eb501034b6612b842c864e1946088c52c04b29a22f38b1fe37c99b
 namespace: manyfold
