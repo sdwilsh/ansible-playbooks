@@ -12,7 +12,7 @@ components:
   - ../../../components/pod-security-enforce-restricted
 images:
   - name: ghcr.io/hivecommons/hive-hub
-    newTag: v6.361.6@sha256:d6eb7e7d769c7847898846514a7ada6b0a815e2fe28583d8f2572ad5f5b9907e
+    newTag: v6.410.0@sha256:604a8694d4b8ec8fe58d9f8c03561d93b71cf76e9453d3f684e1d16c6724960f
 namespace: hive-hub
 patches:
   - path: patches/set_egress_proxy_instance.yml
