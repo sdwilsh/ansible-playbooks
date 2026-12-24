@@ -29,7 +29,7 @@ images:
   - name: busybox
     newTag: 1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
   - name: opencloudeu/opencloud-rolling
-    newTag: 8.1.0@sha256:8fc64ca861739cc62095cd558814f2eba6a90acf5998d884e439b33a47875da8
+    newTag: 9.3.0@sha256:2d3d00e9715293da453c06a5120624eb502fc78ecfe82226da6cb56ff0963278
 namespace: opencloud
 patches:
   - path: patches/opencloud/add_config.yml
