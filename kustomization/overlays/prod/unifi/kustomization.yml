@@ -4,7 +4,7 @@ kind: Kustomization
 
 components:
   - ../../../components/limitrange-default-cpu-request
-  - https://github.com/marinatedconcrete/config/kustomization/components/unifi-network-application?ref=kustomize-unifi-network-application@v2.0.1
+  - https://github.com/marinatedconcrete/config/kustomization/components/unifi-network-application?ref=kustomize-unifi-network-application@v2.0.2
   - ../../../components/networkpolicy-allow-from-man-vlan
   - ../../../components/networkpolicy-allow-from-traefik
   - ../../../components/networkpolicy-allow-to-coredns
