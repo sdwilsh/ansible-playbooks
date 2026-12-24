@@ -19,8 +19,6 @@ spec:
               value: "false"
             - name: OC_URL
               value: https://cloud.tswn.us
-            - name: START_ADDITIONAL_SERVICES
-              value: notifications
             # Authelia OIDC Config
             # See https://docs.opencloud.eu/docs/admin/configuration/authentication-and-user-management/external-idp#opencloud-configuration
             - name: GRAPH_ASSIGN_DEFAULT_USER_ROLE
@@ -92,8 +90,6 @@ spec:
             - name: WEB_OPTION_ACCOUNT_EDIT_LINK_HREF
               value: https://idm.tswn.us/
             # Storage Configuration
-            - name: OC_DATA_DIR
-              value: /var/lib/opencloud
             - name: STORAGE_USERS_DRIVER
               value: posix
             - name: STORAGE_USERS_ID_CACHE_STORE
