@@ -5,7 +5,7 @@ FROM registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca
 FROM docker.io/koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f AS shellcheck
 FROM 11notes/traefik:3.8.3@sha256:4e561e90e3b0ffb338e952336903c490b36aa9c094999fa6e1f2231230234888 AS traefik
 
-FROM ghcr.io/marinatedconcrete/devcontainer-base:2026.12.3@sha256:697572d36f96d09ce77f384e2a1b0143c0d5665fc899fe582f83309efc9803a2
+FROM ghcr.io/marinatedconcrete/devcontainer-base:2026.12.4@sha256:9d095d81856b73099e330918f0c965eb62827f6ac76807a594454ba58733d9fe
 
 # hadolint ignore=DL3064
 ARG USERNAME=vscode
