@@ -147,6 +147,19 @@
         ]
       },
       {
+        "auth_type": "per_user_oauth",
+        "connection_string": "https://mcp.prusa3d.com/mcp",
+        "connection_type": "http",
+        "is_code_mode_client": true,
+        "name": "prusa",
+        "oauth_config": {
+          "client_id": "e5e574eb-7e39-4316-a9f4-30ca4bd11fff"
+        },
+        "tools_to_execute": [
+          "*"
+        ]
+      },
+      {
         "connection_string": "http://unifi-network-mcp-svc.unifi-network-mcp.svc.cluster.local:3000/mcp",
         "connection_type": "http",
         "is_code_mode_client": true,
