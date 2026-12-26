@@ -1,0 +1,20 @@
+---
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# A merge replaces the whole file, so this daemon.json repeats the base settings.
+configMapGenerator:
+  - behavior: merge
+    files:
+      - configmap/docker/daemon.json
+    name: daemon-config-configmap
+
+patches:
+  - path: patches/add_site_settings.yml
+    target:
+      kind: StatefulSet
+      name: drop-pod-statefulset
+  - path: patches/set_storage_class.yml
+    target:
+      kind: StatefulSet
+      name: drop-pod-statefulset

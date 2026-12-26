@@ -463,6 +463,28 @@ coredns-validate:
 crowdsec-list-decisions:
     kubectl exec -n crowdsec -it deployments/crowdsec-deployment -c crowdsec -- /usr/bin/env cscli decisions list
 
+# Copy a drop-pod server copy (an export bundle or a file) to a local file, and check its sha256
+[group('k8s')]
+[no-cd]
+[positional-arguments]
+drop-pod-fetch workspace object out="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    workspace=$1 object=$2 out=${3:-}
+    [[ "${workspace}" =~ ^[a-z0-9][a-z0-9-]{0,40}-[a-z2-7]{6}$ ]] || { echo "bad workspace: ${workspace}" >&2; exit 1; }
+    [[ "${object}" =~ ^[0-9a-f]{64}$ ]] || { echo "bad object id: ${object}" >&2; exit 1; }
+    out=${out:-${workspace}-${object}}
+    trap 'rm -f "${out}.part"' EXIT
+    # kubectl exec drops the end of the stream when the remote exits first.
+    kubectl -n devcontainers exec pod/drop-pod-statefulset-0 -c drop-pod -- \
+        sh -c 'set -- "$1".*; cat "$1"; r=$?; sleep 10; exit "$r"' sh "/workspaces/.drop-pod/objects/${workspace}/${object}" > "${out}.part"
+    echo "${object}  ${out}.part" | sha256sum -c --quiet
+    mv "${out}.part" "${out}"
+    if head -c 16 "${out}" | grep -qE '^# v[23] git bundle'; then
+        echo "a bundle: git fetch ${out} 'refs/drop-pod/export/*:refs/remotes/drop-pod/*'"
+    fi
+    echo "${out}"
+
 # Issue the CAs of an Iron Proxy instance again, then restart the proxy and its client.  Use `keys=new` after a lost or leaked key.
 [group('egress-proxy')]
 egress-proxy-reissue instance keys="keep":

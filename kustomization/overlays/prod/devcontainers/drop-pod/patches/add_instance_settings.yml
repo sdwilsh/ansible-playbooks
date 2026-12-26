@@ -1,0 +1,30 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - env:
+            - name: DROP_POD_ALLOWED_FEATURES
+              value: ghcr.io/sdwilsh/devcontainer-features/yq@sha256:c09dcbaab35f26583f6c2ccddc041ef3dd497891563f0884dae49120ebb4b925,ghcr.io/sdwilsh/devcontainer-features/jj@sha256:366e4686ea439b8fecf2e34cb2009b85722e8be7ecf71b1335d64b2fc4cd7f4d,ghcr.io/sdwilsh/devcontainer-features/wiff@sha256:ed1c79eddb0cbe72114945ec765875b776e23f4522cce33a57ab0afbb946f5a5
+            - name: DROP_POD_ALLOWED_REPOS
+              value: https://github.com/marinatedconcrete/config.git,https://github.com/sdwilsh/ansible-playbooks.git
+            - name: DROP_POD_JJ_EMAIL
+              value: hermes-agent@hogs.tswn.us
+            - name: DROP_POD_JJ_USER
+              value: Hermes Agent
+            - name: DROP_POD_REMOTE_ENV
+              value: CI=1
+          name: drop-pod
+          resources:
+            limits:
+              cpu: "2"
+              memory: 4Gi
+        - name: dind
+          resources:
+            limits:
+              cpu: "4"
+              memory: 8Gi

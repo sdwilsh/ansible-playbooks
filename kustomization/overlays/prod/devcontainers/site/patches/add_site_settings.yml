@@ -1,0 +1,27 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    metadata:
+      labels:
+        hogs.tswn.us/bifrost-route: "true"
+        hogs.tswn.us/internet-client: "true"
+        hogs.tswn.us/prometheus-target: "true"
+        hogs.tswn.us/traefik-client: "true"
+    spec:
+      priorityClassName: application-infra
+      volumes:
+        - ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                labels:
+                  # This label adds the volume to the no-backup group, because a rebuild can recreate it easily.
+                  recurring-job-group.longhorn.io/no-backup: enabled
+                  # Use this PVC to configure attached PVs.
+                  recurring-job.longhorn.io/source: enabled
+              spec:
+                storageClassName: longhorn-ephemeral-ssd
+          name: scratch

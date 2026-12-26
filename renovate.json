@@ -26,6 +26,18 @@
       "versioningTemplate": "loose"
     },
     {
+      "currentValueTemplate": "latest",
+      "customType": "regex",
+      "datasourceTemplate": "docker",
+      "description": "A devcontainer feature ref rejects a tag and a digest together, so each ref pins the digest alone.  `currentValueTemplate` names the `latest` tag that Renovate resolves the digest against.",
+      "managerFilePatterns": [
+        "/^kustomization/overlays/prod/devcontainers/.+/patches/add_instance_settings\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?<depName>ghcr\\.io/sdwilsh/devcontainer-features/[a-z0-9-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ]
+    },
+    {
       "customType": "regex",
       "managerFilePatterns": [
         "/(^|/|\\.).*\\.sh$/"

@@ -1,0 +1,27 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+components:
+  - https://code.tswn.us/sdwilsh/drop-pod//kustomization/monitoring?ref=35bf5fb750dde6f773b81e9b1c938ed7d0361c23
+  # Admits bifrost only to the named ports it lists.  The drop-pod MCP port is `web`.
+  - ../../../components/networkpolicy-allow-from-bifrost
+  - ../../../components/networkpolicy-allow-from-prometheus
+  - ../../../components/networkpolicy-allow-to-coredns
+  - ../../../components/networkpolicy-allow-to-internet
+  - ../../../components/networkpolicy-allow-to-traefik
+  - ../../../components/networkpolicy-deny-all
+  - ../../../components/pod-security-enforce-privileged
+  - ../../../components/schedule-avoid-control-plane
+
+# The tag is the commit of the remote refs.
+images:
+  - name: code.tswn.us/sdwilsh/drop-pod
+    newTag: 35bf5fb750dde6f773b81e9b1c938ed7d0361c23@sha256:308832a987de31866f0a13f0c70f02d6410a89509d6225bf674d87a5438c8664
+
+namespace: devcontainers
+
+resources:
+  - namespace.yml
+  - networkpolicy/allow-to-dockerhub-proxy.yml
+  - ./drop-pod
