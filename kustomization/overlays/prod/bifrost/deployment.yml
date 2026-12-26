@@ -44,6 +44,13 @@ spec:
                 secretKeyRef:
                   key: BIFROST_ENCRYPTION_KEY
                   name: bifrost-secret
+            - name: DEVCONTAINER_MCP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: DEVCONTAINER_MCP_API_KEY
+                  name: bifrost-secret
+            - name: DEVCONTAINER_MCP_AUTHORIZATION_HEADER
+              value: Bearer $(DEVCONTAINER_MCP_API_KEY)
             - name: KAGI_API_KEY
               valueFrom:
                 secretKeyRef:

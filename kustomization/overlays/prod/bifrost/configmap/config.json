@@ -73,6 +73,19 @@
         ]
       },
       {
+        "auth_type": "headers",
+        "connection_string": "http://drop-pod-mcp-svc.devcontainers.svc.cluster.local:9101/mcp",
+        "connection_type": "http",
+        "headers": {
+          "Authorization": "env.DEVCONTAINER_MCP_AUTHORIZATION_HEADER"
+        },
+        "is_code_mode_client": true,
+        "name": "devcontainer",
+        "tools_to_execute": [
+          "*"
+        ]
+      },
+      {
         "auth_type": "per_user_headers",
         "connection_string": "http://forgejo-mcp-svc.forgejo-mcp.svc.cluster.local:8080/mcp",
         "connection_type": "http",
