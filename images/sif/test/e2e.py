@@ -31,7 +31,7 @@ SCRIPTS_DIR = "/usr/local/bin"
 
 # The suite must make this many results.  A scenario that stops early makes
 # fewer.
-EXPECTED_ASSERTIONS = 61
+EXPECTED_ASSERTIONS = 62
 
 
 class Report:
@@ -98,6 +98,8 @@ class Harness:
         (self.models / "Qwen3-ASR-1.7B" / "model.safetensors").touch()
         (self.models / "embeddinggemma-2").mkdir()
         (self.models / "embeddinggemma-2" / "model.safetensors").touch()
+        (self.models / "Qwen3-TTS-12Hz-1.7B-CustomVoice").mkdir()
+        (self.models / "Qwen3-TTS-12Hz-1.7B-CustomVoice" / "model.safetensors").touch()
 
         # This directory takes the place of the `emptyDir` on `/run`.  It
         # lives through a container restart.  The kubelet gives that volume
@@ -135,7 +137,7 @@ class Harness:
                 continue
             shards = fields[2].split()
             kind = fields[6] if len(fields) > 6 else ""
-            if kind in ("asr", "embedding"):
+            if kind in ("asr", "embedding", "tts"):
                 paths = [f"{shards[0]}/{shard}" for shard in shards[1:]]
             else:
                 prefix = shards[0].rpartition("/")[0]
@@ -418,7 +420,7 @@ def dotted_alias(report: Report, harness: Harness) -> None:
 
 
 def kinds(report: Report, harness: Harness) -> None:
-    """Start two llm, two asr and one embedding record."""
+    """Start two llm, two asr, one embedding, and one tts record."""
     name = "kinds"
     harness.start(
         name, "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('three-kinds')}"
@@ -432,6 +434,7 @@ def kinds(report: Report, harness: Harness) -> None:
     qwen = "Qwen3.8-27B"
     asr = "Qwen3-ASR-1.7B"
     embedding = "embeddinggemma-2"
+    tts = "Qwen3-TTS-12Hz-1.7B-CustomVoice"
     for label, expected in (
         (
             "an explicit llm kind",
@@ -462,6 +465,11 @@ def kinds(report: Report, harness: Harness) -> None:
             f"[{embedding}] starting serve embedding --host 127.0.0.1"
             f" --port 8084 --model /models/{embedding}"
             f" --served-model-name {embedding}",
+        ),
+        (
+            "a tts record with no context",
+            f"[{tts}] starting serve tts --host 127.0.0.1 --port 8085"
+            f" --model /models/{tts} --served-model-name {tts}",
         ),
         (
             "a TMPDIR for each service",
@@ -559,7 +567,7 @@ def negatives(report: Report, harness: Harness) -> None:
         "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('empty-context')}",
     )
     hook_failure(
-        report, harness, "bad-kind", "is not llm, asr or embedding",
+        report, harness, "bad-kind", "is not llm, asr, embedding, or tts",
         "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('bad-kind')}",
     )
     hook_failure(

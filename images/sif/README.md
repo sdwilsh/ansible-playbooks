@@ -21,6 +21,7 @@ it gets an option two times.  The script rejects only `--host`, `--port`, `-i`, 
 | `llm`, or empty | `gufo serve llm`       | Model files; the first one is the model   | Required      |
 | `asr`           | `gufo serve asr`       | The model directory, then the files in it | Optional      |
 | `embedding`     | `gufo serve embedding` | The model directory, then the files in it | Must be empty |
+| `tts`           | `gufo serve tts`       | The model directory, then the files in it | Optional      |
 
 An `llm` shard name is a path under the base URL, or the full URL of a file of another
 repository.  gufo loads a projector (`mmproj*.gguf`) beside an `llm` model, so the fetch step

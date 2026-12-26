@@ -4,9 +4,9 @@
 #   alias|base URL|shard names|port|context size|extra arguments|kind
 # The shard names have a space between each name.  The server finds the
 # other shards from the first name.  The extra arguments and the kind are
-# optional.  The kind is `llm`, `asr` or `embedding`, and empty means `llm`.
-# An `asr` or `embedding` record has a model directory in place of the
-# shard names.  An `embedding` record has no context size.
+# optional.  The kind is `llm`, `asr`, `embedding`, or `tts`, and empty
+# means `llm`.  An `asr`, `embedding`, or `tts` record has a model directory
+# in place of the shard names.  An `embedding` record has no context size.
 # This script puts the extra arguments at the end of the command line.
 # They must not repeat each other or an option of this script, such as
 # `--model`, `--context`, or `--served-model-name`.  `gufo` stops at start if
@@ -52,11 +52,11 @@ while IFS='|' read -r alias base shards port ctx extra kind; do
   done
   case "$kind" in
     ''|llm) kind=llm ;;
-    asr|embedding) ;;
-    *) fatal "kind $kind of $alias is not llm, asr or embedding" ;;
+    asr|embedding|tts) ;;
+    *) fatal "kind $kind of $alias is not llm, asr, embedding, or tts" ;;
   esac
-  # `gufo serve asr` has a default context.  `gufo serve embedding` has
-  # no context option.
+  # `gufo serve asr` and `gufo serve tts` have a default context.  `gufo
+  # serve embedding` has no context option.
   { [ -n "$ctx" ] || [ "$kind" != llm ]; } ||
     fatal "record $alias has an empty field"
   { [ -z "$ctx" ] || [ "$kind" != embedding ]; } ||
