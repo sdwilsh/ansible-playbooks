@@ -36,7 +36,7 @@ images:
   - name: docker.io/grafana/alloy
     newTag: v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
   - name: quay.io/prometheus-operator/prometheus-config-reloader
-    newTag: v0.95.2@sha256:cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304
+    newTag: v0.96.0@sha256:02d6d5a3370df886addab82bc6c117c7b103899964e886d919a12bdd3a775a2d
   - name: quay.io/prometheus/node-exporter
     newTag: v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
   - name: quay.io/prometheuscommunity/smartctl-exporter
