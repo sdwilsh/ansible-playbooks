@@ -26,12 +26,14 @@ RUNTIME: str = os.environ.get("CONTAINER_RUNTIME", "docker")
 TEST_DIR: Path = Path(__file__).resolve().parent
 FIXTURES_DIR: Path = TEST_DIR / "fixtures"
 PRODUCTION_DIR: Path = TEST_DIR.parents[2] / "kustomization/overlays/prod/local-llm"
-PRODUCTION_GROUPS: tuple[str, ...] = ("group-a", "group-b", "npu-asr", "npu-embedding")
+PRODUCTION_GROUPS: tuple[str, ...] = (
+    "group-a", "group-b", "npu-asr", "npu-embedding", "npu-tts"
+)
 SCRIPTS_DIR = "/usr/local/bin"
 
 # The suite must make this many results.  A scenario that stops early makes
 # fewer.
-EXPECTED_ASSERTIONS = 62
+EXPECTED_ASSERTIONS = 63
 
 
 class Report:

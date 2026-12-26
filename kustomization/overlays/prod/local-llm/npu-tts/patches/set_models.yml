@@ -1,0 +1,43 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            - &models
+              name: MODELS
+              valueFrom:
+                configMapKeyRef:
+                  key: MODELS
+                  name: local-llm-models-configmap
+          # check-servers.sh asks one server.  The rule is
+          # timeoutSeconds >= 4 * N + 2, periodSeconds >= timeoutSeconds + 5.
+          readinessProbe:
+            periodSeconds: 11
+            timeoutSeconds: 6
+          # Requests are the idle median use after the first requests,
+          # rounded up to 25m and 128Mi: 0.042 cores and 4.52 GiB.  The memory
+          # limit is the 4.98 GiB peak working set, rounded up to 256Mi, plus
+          # one step.  The peak comes when gufo changes its NPU buffers.  At
+          # 4864Mi the server was OOM killed, because it also reads its mapped
+          # model files.  3.70 GiB of the memory is NPU buffers, which count
+          # as container memory.  The CPU limit stays at the base value.
+          resources:
+            limits:
+              memory: 5376Mi
+            requests:
+              cpu: 50m
+              memory: 4736Mi
+          startupProbe:
+            failureThreshold: 40
+            periodSeconds: 15
+            timeoutSeconds: 6
+      initContainers:
+        - name: fetch-model
+          env:
+            - *models

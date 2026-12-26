@@ -44,3 +44,4 @@ resources:
   - ./group-c
   - ./npu-asr
   - ./npu-embedding
+  - ./npu-tts

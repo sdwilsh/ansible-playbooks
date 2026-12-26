@@ -24,6 +24,7 @@ spec:
           - local-llm-group-c
           - local-llm-npu-asr
           - local-llm-npu-embedding
+          - local-llm-npu-tts
   policyTypes:
     - Ingress
 ---
@@ -49,6 +50,7 @@ spec:
                   - local-llm-group-c
                   - local-llm-npu-asr
                   - local-llm-npu-embedding
+                  - local-llm-npu-tts
   podSelector:
     matchLabels:
       hogs.tswn.us/local-llm-smoke-test: "true"

@@ -17,6 +17,7 @@ rules:
       - group-c-local-llm-rollout
       - npu-asr-local-llm-rollout
       - npu-embedding-local-llm-rollout
+      - npu-tts-local-llm-rollout
     resources:
       - rollouts/scale
     verbs:

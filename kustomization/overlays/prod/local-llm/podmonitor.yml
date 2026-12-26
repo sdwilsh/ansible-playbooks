@@ -87,3 +87,19 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: local-llm-npu-embedding
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: npu-tts-local-llm-podmonitor
+spec:
+  podMetricsEndpoints:
+    - path: /metrics
+      port: model-api
+      relabelings:
+        - action: replace
+          replacement: Qwen3-TTS-12Hz-1.7B-CustomVoice
+          targetLabel: model
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: local-llm-npu-tts

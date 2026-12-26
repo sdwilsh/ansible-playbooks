@@ -1,0 +1,17 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            # One text of 600 words takes 104 s.  A text of 1200 words does not
+            # fit the context.
+            - name: WAIT_IDLE_SECONDS
+              value: "150"
+      # 5 s, `WAIT_IDLE_SECONDS`, and 60 s for gufo to stop.
+      terminationGracePeriodSeconds: 215
