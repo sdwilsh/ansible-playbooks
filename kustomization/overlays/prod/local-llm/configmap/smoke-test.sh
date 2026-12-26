@@ -1,7 +1,8 @@
 #!/bin/sh
 # Ask each model in `MODELS` for one answer, and exit 1 when one fails.  An
-# embedding server also gets an image.  Skip a Rollout stopped on purpose
-# (`spec.replicas` 0).  Env: MODELS, ROLLOUT and SERVICE (host of the Service).
+# embedding server also gets an image.  A `tts` server speaks one word.  Skip
+# a Rollout stopped on purpose (`spec.replicas` 0).  Env: MODELS, ROLLOUT and
+# SERVICE (host of the Service).
 set -u
 
 ATTEMPTS=3
@@ -42,6 +43,17 @@ check() {
     asr)
       code=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code}' "$base/health") || code=000
       [ "$code" = 200 ] || { echo "GET /health answered HTTP $code"; return 1; }
+      ;;
+    tts)
+      # CustomVoice needs a speaker.  The answer is a WAV file, and a header
+      # alone is 44 bytes.
+      out=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code} %{size_download}' \
+        -H 'Content-Type: application/json' \
+        -d "{\"model\":\"$alias\",\"voice\":\"ryan\",\"input\":\"Hello.\",\"response_format\":\"wav\"}" \
+        "$base/v1/audio/speech") || out="000 0"
+      [ "${out% *}" = 200 ] || { echo "POST /v1/audio/speech answered HTTP ${out% *}: $(head -c 200 "$BODY")"; return 1; }
+      [ "${out#* }" -gt 1000 ] || { echo "audio of ${out#* } bytes is too short"; return 1; }
+      [ "$(head -c 4 "$BODY")" = RIFF ] || { echo "the answer is not a WAV file"; return 1; }
       ;;
     embedding)
       code=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code}' \

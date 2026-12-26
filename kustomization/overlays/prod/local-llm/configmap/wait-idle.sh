@@ -16,7 +16,7 @@ in_flight() {
     # scrape counts as busy.  WAIT_IDLE_SECONDS still ends the wait.
     if m=$(curl -fs --max-time 2 "http://$POD_IP:$port/metrics"); then
       n=$(printf '%s\n' "$m" |
-        awk '/^(llamacpp:requests_(processing|deferred)|gufo_(asr|embedding|rerank)_requests_in_flight)[ {]/ { sum += $NF } END { print sum + 0 }')
+        awk '/^(llamacpp:requests_(processing|deferred)|gufo_(asr|embedding|rerank|tts)_requests_in_flight)[ {]/ { sum += $NF } END { print sum + 0 }')
     else
       n=1
     fi
