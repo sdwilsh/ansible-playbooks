@@ -21,9 +21,9 @@ images:
   - name: docker.io/bitnami/kubectl
     newTag: latest@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
   - name: ghcr.io/immich-app/immich-server
-    newTag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+    newTag: v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
   - name: ghcr.io/immich-app/immich-machine-learning
-    newTag: v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+    newTag: v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
   - name: postgres
     newTag: 18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 namespace: immich
