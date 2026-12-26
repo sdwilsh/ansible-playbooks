@@ -12,7 +12,7 @@ images:
   - name: docker.io/apache/tika
     newTag: 3.4.0.0@sha256:9f3e5bb9da4229a971a4839416b3204499f20668ee834fa741a6a7504bbea7bf
   - name: docker.io/gotenberg/gotenberg
-    newTag: 9.16.0@sha256:bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d
+    newTag: 9.17.0@sha256:eac714ad0bcbf9d89bc714ad25798ee2518eea819f2774034d2ac9531bad64f3
 patches:
   - path: patches/add_tika.yml
     target:
