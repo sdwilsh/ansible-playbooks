@@ -17,13 +17,13 @@ proxy:
   tunnel_listen: ":8080"
   # The proxy does not connect to these ranges, so a public name that
   # resolves to an internal address cannot reach the cluster or the home
-  # network.  0.0.0.0/8 is "this network".  10.0.0.0/8, 172.16.0.0/12 and
+  # network.  0.0.0.0/8 is "this network".  10.0.0.0/8, 172.16.0.0/12, and
   # 192.168.0.0/16 are the RFC 1918 private ranges.  They hold the home LAN,
-  # the pod range 172.16.0.0/16 and the Service range 172.17.0.0/16.
+  # the pod range 172.16.0.0/16, and the Service range 172.17.0.0/16.
   # 100.64.0.0/10 is carrier-grade NAT, 127.0.0.0/8 is loopback, and
   # 169.254.0.0/16 is link-local, with the cloud metadata address.
   #
-  # The list replaces the defaults of Iron Proxy: 127.0.0.0/8, ::1/128 and
+  # The list replaces the defaults of Iron Proxy: 127.0.0.0/8, ::1/128, and
   # three metadata addresses.  The cluster has no IPv6, so the other IPv6
   # ranges are absent on purpose.  The pod loopback has IPv6, so ::/128 and
   # ::1/128 stay.

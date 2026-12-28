@@ -29,3 +29,7 @@ labels:
 namePrefix: {{ item.metadata.name }}-
 patches:
   - path: patches/set_instance_settings.yml
+{% if item.spec.udp %}
+resources:
+  - networkpolicy/allow-udp-to-internet.yml
+{% endif %}

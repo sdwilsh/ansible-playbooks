@@ -1,0 +1,19 @@
+---
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: sni-only-udp
+spec:
+  client:
+    namespace: example-client
+  rules:
+    - host: example.com
+    - cidr: 198.51.100.0/24
+    - host: "*.example.net"
+    - host: "*.example.org"
+  tls:
+    mode: sni-only
+  udp:
+    ports:
+      - 50000-65535
+    relayPorts: 40000-40999

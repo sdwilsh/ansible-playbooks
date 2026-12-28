@@ -12,6 +12,16 @@ spec:
         - bifrost.tswn.us
         - github.com
 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iron-proxy-deployment
+spec:
+  template:
+    metadata:
+      labels:
+        hogs.tswn.us/traefik-client: "true"
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -35,13 +45,3 @@ metadata:
   name: iron-proxy-svc
 spec:
   clusterIP: 172.17.0.21
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: iron-proxy-deployment
-spec:
-  template:
-    metadata:
-      labels:
-        hogs.tswn.us/traefik-client: "true"

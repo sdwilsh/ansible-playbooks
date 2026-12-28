@@ -1,0 +1,22 @@
+---
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: mitm-udp
+spec:
+  client:
+    namespace: example-client
+  rules:
+    - host: api.example.com
+      methods: [GET]
+      paths:
+        - "/v1/*"
+    - cidr: 192.0.2.0/24
+    - host: "*.example.org"
+  service:
+    clusterIP: 172.17.0.250
+  udp:
+    ports:
+      - 3478
+      - 50000-50100
+    relayPorts: 41000-41999

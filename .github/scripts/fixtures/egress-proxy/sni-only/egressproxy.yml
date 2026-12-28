@@ -1,0 +1,17 @@
+---
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: sni-only
+spec:
+  client:
+    namespace: example-client
+  rules:
+    - host: example.com
+  tls:
+    mode: sni-only
+  upstream:
+    allow:
+      - 10.11.1.64/32
+    traefik: true
+  warn: true

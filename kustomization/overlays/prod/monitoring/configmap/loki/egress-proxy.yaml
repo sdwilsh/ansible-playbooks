@@ -14,7 +14,8 @@ groups:
               |= `"action":"reject"`
               | json action="audit.action", host="audit.host", method="audit.method", path="audit.path"
               | action = "reject"
-              | label_format instance=`{{ regexReplaceAll "-iron-proxy-deployment-.*" .pod "" }}`
+              | method !~ `UDP.*`
+              | label_format instance=`{{ regexReplaceAll "-iron-proxy-deployment.*" .pod "" }}`
               | label_format request=`{{ .instance }} {{ .method }} {{ .host }}{{ .path }}`
               | request !~ `hive-hub (GET api\.github\.com/repos/hivecommons/hive/contents/.*|CONNECT (hivecommons\.substack\.com|raw\.githubusercontent\.com)(:443)?)`
               [1h]
@@ -34,3 +35,36 @@ groups:
             egress-proxy README.  If the client must not make the request,
             examine the client.  The `"action":"reject"` lines of the proxy
             log give the time and the client address.
+      # A UDP reject names an ip:port in `host`, so each destination would be a
+      # series of its own.  This rule groups by the reason instead.  A reject
+      # with no reason came from the allowlist.
+      - alert: egress-proxy-blocked-udp
+        expr: |
+          sum by (instance, reason) (
+            count_over_time(
+              {namespace="egress-proxy", app="iron-proxy"}
+              |= `"action":"reject"`
+              | json action="audit.action", method="audit.method", reason="request_transforms[0].annotations.reason"
+              | action = "reject"
+              | method =~ `UDP.*`
+              | label_format instance=`{{ regexReplaceAll "-iron-proxy-deployment.*" .pod "" }}`
+              | label_format reason=`{{ default "allowlist" .reason }}`
+              [1h]
+            )
+          ) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "egress-proxy {{ $labels.instance }} blocked UDP: {{ $labels.reason }}"
+          description: >-
+            The {{ $labels.instance }} instance of Iron Proxy blocked UDP
+            traffic for the reason `{{ $labels.reason }}`.  The count in the
+            last hour is {{ $value }}.  `allowlist` means that no `host` or
+            `cidr` rule matches the destination.  `port_not_allowed` means
+            that the port is not in `spec.udp.ports`.  `denied_address` means
+            that the address is not public, or it is in the deny list of the
+            proxy.  `association_limit` means that the client, or another
+            `Pod` with its IP, holds too many associations.
+            `destination_limit` means that one association tried too many
+            destinations.  The `"action":"reject"` lines of the proxy log give
+            the time, the destination, and the client address.

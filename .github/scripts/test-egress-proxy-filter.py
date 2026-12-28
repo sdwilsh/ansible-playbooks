@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Test the filters of the egress-proxy codegen."""
+"""Test the filters of the egress-proxy codegen, and the instances it writes from the fixtures."""
 
 import copy
 import importlib.machinery
 import importlib.util
 import ipaddress
 import pathlib
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -25,6 +28,7 @@ instance = egress_proxy.egress_proxy_instance
 
 PLAY = yaml.safe_load((ROOT / "plays/codegen/egress-proxy.yml").read_text())
 DEFAULTS = PLAY[0]["vars"]["default_deny_cidrs"]
+FIXTURES = ROOT / ".github/scripts/fixtures/egress-proxy"
 
 
 class DenyCidrs(unittest.TestCase):
@@ -99,20 +103,97 @@ def document(**spec):
     return base
 
 
+SNI_ONLY = {"mode": "sni-only"}
+UDP = {"ports": ["50000-65535"], "relayPorts": "40000-40999"}
+
+
 class Instance(unittest.TestCase):
-    def test_a_valid_spec_gets_its_directory(self):
-        spec = {"service": {"clusterIP": "172.17.0.21"}, "upstream": {"allow": ["10.11.1.64/32"], "traefik": True}, "warn": True}
-        got = instance(document(**spec), "example")
-        self.assertEqual(got, {**document(**spec), "directory": "example"})
+    def test_defaults_are_mitm_and_no_udp(self):
+        got = instance(document(), "example")
+        self.assertEqual(got["directory"], "example")
+        self.assertEqual(got["spec"]["tls"], {"mode": "mitm"})
+        self.assertIsNone(got["spec"]["udp"])
+        self.assertEqual(got["spec"]["rules"], [{"host": "example.com"}])
+
+    def test_service_and_upstream_pass_through(self):
+        service = {"clusterIP": "172.17.0.21"}
+        upstream = {"allow": ["10.11.1.64/32"], "traefik": True}
+        got = instance(document(service=service, upstream=upstream), "example")
+        self.assertEqual((got["spec"]["service"], got["spec"]["upstream"]), (service, upstream))
+
+    def test_udp_ports_become_ranges(self):
+        got = instance(document(udp={"ports": [3478, "50000-65535"], "relayPorts": "40000-40999"}), "example")
+        self.assertEqual(
+            got["spec"]["udp"],
+            {
+                "ports": [{"first": 3478, "last": 3478}, {"first": 50000, "last": 65535}],
+                "relayPorts": {"first": 40000, "last": 40999},
+            },
+        )
+
+    def test_accepted_edges(self):
+        for changes in (
+            {"rules": [{"host": "*.example.com"}, {"cidr": "192.0.2.0/24"}], "tls": SNI_ONLY, "udp": UDP},
+            {"rules": [{"host": "example.com", "methods": ["GET"]}, {"cidr": "192.0.2.0/24"}], "udp": UDP},
+            {"rules": [{"cidr": "192.0.2.1/32"}, {"cidr": "10.0.0.0/8"}], "tls": SNI_ONLY, "udp": UDP},
+            {"udp": {"ports": [1], "relayPorts": "1024-1087"}},
+            {"udp": {"ports": ["65535"], "relayPorts": "65472-65535"}},
+            {"udp": {"ports": ["1-65535"], "relayPorts": "8000-8100"}},
+            {"udp": {"ports": ["1-65535"], "relayPorts": "9091-65535"}},
+            {"upstream": {"allow": ["10.11.1.64/32"]}},
+            {"service": {"clusterIP": "172.17.0.21"}, "tls": SNI_ONLY, "upstream": {"traefik": True}},
+        ):
+            with self.subTest(changes=changes):
+                instance(document(**changes), "example")
+
+    def test_the_private_spoke_needs_the_whole_ipv4_range(self):
+        # 0.0.0.0/0 is not a plain edge.  Discord names each voice server by an
+        # IP address, so the private spoke needs a cidr rule that covers them.
+        # The rule also lets plain HTTP and TLS with an IP-literal SNI reach
+        # any address, so nothing else may use it without that reason.
+        instance(document(rules=[{"host": "example.com"}, {"cidr": "0.0.0.0/0"}], tls=SNI_ONLY, udp=UDP), "example")
+
+    def test_a_cidr_is_normalized(self):
+        got = instance(document(rules=[{"host": "example.com"}, {"cidr": "192.0.2.0/024"}], udp=UDP), "example")
+        self.assertEqual(got["spec"]["rules"][1], {"cidr": "192.0.2.0/24"})
+
+    def test_the_order_of_rules_does_not_matter(self):
+        rules = [{"host": "example.com"}, {"cidr": "192.0.2.0/24"}, {"host": "example.org"}]
+        for order in ((0, 1, 2), (1, 0, 2), (2, 1, 0)):
+            with self.subTest(order=order):
+                got = instance(document(rules=[rules[i] for i in order], udp=UDP), "example")
+                self.assertEqual(got["spec"]["rules"], [rules[i] for i in order])
 
     def test_rejections(self):
         for changes, why in (
-            ({"rules": [{"methods": ["GET"]}]}, "spec.rules\\[0\\].host None must be a name"),
+            ({"tls": {"mode": "passthrough"}}, "Set it to mitm or sni-only"),
+            ({"tls": {"mode": "sni-only", "ca": "x"}}, "spec.tls can hold mode only"),
+            ({"tls": SNI_ONLY, "rules": [{"host": "example.com", "methods": ["GET"]}]}, "sets methods, but in sni-only mode"),
+            ({"tls": SNI_ONLY, "rules": [{"host": "example.com", "paths": ["/a"]}]}, "sets paths, but in sni-only mode"),
+            ({"rules": [{"methods": ["GET"]}]}, "not both and not neither"),
+            ({"rules": [{"host": "example.com", "cidr": "192.0.2.0/24"}], "udp": UDP}, "not both and not neither"),
             ({"rules": [{"host": 5}]}, "spec.rules\\[0\\].host 5 must be a name"),
             ({"upstream": {"allow": [1]}}, "list of addresses"),
             ({"rules": [{"host": "example.com", "port": 443}]}, "A rule can have only"),
             ({"rules": [{"host": "example.com", "methods": ["CONNECT"]}]}, "CONNECT method"),
+            ({"rules": [{"cidr": "192.0.2.0/24"}], "udp": UDP}, "no host rule"),
+            ({"rules": [{"cidr": "192.0.2.0/24"}, {"host": "a.example"}]}, "spec has no udp"),
+            ({"rules": [{"cidr": "192.0.2.0/24", "methods": ["GET"]}, {"host": "a.example"}], "udp": UDP}, "A cidr rule matches an address only"),
+            ({"rules": [{"cidr": "192.0.2.0/24", "paths": ["/a"]}, {"host": "a.example"}], "udp": UDP}, "sets paths beside cidr"),
+            ({"upstream": {"allow": ["10.11.1.64/32"]}, "udp": UDP}, "cannot be used together"),
             ({"rules": []}, "Add at least one rule"),
+            ({"udp": {"relayPorts": "40000-40999"}}, "spec.udp has no ports"),
+            ({"udp": {"ports": [], "relayPorts": "40000-40999"}}, "spec.udp has no ports"),
+            ({"udp": {"ports": ["50000-65535"]}}, "spec.udp has no relayPorts"),
+            ({"udp": {**UDP, "relay": "40000-40999"}}, "ports and relayPorts only"),
+            ({"udp": {"ports": ["abc"], "relayPorts": "40000-40999"}}, "is not a port"),
+            ({"udp": {"ports": [True], "relayPorts": "40000-40999"}}, "is not a port"),
+            ({"udp": {"ports": ["0"], "relayPorts": "40000-40999"}}, "must be in 1 to 65535"),
+            ({"udp": {**UDP, "relayPorts": "1023-2000"}}, "starts below 1024"),
+            ({"udp": {**UDP, "relayPorts": "40000-65536"}}, "must be in 1 to 65535"),
+            ({"udp": {**UDP, "relayPorts": "40999-40000"}}, "lower port first"),
+            ({"udp": {**UDP, "relayPorts": "40000-40062"}}, "fewer than 64 ports"),
+            ({"udp": {**UDP, "relayPorts": 40000}}, "fewer than 64 ports"),
             ({"upstream": {"allow": "10.11.1.64/32"}}, "list of addresses"),
             ({"upstream": {"deny": []}}, "allow and traefik only"),
             ({"upstream": {"traefik": "true"}}, "spec.upstream.traefik to true or false"),
@@ -128,6 +209,32 @@ class Instance(unittest.TestCase):
             with self.subTest(changes=changes):
                 with self.assertRaisesRegex(AnsibleFilterError, f"example/egressproxy.yml is not valid.*{why}"):
                     instance(document(**changes), "example")
+
+    def test_cidr_values(self):
+        for cidr, why in (
+            ("192.0.2.1", "must be a network with a prefix length"),
+            ("192.0.2.0/255.255.255.0", "must be a network with a prefix length"),
+            ("192.0.2.0/0.0.0.255", "must be a network with a prefix length"),
+            ("192.0.2.0/", "must be a network with a prefix length"),
+            ("192.0.2.0/\u00b2", "must be a network with a prefix length"),
+            ("/24", "is not a network"),
+            ("192.0.2.0/-1", "must be a network with a prefix length"),
+            ("192.0.2.0/33", "is not a network"),
+            ("192.0.2.1/24", "is not a network"),
+            (" 192.0.2.0/24", "is not a network"),
+            ("192.0.2.0/24 ", "must be a network with a prefix length"),
+            ("nonsense/24", "is not a network"),
+            ("2001:db8::/32", "is not IPv4"),
+            ("::/0", "is not IPv4"),
+            ("::ffff:192.0.2.0/120", "is not IPv4"),
+            (5, "must be a network with a prefix length"),
+            (True, "must be a network with a prefix length"),
+            (None, "must be a network with a prefix length"),
+            (["192.0.2.0/24"], "must be a network with a prefix length"),
+        ):
+            with self.subTest(cidr=cidr):
+                with self.assertRaisesRegex(AnsibleFilterError, why):
+                    instance(document(rules=[{"host": "example.com"}, {"cidr": cidr}], udp=UDP), "example")
 
     def test_hosts(self):
         for host in ("example.com", "localhost", "a-b.example.com", "*.example.com", "*.a.example.com", "xn--bcher-kva.example"):
@@ -234,6 +341,213 @@ class Instance(unittest.TestCase):
                 bad = {**document(), key: value}
                 with self.assertRaisesRegex(AnsibleFilterError, why):
                     instance(bad, "example")
+
+
+def kustomize_build(path):
+    out = subprocess.run(["kustomize", "build", str(path)], capture_output=True, check=True, text=True).stdout
+    return {(doc["kind"], doc["metadata"]["name"]): doc for doc in yaml.safe_load_all(out)}
+
+
+def run_codegen(spec_root, output_root):
+    return subprocess.run(
+        ["ansible-playbook", "plays/codegen/egress-proxy.yml", "--extra-vars", f"spec_root={spec_root} output_root={output_root}"],
+        capture_output=True,
+        cwd=ROOT,
+        text=True,
+    )
+
+
+class Codegen(unittest.TestCase):
+    """Run the play on the fixtures and build each instance it writes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        out = pathlib.Path(cls.tmp.name)
+        run = run_codegen(FIXTURES, out)
+        if run.returncode != 0:
+            raise AssertionError(f"the codegen failed on the fixtures:\n{run.stdout}{run.stderr}")
+        components = out / "kustomization/components"
+        shutil.copytree(ROOT / "kustomization/components/egress-proxy-instance", components / "egress-proxy-instance")
+        cls.ca_resources = yaml.safe_load((components / "codegen-egress-proxy-ca-prod/kustomization.yml").read_text())["resources"]
+        cls.built = {
+            path.name: kustomize_build(path)
+            for path in (components / "codegen-egress-proxy-prod").iterdir()
+            if path.is_dir()
+        }
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def resource(self, name, kind, suffix):
+        return self.built[name].get((kind, f"{name}-{suffix}"))
+
+    def deployment(self, name):
+        return self.resource(name, "Deployment", "iron-proxy-deployment")["spec"]["template"]["spec"]
+
+    def config(self, name):
+        configmap = next(doc for (kind, _), doc in self.built[name].items() if kind == "ConfigMap")
+        return yaml.safe_load(configmap["data"]["proxy.yaml"])
+
+    def client_ports(self, name):
+        policy = self.resource(name, "NetworkPolicy", "allow-from-client-networkpolicy")
+        return policy["spec"]["ingress"][0]["ports"]
+
+    def fixture_rules(self, name):
+        return yaml.safe_load((FIXTURES / name / "egressproxy.yml").read_text())["spec"]["rules"]
+
+    def test_every_fixture_is_built(self):
+        self.assertEqual(sorted(self.built), sorted(path.name for path in FIXTURES.iterdir()))
+
+    def test_sni_only_has_no_ca(self):
+        for name in ("sni-only", "sni-only-udp"):
+            with self.subTest(name=name):
+                self.assertEqual([key for key in self.built[name] if key[0] == "Certificate"], [])
+                pod = self.deployment(name)
+                self.assertNotIn("ca", [volume["name"] for volume in pod["volumes"]])
+                self.assertNotIn("/etc/iron-proxy/ca", [mount["mountPath"] for mount in pod["containers"][0]["volumeMounts"]])
+                self.assertEqual(self.config(name)["tls"], {"mode": "sni-only"})
+                self.assertEqual([resource for resource in self.ca_resources if f"/{name}-" in resource], [])
+
+    def test_mitm_keeps_its_ca(self):
+        certificate = self.resource("mitm-udp", "Certificate", "iron-proxy-ca-certificate")
+        self.assertEqual(certificate["spec"]["nameConstraints"]["permitted"]["dnsDomains"], ["api.example.com", "example.org"])
+        self.assertIn("ca", [volume["name"] for volume in self.deployment("mitm-udp")["volumes"]])
+        self.assertEqual(self.config("mitm-udp")["tls"]["mode"], "mitm")
+        self.assertEqual(
+            self.ca_resources,
+            [
+                "certificate/mitm-iron-proxy-root-ca.yml",
+                "certificate/mitm-udp-iron-proxy-root-ca.yml",
+                "clusterissuer/mitm-iron-proxy-ca.yml",
+                "clusterissuer/mitm-udp-iron-proxy-ca.yml",
+            ],
+        )
+
+    def test_sni_only_lists_the_hosts_and_then_the_cidrs(self):
+        for name in ("sni-only", "sni-only-udp"):
+            with self.subTest(name=name):
+                rules = self.fixture_rules(name)
+                expected = [rule for rule in rules if "host" in rule] + [rule for rule in rules if "cidr" in rule]
+                self.assertEqual(self.config(name)["transforms"][0]["config"]["rules"], expected)
+        self.assertEqual(
+            self.config("sni-only-udp")["transforms"][0]["config"]["rules"],
+            [{"host": "example.com"}, {"host": "*.example.net"}, {"host": "*.example.org"}, {"cidr": "198.51.100.0/24"}],
+        )
+
+    def test_warn_comes_from_the_spec(self):
+        self.assertTrue(self.config("sni-only")["transforms"][0]["config"]["warn"])
+        for name in ("mitm", "mitm-udp", "sni-only-udp"):
+            with self.subTest(name=name):
+                self.assertFalse(self.config(name)["transforms"][0]["config"]["warn"])
+
+    def test_plain_mitm_has_a_ca_and_no_udp(self):
+        name = "mitm"
+        certificate = self.resource(name, "Certificate", "iron-proxy-ca-certificate")
+        self.assertEqual(certificate["spec"]["nameConstraints"]["permitted"]["dnsDomains"], ["api.example.com", "example.org"])
+        self.assertIn("ca", [volume["name"] for volume in self.deployment(name)["volumes"]])
+        self.assertEqual(self.config(name)["tls"]["mode"], "mitm")
+        self.assertNotIn("udp", self.config(name)["proxy"])
+        self.assertNotIn("sysctls", self.deployment(name)["securityContext"])
+        self.assertEqual(self.client_ports(name), [{"port": "tunnel", "protocol": "TCP"}])
+        self.assertIsNone(self.resource(name, "NetworkPolicy", "allow-udp-to-internet-networkpolicy"))
+        self.assertEqual(
+            self.config(name)["transforms"][0]["config"]["rules"],
+            [
+                {"host": "api.example.com", "methods": ["CONNECT"]},
+                {"host": "api.example.com", "methods": ["GET"], "paths": ["/v1/*"]},
+                {"host": "*.example.org", "methods": ["CONNECT"]},
+                {"host": "*.example.org"},
+            ],
+        )
+        self.assertIn("certificate/mitm-iron-proxy-root-ca.yml", self.ca_resources)
+
+    def test_mitm_adds_connect_rules_for_hosts_only(self):
+        self.assertEqual(
+            self.config("mitm-udp")["transforms"][0]["config"]["rules"],
+            [
+                {"host": "api.example.com", "methods": ["CONNECT"]},
+                {"host": "api.example.com", "methods": ["GET"], "paths": ["/v1/*"]},
+                {"host": "*.example.org", "methods": ["CONNECT"]},
+                {"host": "*.example.org"},
+                {"cidr": "192.0.2.0/24"},
+            ],
+        )
+
+    def test_udp_relay(self):
+        for name, ports, relay, policy_ports in (
+            ("sni-only-udp", ["50000-65535"], (40000, 40999), [{"endPort": 65535, "port": 50000, "protocol": "UDP"}]),
+            (
+                "mitm-udp",
+                ["3478", "50000-50100"],
+                (41000, 41999),
+                [{"port": 3478, "protocol": "UDP"}, {"endPort": 50100, "port": 50000, "protocol": "UDP"}],
+            ),
+        ):
+            with self.subTest(name=name):
+                udp = self.config(name)["proxy"]["udp"]
+                self.assertTrue(udp["enabled"])
+                self.assertEqual(udp["ports"], ports)
+                self.assertEqual(
+                    self.deployment(name)["securityContext"]["sysctls"],
+                    [{"name": "net.ipv4.ip_local_port_range", "value": f"{relay[0]} {relay[1]}"}],
+                )
+                self.assertEqual(
+                    self.client_ports(name),
+                    [{"port": "tunnel", "protocol": "TCP"}, {"endPort": relay[1], "port": relay[0], "protocol": "UDP"}],
+                )
+                egress = self.resource(name, "NetworkPolicy", "allow-udp-to-internet-networkpolicy")
+                self.assertIsNotNone(egress, "the instance has a UDP egress NetworkPolicy")
+                egress = egress["spec"]
+                self.assertEqual(egress["egress"][0]["ports"], policy_ports)
+                block = egress["egress"][0]["to"][0]["ipBlock"]
+                self.assertEqual(block["cidr"], "0.0.0.0/0")
+                self.assertEqual(
+                    block["except"],
+                    ["10.0.0.0/8", "100.64.0.0/10", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16"],
+                )
+                self.assertEqual(
+                    egress["podSelector"]["matchLabels"],
+                    {"app.kubernetes.io/instance": name, "app.kubernetes.io/name": "iron-proxy"},
+                )
+
+    def test_traefik_label_and_fixed_address(self):
+        for name in self.built:
+            with self.subTest(name=name):
+                labels = self.resource(name, "Deployment", "iron-proxy-deployment")["spec"]["template"]["metadata"]["labels"]
+                self.assertEqual(labels.get("hogs.tswn.us/traefik-client"), "true" if name == "sni-only" else None)
+                service = self.resource(name, "Service", "iron-proxy-svc")["spec"]
+                self.assertEqual(service.get("clusterIP"), "172.17.0.250" if name == "mitm-udp" else None)
+
+    def test_no_udp_without_spec_udp(self):
+        self.assertNotIn("udp", self.config("sni-only")["proxy"])
+        self.assertNotIn("sysctls", self.deployment("sni-only")["securityContext"])
+        self.assertEqual(self.client_ports("sni-only"), [{"port": "tunnel", "protocol": "TCP"}])
+        self.assertIsNone(self.resource("sni-only", "NetworkPolicy", "allow-udp-to-internet-networkpolicy"))
+
+    def test_the_play_refuses_spec_root_without_output_root(self):
+        committed = ROOT / "kustomization/components/codegen-egress-proxy-prod"
+        before = sorted(str(path) for path in committed.rglob("*"))
+        run = subprocess.run(
+            ["ansible-playbook", "plays/codegen/egress-proxy.yml", "--extra-vars", f"spec_root={FIXTURES}"],
+            capture_output=True,
+            cwd=ROOT,
+            text=True,
+        )
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("Set output_root when you set spec_root", run.stdout + run.stderr)
+        self.assertEqual(sorted(str(path) for path in committed.rglob("*")), before)
+
+    def test_the_play_rejects_an_invalid_spec(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = copy.deepcopy(yaml.safe_load((FIXTURES / "sni-only/egressproxy.yml").read_text()))
+            spec["spec"]["rules"][0]["methods"] = ["GET"]
+            (pathlib.Path(tmp) / "sni-only").mkdir()
+            (pathlib.Path(tmp) / "sni-only/egressproxy.yml").write_text(yaml.safe_dump(spec))
+            run = run_codegen(tmp, pathlib.Path(tmp) / "out")
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("sni-only/egressproxy.yml is not valid.  spec.rules[0] sets methods", run.stdout + run.stderr)
 
 
 if __name__ == "__main__":

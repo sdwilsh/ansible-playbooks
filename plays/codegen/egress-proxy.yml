@@ -2,7 +2,9 @@
 # Each `egressproxy.yml` in the egress-proxy overlay describes one Iron Proxy
 # instance.  This play writes the instance resources and the CA resources
 # from these files.  `filter_plugins/egress_proxy.py` validates each file.
-# Set `output_root` to write to another directory.
+# Set `output_root` to write to another directory, and `spec_root` to read
+# the files from another directory.  `spec_root` needs `output_root`, so a test
+# run cannot overwrite the committed codegen.
 #
 # `spec.upstream.allow` lists single addresses that the proxy may connect to
 # although they lie in a default deny range.  `filter_plugins/egress_proxy.py`
@@ -12,12 +14,20 @@
   gather_facts: false
   tasks:
     # Setup
+    - name: Fail when spec_root has no output_root
+      ansible.builtin.assert:
+        fail_msg: >-
+          Set output_root when you set spec_root.  Without it the play
+          overwrites the committed codegen with the output of the other specs.
+        quiet: true
+        that:
+          - spec_root is not defined or output_root is defined
     - name: Set the paths
       ansible.builtin.set_fact:
         ca_dir: "{{ output_root | default(root_dir) }}/kustomization/components/codegen-egress-proxy-ca-prod"
         instance_dir: "{{ output_root | default(root_dir) }}/kustomization/components/codegen-egress-proxy-prod"
         instances: []
-        spec_dir: "{{ root_dir }}/kustomization/overlays/prod/egress-proxy"
+        spec_dir: "{{ spec_root | default(root_dir + '/kustomization/overlays/prod/egress-proxy') }}"
       vars:
         root_dir: "{{ playbook_dir }}/../.."
     - name: Find the instance specs
@@ -35,6 +45,10 @@
              + [lookup('ansible.builtin.file', item) | from_yaml
                 | egress_proxy_instance(item | dirname | basename)] }}
       loop: "{{ found.files | map(attribute='path') | sort }}"
+    # In sni-only mode the proxy signs no certificate, so it has no CA.
+    - name: Find the instances with a CA
+      ansible.builtin.set_fact:
+        mitm_instances: "{{ instances | selectattr('spec.tls.mode', 'equalto', 'mitm') | list }}"
     - name: Delete existing codegen
       ansible.builtin.file:
         path: "{{ item }}"
@@ -51,9 +65,12 @@
         state: directory
       loop: >-
         {{ [ca_dir, instance_dir]
-           + ([ca_dir + '/certificate', ca_dir + '/clusterissuer'] if instances else [])
+           + ([ca_dir + '/certificate', ca_dir + '/clusterissuer'] if mitm_instances else [])
            + (instances | map(attribute='metadata.name')
               | product(['/configmap', '/patches']) | map('join')
+              | map('regex_replace', '^', instance_dir + '/') | list)
+           + (instances | selectattr('spec.udp') | map(attribute='metadata.name')
+              | product(['/networkpolicy']) | map('join')
               | map('regex_replace', '^', instance_dir + '/') | list) }}
     - name: Generate the CA Kustomization
       ansible.builtin.template:
@@ -65,13 +82,13 @@
           {{ (names | map('regex_replace', '^', 'certificate/') | map('regex_replace', '$', '-iron-proxy-root-ca.yml') | list
               + names | map('regex_replace', '^', 'clusterissuer/') | map('regex_replace', '$', '-iron-proxy-ca.yml') | list)
              | sort }}
-        names: "{{ instances | map(attribute='metadata.name') | list }}"
+        names: "{{ mitm_instances | map(attribute='metadata.name') | list }}"
     - name: Generate the root CA Certificates
       ansible.builtin.template:
         dest: "{{ ca_dir }}/certificate/{{ item.metadata.name }}-iron-proxy-root-ca.yml"
         mode: "0644"
         src: resources/egress-proxy-root-ca.yml.j2
-      loop: "{{ instances }}"
+      loop: "{{ mitm_instances }}"
       loop_control:
         label: "{{ item.metadata.name }}"
     - name: Generate the ClusterIssuers
@@ -79,7 +96,7 @@
         dest: "{{ ca_dir }}/clusterissuer/{{ item.metadata.name }}-iron-proxy-ca.yml"
         mode: "0644"
         src: resources/egress-proxy-clusterissuer.yml.j2
-      loop: "{{ instances }}"
+      loop: "{{ mitm_instances }}"
       loop_control:
         label: "{{ item.metadata.name }}"
     - name: Generate the instance Kustomization
@@ -111,6 +128,14 @@
         mode: "0644"
         src: resources/egress-proxy-instance-settings.yml.j2
       loop: "{{ instances }}"
+      loop_control:
+        label: "{{ item.metadata.name }}"
+    - name: Generate the UDP NetworkPolicy of each instance with a UDP relay
+      ansible.builtin.template:
+        dest: "{{ instance_dir }}/{{ item.metadata.name }}/networkpolicy/allow-udp-to-internet.yml"
+        mode: "0644"
+        src: resources/egress-proxy-instance-allow-udp-to-internet.yml.j2
+      loop: "{{ instances | selectattr('spec.udp') | list }}"
       loop_control:
         label: "{{ item.metadata.name }}"
   vars:

@@ -26,7 +26,7 @@ spec:
         - ::/0
     permitted:
       dnsDomains:
-{% for domain in item.spec.rules | map(attribute='host') | map('regex_replace', '^\\*\\.', '') | unique | sort %}
+{% for domain in item.spec.rules | selectattr('host', 'defined') | map(attribute='host') | map('regex_replace', '^\\*\\.', '') | unique | sort %}
         - {{ domain }}
 {% endfor %}
   privateKey:

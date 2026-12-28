@@ -480,6 +480,12 @@ egress-proxy-reissue instance keys="keep":
         echo "Set keys to 'keep' or 'new', not '${keys}'." >&2
         exit 1
     fi
+    mode=$(python3 -c 'import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))["spec"].get("tls", {}).get("mode", "mitm"))' \
+        "kustomization/overlays/prod/egress-proxy/${instance}/egressproxy.yml")
+    if [ "${mode}" != mitm ]; then
+        echo "${instance} uses tls.mode ${mode}, so it has no CA to issue again." >&2
+        exit 1
+    fi
 
     root="${instance}-iron-proxy-root-ca-certificate"
     intermediate="${instance}-iron-proxy-ca-certificate"
@@ -707,7 +713,7 @@ hadolint:
         echo "{{ BOLD + GREEN }}OK{{ NORMAL }}"
     done
 
-# Test the filters of the egress-proxy codegen
+# Test the egress-proxy codegen filters, and the instances that the codegen writes from the test fixtures
 [group('lint')]
 egress-proxy-filter-test:
     .github/scripts/test-egress-proxy-filter.py

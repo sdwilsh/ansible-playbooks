@@ -1,6 +1,10 @@
 # @codegen-command: ansible-playbook {{ play_name }}
 # @generated
+{% set mitm = item.spec.tls.mode == 'mitm' %}
+{% set udp = item.spec.udp %}
+{% set traefik = item.spec.upstream.traefik | default(false) %}
 ---
+{% if mitm %}
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -9,9 +13,54 @@ spec:
   nameConstraints:
     permitted:
       dnsDomains:
-{% for domain in item.spec.rules | map(attribute='host') | map('regex_replace', '^\\*\\.', '') | unique | sort %}
+{% for domain in item.spec.rules | selectattr('host', 'defined') | map(attribute='host') | map('regex_replace', '^\\*\\.', '') | unique | sort %}
         - {{ domain }}
 {% endfor %}
+{% else %}
+# In sni-only mode the proxy signs no certificate, so it needs no CA.
+$patch: delete
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: iron-proxy-ca-certificate
+{% endif %}
+{% if traefik or not mitm or udp %}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iron-proxy-deployment
+spec:
+  template:
+{% if traefik %}
+    metadata:
+      labels:
+        hogs.tswn.us/traefik-client: "true"
+{% endif %}
+{% if not mitm or udp %}
+    spec:
+{% if not mitm %}
+      containers:
+        - name: iron-proxy
+          volumeMounts:
+            - $patch: delete
+              mountPath: /etc/iron-proxy/ca
+{% endif %}
+{% if udp %}
+      # The UDP relay binds an ephemeral port.  This range is the only one
+      # that the client NetworkPolicy must open.
+      securityContext:
+        sysctls:
+          - name: net.ipv4.ip_local_port_range
+            value: "{{ udp.relayPorts.first }} {{ udp.relayPorts.last }}"
+{% endif %}
+{% if not mitm %}
+      volumes:
+        - $patch: delete
+          name: ca
+{% endif %}
+{% endif %}
+{% endif %}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -29,6 +78,12 @@ spec:
       ports:
         - port: tunnel
           protocol: TCP
+{% if udp %}
+        # The relay ports.  See the sysctl of the Deployment.
+        - endPort: {{ udp.relayPorts.last }}
+          port: {{ udp.relayPorts.first }}
+          protocol: UDP
+{% endif %}
 {% if item.spec.service.clusterIP is defined %}
 ---
 apiVersion: v1
@@ -37,16 +92,4 @@ metadata:
   name: iron-proxy-svc
 spec:
   clusterIP: {{ item.spec.service.clusterIP }}
-{% endif %}
-{% if item.spec.upstream.traefik | default(false) %}
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: iron-proxy-deployment
-spec:
-  template:
-    metadata:
-      labels:
-        hogs.tswn.us/traefik-client: "true"
 {% endif %}

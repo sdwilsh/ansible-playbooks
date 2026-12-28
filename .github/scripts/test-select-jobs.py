@@ -43,6 +43,10 @@ CASES: dict[str, tuple[list[str], set[str]]] = {
         ["kustomization/overlays/prod/dns/kustomization.yml"],
         {"devcontainer", "kustomize-build"},
     ),
+    "egress-proxy codegen fixture": (
+        [".github/scripts/fixtures/egress-proxy/sni-only/egressproxy.yml"],
+        {"devcontainer", "kustomize-build"},
+    ),
     "kustomization script": (
         ["kustomization/components/atuin/configmap/generate-server-toml.sh"],
         {"devcontainer", "kustomize-build", "shell-docker-lint"},

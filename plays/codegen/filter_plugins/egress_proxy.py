@@ -25,22 +25,38 @@ DOCUMENTATION = """
 """
 
 API_VERSION = "egress-proxy.hogs.tswn.us/v1alpha1"
-SPEC_KEYS = {"client", "rules", "service", "upstream", "warn"}
-RULE_KEYS = {"host", "methods", "paths"}
+SPEC_KEYS = {"client", "rules", "service", "tls", "udp", "upstream", "warn"}
+RULE_KEYS = {"cidr", "host", "methods", "paths"}
+TLS_MODES = ("mitm", "sni-only")
+UDP_KEYS = {"ports", "relayPorts"}
 # A DNS name in lower case.  A wildcard is `*.` and a name of two labels or more.
 LABEL = r"(?!-)[a-z0-9-]{1,63}(?<!-)"
 HOST = re.compile(rf"(?:{LABEL}\.)*{LABEL}")
 WILDCARD_HOST = re.compile(rf"\*\.(?:{LABEL}\.)+{LABEL}")
 METHOD = re.compile(r"[A-Z]+")
+PREFIX_LENGTH = re.compile(r"[0-9]{1,3}")
 # The apiserver cuts the pod generateName at 58 characters.  A longer
 # Deployment name loses the end of `-iron-proxy-deployment` in the pod name,
 # and the Loki alert then cannot find the instance.
 DEPLOYMENT_SUFFIX = "-iron-proxy-deployment"
 MAX_DEPLOYMENT_NAME = 58
+# Linux refuses an `ip_local_port_range` that starts below
+# `ip_unprivileged_port_start`, 1024 by default.  A runtime can lower it, so
+# the check also keeps the relay off the well-known ports.
+EPHEMERAL_FIRST = 1024
+# An association binds 2 sockets.  The proxy allows 4 associations for each
+# client, and a client uses 2 replicas.  That needs 2 x 4 x 2 = 16 ports.  The
+# minimum leaves room for reuse of a port that has just closed.
+MIN_RELAY_PORTS = 64
+PORT_RANGE = re.compile(r"(\d+)(?:-(\d+))?")
 
 
 def egress_proxy_instance(document, directory):
-    """Validate one `egressproxy.yml`, and add the name of its directory as `directory`."""
+    """Validate one `egressproxy.yml` and fill in the defaults of its spec.
+
+    The result has `directory`, `spec.tls.mode`, and `spec.udp`.  `spec.udp`
+    is None or holds `ports` and `relayPorts` as `{first, last}` ranges.
+    """
     try:
         return _instance(document, directory)
     except ValueError as err:
@@ -75,12 +91,22 @@ def _instance(document, directory):
         raise ValueError("Set spec.warn to true or false.")
     _check_service(spec.get("service", {}))
     _check_upstream(spec.get("upstream", {}))
+    mode = _tls_mode(spec.get("tls", {}))
     rules = spec.get("rules")
     if not isinstance(rules, list) or not rules:
         raise ValueError("Add at least one rule to spec.rules.")
-    for index, rule in enumerate(rules):
-        _check_rule(rule, f"spec.rules[{index}]")
-    return {**document, "directory": directory}
+    udp = _udp(spec["udp"]) if "udp" in spec else None
+    rules = [_check_rule(rule, f"spec.rules[{index}]", mode, udp is not None) for index, rule in enumerate(rules)]
+    if mode == "mitm" and not any("host" in rule for rule in rules):
+        raise ValueError(
+            "spec.rules has no host rule, so the CA would permit no name.  Add a host rule, or set spec.tls.mode to sni-only."
+        )
+    if udp and spec.get("upstream", {}).get("allow"):
+        raise ValueError(
+            "spec.upstream.allow and spec.udp cannot be used together.  The UDP relay and its NetworkPolicy refuse "
+            "the private ranges whatever spec.upstream.allow holds, so the entry would work for TCP only."
+        )
+    return {**document, "directory": directory, "spec": {**spec, "rules": rules, "tls": {"mode": mode}, "udp": udp}}
 
 
 def _check_service(service):
@@ -106,22 +132,67 @@ def _check_upstream(upstream):
         raise ValueError("Set spec.upstream.traefik to true or false.")
 
 
-def _check_rule(rule, where):
+def _tls_mode(tls):
+    if not isinstance(tls, dict) or set(tls) - {"mode"}:
+        raise ValueError("spec.tls can hold mode only.")
+    mode = tls.get("mode", "mitm")
+    if mode not in TLS_MODES:
+        raise ValueError(f"spec.tls.mode is {mode!r}.  Set it to mitm or sni-only, or remove it for mitm.")
+    return mode
+
+
+def _check_rule(rule, where, mode, has_udp):
     if not isinstance(rule, dict):
-        raise ValueError(f"{where} must be a mapping with host.")
+        raise ValueError(f"{where} must be a mapping with host or cidr.")
     unknown = sorted(set(rule) - RULE_KEYS)
     if unknown:
-        raise ValueError(f"{where} has {', '.join(unknown)}.  A rule can have only host, methods, and paths.")
-    host = rule.get("host")
-    if not isinstance(host, str) or not (HOST.fullmatch(host) or WILDCARD_HOST.fullmatch(host)):
+        raise ValueError(f"{where} has {', '.join(unknown)}.  A rule can have only cidr, host, methods, and paths.")
+    if ("host" in rule) == ("cidr" in rule):
+        raise ValueError(f"{where} needs one of host and cidr, not both and not neither.  Write one rule for each.")
+    limits = " and ".join(key for key in ("methods", "paths") if key in rule)
+    if "cidr" in rule:
+        if not has_udp:
+            raise ValueError(
+                f"{where} is a cidr rule, but spec has no udp.  A cidr rule exists for UDP.  "
+                "Add spec.udp, or write the rule as a host."
+            )
+        if limits:
+            raise ValueError(f"{where} sets {limits} beside cidr.  A cidr rule matches an address only, so remove {limits}.")
+        rule = {**rule, "cidr": _check_cidr(rule["cidr"], f"{where}.cidr")}
+    else:
+        _check_host(rule["host"], f"{where}.host")
+    if mode == "sni-only" and limits:
         raise ValueError(
-            f"{where}.host {host!r} must be a name in lower case, for example api.example.com, "
-            "or *. and a name of two labels or more, for example *.example.com.  Write no scheme, port, or path."
+            f"{where} sets {limits}, but in sni-only mode the proxy sees the host only.  "
+            f"Remove {limits}, or remove spec.tls to use mitm."
         )
     if "methods" in rule:
         _check_methods(rule["methods"], f"{where}.methods")
     if "paths" in rule:
         _check_paths(rule["paths"], f"{where}.paths")
+    return rule
+
+
+def _check_host(host, where):
+    if not isinstance(host, str) or not (HOST.fullmatch(host) or WILDCARD_HOST.fullmatch(host)):
+        raise ValueError(
+            f"{where} {host!r} must be a name in lower case, for example api.example.com, "
+            "or *. and a name of two labels or more, for example *.example.com.  Write no scheme, port, or path."
+        )
+
+
+def _check_cidr(cidr, where):
+    # The relay and its NetworkPolicy are IPv4 only.  Go `ParseCIDR` also takes
+    # IPv6, and a netmask is not a prefix length, so the check is stricter.
+    if not isinstance(cidr, str) or not PREFIX_LENGTH.fullmatch(cidr.partition("/")[2]):
+        raise ValueError(f"{where} {cidr!r} must be a network with a prefix length, for example 192.0.2.0/24.")
+    try:
+        network = ipaddress.ip_network(cidr, strict=True)
+    except ValueError as err:
+        raise ValueError(f"{where} {cidr!r} is not a network ({err}).  Write it as 192.0.2.0/24.") from None
+    if network.version != 4:
+        raise ValueError(f"{where} {cidr!r} is not IPv4.  The relay sends IPv4 only.")
+    return str(network)
 
 
 def _string_list(value, where, kind):
@@ -143,6 +214,45 @@ def _check_paths(paths, where):
     for path in paths:
         if not path.startswith("/"):
             raise ValueError(f"{where} has {path!r}.  Start each path with /.")
+
+
+def _udp(udp):
+    if not isinstance(udp, dict) or set(udp) - UDP_KEYS:
+        raise ValueError("spec.udp can hold ports and relayPorts only.")
+    ports = udp.get("ports")
+    if not isinstance(ports, list) or not ports:
+        raise ValueError(
+            "spec.udp has no ports.  Add the destination ports that the relay may send to, for example ports: [50000-65535]."
+        )
+    if "relayPorts" not in udp:
+        raise ValueError("spec.udp has no relayPorts.  Add the local ports of the relay, for example relayPorts: 40000-40999.")
+    relay = _port_range(udp["relayPorts"], "spec.udp.relayPorts")
+    if relay["first"] < EPHEMERAL_FIRST:
+        raise ValueError(
+            f"spec.udp.relayPorts {udp['relayPorts']} starts below {EPHEMERAL_FIRST}, in the well-known ports.  Linux "
+            "refuses such a range by default, and the pod does not start.  Use a range such as 40000-40999."
+        )
+    if relay["last"] - relay["first"] + 1 < MIN_RELAY_PORTS:
+        raise ValueError(
+            f"spec.udp.relayPorts {udp['relayPorts']} holds fewer than {MIN_RELAY_PORTS} ports.  "
+            "Use a range such as 40000-40999."
+        )
+    return {
+        "ports": [_port_range(port, f"spec.udp.ports[{index}]") for index, port in enumerate(ports)],
+        "relayPorts": relay,
+    }
+
+
+def _port_range(value, where):
+    text = str(value) if isinstance(value, (int, str)) and not isinstance(value, bool) else ""
+    match = PORT_RANGE.fullmatch(text)
+    if not match:
+        raise ValueError(f"{where} {value!r} is not a port or a range of ports.  Write 3478 or 50000-65535.")
+    first = int(match[1])
+    last = int(match[2] or first)
+    if not 1 <= first <= last <= 65535:
+        raise ValueError(f"{where} {value!r} must be in 1 to 65535, with the lower port first.")
+    return {"first": first, "last": last}
 
 
 def egress_proxy_deny_cidrs(deny, allow=None):

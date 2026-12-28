@@ -1,0 +1,14 @@
+---
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: mitm
+spec:
+  client:
+    namespace: example-client
+  rules:
+    - host: api.example.com
+      methods: [GET]
+      paths:
+        - "/v1/*"
+    - host: "*.example.org"

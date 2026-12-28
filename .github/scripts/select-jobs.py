@@ -76,12 +76,14 @@ TABLE: dict[str, tuple[str, ...]] = {
     # are `coredns-drift-check`, `tdarr-flows-test` and `traefik-pin-check`.
     # The last one also reads the devcontainer Containerfile.
     # `egress-proxy-codegen-check` also reads its play and templates.
-    # `egress-proxy-filter-test` reads the filter and its test.
+    # `egress-proxy-filter-test` reads the filter, its test, its fixtures, and
+    # the files of the codegen check.
     # `pinned-ip-check` also reads the Service range in the Kairos config.
     "kustomize-build": (
         ".github/scripts/check-image-pins.py",
         ".github/scripts/check-named-ports.py",
         ".github/scripts/check-pinned-ips.py",
+        ".github/scripts/fixtures/egress-proxy/**",
         ".github/scripts/test-egress-proxy-filter.py",
         "kustomization/**",
         "plays/codegen/egress-proxy.yml",
