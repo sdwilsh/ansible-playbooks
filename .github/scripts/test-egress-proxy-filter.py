@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Test the `egress_proxy_deny_cidrs` filter of the egress-proxy codegen."""
+"""Test the filters of the egress-proxy codegen."""
 
+import copy
 import importlib.machinery
 import importlib.util
 import ipaddress
@@ -20,6 +21,7 @@ assert SPEC is not None
 egress_proxy = importlib.util.module_from_spec(SPEC)
 LOADER.exec_module(egress_proxy)
 deny_cidrs = egress_proxy.egress_proxy_deny_cidrs
+instance = egress_proxy.egress_proxy_instance
 
 PLAY = yaml.safe_load((ROOT / "plays/codegen/egress-proxy.yml").read_text())
 DEFAULTS = PLAY[0]["vars"]["default_deny_cidrs"]
@@ -84,6 +86,154 @@ class DenyCidrs(unittest.TestCase):
             with self.subTest(entry=entry):
                 with self.assertRaisesRegex(AnsibleFilterError, why):
                     deny_cidrs(DEFAULTS, [entry])
+
+
+def document(**spec):
+    base = {
+        "apiVersion": "egress-proxy.hogs.tswn.us/v1alpha1",
+        "kind": "EgressProxy",
+        "metadata": {"name": "example"},
+        "spec": {"client": {"namespace": "example"}, "rules": [{"host": "example.com"}]},
+    }
+    base["spec"].update(spec)
+    return base
+
+
+class Instance(unittest.TestCase):
+    def test_a_valid_spec_gets_its_directory(self):
+        spec = {"service": {"clusterIP": "172.17.0.21"}, "upstream": {"allow": ["10.11.1.64/32"], "traefik": True}, "warn": True}
+        got = instance(document(**spec), "example")
+        self.assertEqual(got, {**document(**spec), "directory": "example"})
+
+    def test_rejections(self):
+        for changes, why in (
+            ({"rules": [{"methods": ["GET"]}]}, "spec.rules\\[0\\].host None must be a name"),
+            ({"rules": [{"host": 5}]}, "spec.rules\\[0\\].host 5 must be a name"),
+            ({"upstream": {"allow": [1]}}, "list of addresses"),
+            ({"rules": [{"host": "example.com", "port": 443}]}, "A rule can have only"),
+            ({"rules": [{"host": "example.com", "methods": ["CONNECT"]}]}, "CONNECT method"),
+            ({"rules": []}, "Add at least one rule"),
+            ({"upstream": {"allow": "10.11.1.64/32"}}, "list of addresses"),
+            ({"upstream": {"deny": []}}, "allow and traefik only"),
+            ({"upstream": {"traefik": "true"}}, "spec.upstream.traefik to true or false"),
+            ({"service": {"type": "ClusterIP"}}, "clusterIP only"),
+            ({"service": {"clusterIP": 1}}, "clusterIP 1 must be one IPv4 address"),
+            ({"service": {"clusterIP": "172.17.0.0/24"}}, "must be one IPv4 address"),
+            ({"service": {"clusterIP": "fd00::1"}}, "must be one IPv4 address"),
+            ({"service": {"clusterIP": "None"}}, "must be one IPv4 address"),
+            ({"warn": "yes"}, "true or false"),
+            ({"client": {}}, "spec.client.namespace"),
+            ({"proxy": {}}, "spec has proxy"),
+        ):
+            with self.subTest(changes=changes):
+                with self.assertRaisesRegex(AnsibleFilterError, f"example/egressproxy.yml is not valid.*{why}"):
+                    instance(document(**changes), "example")
+
+    def test_hosts(self):
+        for host in ("example.com", "localhost", "a-b.example.com", "*.example.com", "*.a.example.com", "xn--bcher-kva.example"):
+            with self.subTest(host=host):
+                instance(document(rules=[{"host": host}]), "example")
+        for host in (
+            "",
+            "*",
+            "*example.com",
+            "*.com",
+            "**.example.com",
+            "a.*.example.com",
+            "https://example.com",
+            "example.com:443",
+            "example.com/path",
+            "example.com ",
+            " example.com",
+            "exa mple.com",
+            "example.com.",
+            ".example.com",
+            "-a.example.com",
+            "a-.example.com",
+            "Example.com",
+            "a" * 64 + ".com",
+        ):
+            with self.subTest(host=host):
+                with self.assertRaisesRegex(AnsibleFilterError, "must be a name in lower case"):
+                    instance(document(rules=[{"host": host}]), "example")
+
+    def test_methods_and_paths(self):
+        instance(document(rules=[{"host": "example.com", "methods": ["GET", "POST"], "paths": ["/a", "/v1/*"]}]), "example")
+        for rule, why in (
+            ({"methods": "GET"}, "methods must be a list of methods"),
+            ({"methods": None}, "methods must be a list of methods"),
+            ({"methods": []}, "methods must be a list of methods"),
+            ({"methods": [1]}, "methods must be a list of methods"),
+            ({"methods": ["get"]}, "Write each method in upper case"),
+            ({"methods": ["GET", "post"]}, "Write each method in upper case"),
+            ({"methods": ["GET POST"]}, "Write each method in upper case"),
+            ({"methods": ["connect"]}, "CONNECT method"),
+            ({"methods": ["Connect"]}, "CONNECT method"),
+            ({"methods": ["GET", "CONNECT"]}, "CONNECT method"),
+            ({"paths": "/a"}, "paths must be a list of paths"),
+            ({"paths": None}, "paths must be a list of paths"),
+            ({"paths": []}, "paths must be a list of paths"),
+            ({"paths": [1]}, "paths must be a list of paths"),
+            ({"paths": ["a"]}, "Start each path with /"),
+        ):
+            with self.subTest(rule=rule):
+                with self.assertRaisesRegex(AnsibleFilterError, why):
+                    instance(document(rules=[{"host": "example.com", **rule}]), "example")
+
+    def test_a_wrong_type_is_an_error_message_and_not_a_traceback(self):
+        wrong = (None, 0, 1, True, "text", [], ["x"], {}, {"x": 1})
+        valid = document(service={"clusterIP": "172.17.0.21"}, upstream={"traefik": True})
+        paths = (
+            ("metadata",),
+            ("spec",),
+            ("spec", "client"),
+            ("spec", "client", "namespace"),
+            ("spec", "rules"),
+            ("spec", "rules", 0),
+            ("spec", "rules", 0, "host"),
+            ("spec", "service"),
+            ("spec", "service", "clusterIP"),
+            ("spec", "upstream"),
+            ("spec", "upstream", "traefik"),
+            ("spec", "warn"),
+        )
+        for path in paths:
+            for value in wrong:
+                bad = copy.deepcopy(valid)
+                parent = bad
+                for key in path[:-1]:
+                    parent = parent[key]
+                parent[path[-1]] = value
+                with self.subTest(path=path, value=value):
+                    try:
+                        instance(bad, "example")
+                    except AnsibleFilterError:
+                        pass
+
+    def test_the_deployment_name_stays_in_the_pod_name(self):
+        # The longest allowed instance name makes a 58 character Deployment name.
+        longest = "a" * (58 - len("-iron-proxy-deployment"))
+        instance({**document(), "metadata": {"name": longest}}, longest)
+        with self.assertRaisesRegex(AnsibleFilterError, "longer than 58 characters"):
+            instance({**document(), "metadata": {"name": longest + "a"}}, longest + "a")
+
+    def test_the_committed_instances_are_valid(self):
+        specs = sorted((ROOT / "kustomization/overlays/prod/egress-proxy").glob("*/egressproxy.yml"))
+        self.assertTrue(specs)
+        for path in specs:
+            with self.subTest(instance=path.parent.name):
+                instance(yaml.safe_load(path.read_text()), path.parent.name)
+
+    def test_envelope_rejections(self):
+        for key, value, why in (
+            ("apiVersion", "v1", "Set apiVersion"),
+            ("kind", "Proxy", "Set kind"),
+            ("metadata", {"name": "other"}, "Set metadata.name to example"),
+        ):
+            with self.subTest(key=key):
+                bad = {**document(), key: value}
+                with self.assertRaisesRegex(AnsibleFilterError, why):
+                    instance(bad, "example")
 
 
 if __name__ == "__main__":
