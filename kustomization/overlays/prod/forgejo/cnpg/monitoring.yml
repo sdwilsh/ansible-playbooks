@@ -1,10 +1,12 @@
 ---
 # The `cnpg_metrics_exporter` role runs these queries.  It reads the tables
 # through grants that CloudNativePG cannot declare:
-# GRANT SELECT (repo_id, run_id, runs_on, status, updated) ON TABLE public.action_run_job TO cnpg_metrics_exporter;
+# GRANT SELECT (repo_id, run_id, runs_on, status, task_id, updated) ON TABLE public.action_run_job TO cnpg_metrics_exporter;
 # GRANT SELECT (concurrency_group, concurrency_type, id, index, repo_id, status) ON TABLE public.action_run TO cnpg_metrics_exporter;
 # GRANT SELECT (repo_id, type) ON TABLE public.repo_unit TO cnpg_metrics_exporter;
 # GRANT SELECT (id, name, owner_name) ON TABLE public.repository TO cnpg_metrics_exporter;
+# GRANT SELECT (id, runner_id) ON TABLE public.action_task TO cnpg_metrics_exporter;
+# GRANT SELECT (deleted, id, last_online, name) ON TABLE public.action_runner TO cnpg_metrics_exporter;
 # Each `waiting` CTE copies the rule of Forgejo 17 that picks a job for a
 # runner (`GetAvailableJobsForRunner`).
 apiVersion: v1
@@ -126,6 +128,65 @@ data:
         JOIN public.repository ON repository.id = repos.repo_id
         LEFT JOIN pending AS p ON p.repo_id = repos.repo_id AND p.status = s.status AND p.reason = s.reason
         GROUP BY repository.owner_name, repository.name, s.name, s.reason
+      target_databases:
+        - forgejodb
+    forgejo_actions_runner:
+      metrics:
+        - runner:
+            description: The name of the runner in Forgejo
+            usage: LABEL
+        - runs_on:
+            description: The runs-on labels of the job, joined with commas
+            usage: LABEL
+        - jobs:
+            description: Number of running jobs on this runner
+            usage: GAUGE
+      primary: true
+      query: |
+        WITH active AS (
+          SELECT id, name FROM public.action_runner
+          WHERE (deleted = 0 OR deleted IS NULL)
+            AND last_online > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+        ),
+        tasks AS (
+          SELECT
+            t.runner_id,
+            pg_catalog.array_to_string(ARRAY(SELECT pg_catalog.jsonb_array_elements_text(j.runs_on::jsonb)), ',') AS runs_on,
+            j.status
+          FROM public.action_run_job AS j
+          JOIN public.action_task AS t ON t.id = j.task_id
+          WHERE j.status = 6
+            OR j.updated > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
+        ),
+        pairs AS (
+          SELECT DISTINCT runner_id, runs_on FROM tasks
+        )
+        SELECT
+          a.name AS runner,
+          p.runs_on,
+          pg_catalog.count(t.runner_id) AS jobs
+        FROM pairs AS p
+        JOIN active AS a ON a.id = p.runner_id
+        LEFT JOIN tasks AS t ON t.runner_id = p.runner_id AND t.runs_on = p.runs_on AND t.status = 6
+        GROUP BY a.name, p.runs_on
+      target_databases:
+        - forgejodb
+    forgejo_actions_runner_online:
+      metrics:
+        - runner:
+            description: The name of the runner in Forgejo
+            usage: LABEL
+        - last_online_age_seconds:
+            description: Seconds since the runner last contacted Forgejo
+            usage: GAUGE
+      primary: true
+      query: |
+        SELECT
+          name AS runner,
+          EXTRACT(EPOCH FROM pg_catalog.now()) - last_online AS last_online_age_seconds
+        FROM public.action_runner
+        WHERE (deleted = 0 OR deleted IS NULL)
+          AND last_online > (EXTRACT(EPOCH FROM pg_catalog.now()) - 86400)::bigint
       target_databases:
         - forgejodb
     forgejo_actions_waiting:

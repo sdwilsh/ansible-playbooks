@@ -138,7 +138,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Running jobs divided by the maxCapacity of the Worker with the same name, per runs-on label.",
+      "description": "Pending or running job Pods of each of our Workers, divided by its maxCapacity.  Jobs on other clusters do not count.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -188,14 +188,14 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (runs_on) (cnpg_forgejo_actions_jobs{status=\"running\"}) / on (runs_on) max by (runs_on) (label_replace(kube_customresource_forgejo_worker_max_capacity, \"runs_on\", \"$1\", \"worker\", \"(.*)\"))",
+          "expr": "(sum by (worker) (label_replace(kube_pod_owner{owner_kind=\"Worker\"}, \"worker\", \"$1\", \"owner_name\", \"(.*)\") * on (namespace, pod) group_left () (max by (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"}) == 1)) or 0 * max by (worker) (kube_customresource_forgejo_worker_max_capacity)) / on (worker) max by (worker) (kube_customresource_forgejo_worker_max_capacity)",
           "instant": true,
-          "legendFormat": "{{runs_on}}",
+          "legendFormat": "{{worker}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Running jobs as a share of the cap",
+      "title": "Our job pods as a share of the cap",
       "type": "bargauge"
     },
     {
@@ -302,7 +302,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "Running jobs per runs-on label.  The dashed lines are the maxCapacity of each Worker.",
+      "description": "Running jobs per runner and runs-on label, on every runner that reports to Forgejo.  The dashed lines are the maxCapacity of our Workers.  A runner in another cluster has no cap here.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -320,7 +320,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^docker( .*)?$"
+              "options": "^docker cap$"
             },
             "properties": [
               {
@@ -335,7 +335,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^buildah( .*)?$"
+              "options": "^buildah cap$"
             },
             "properties": [
               {
@@ -350,7 +350,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^container( .*)?$"
+              "options": "^container cap$"
             },
             "properties": [
               {
@@ -406,8 +406,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (runs_on) (cnpg_forgejo_actions_jobs{status=\"running\"})",
-          "legendFormat": "{{runs_on}} running",
+          "expr": "max by (runner, runs_on) (cnpg_forgejo_actions_runner_jobs)",
+          "legendFormat": "{{runs_on}} on {{runner}}",
           "refId": "A"
         },
         {
@@ -420,7 +420,7 @@
           "refId": "B"
         }
       ],
-      "title": "Running jobs and caps",
+      "title": "Running jobs and our caps",
       "type": "timeseries"
     },
     {
@@ -903,6 +903,188 @@
         "x": 0,
         "y": 29
       },
+      "id": 16,
+      "panels": [],
+      "title": "By runner",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Each runner that contacted Forgejo in the last 24 hours.  Forgejo shows a runner as offline after one minute with no contact.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Runner"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 360
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last contact"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "id": 17,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Running"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (runner) (max by (runner, runs_on) (cnpg_forgejo_actions_runner_jobs))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (runner) (cnpg_forgejo_actions_runner_online_last_online_age_seconds)",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Runners",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "runner": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            },
+            "renameByName": {
+              "runner": "Runner",
+              "Value #A": "Running",
+              "Value #B": "Last contact"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "fillOpacity": 20,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (runner) (max by (runner, runs_on) (cnpg_forgejo_actions_runner_jobs))",
+          "legendFormat": "{{runner}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Running jobs, by runner",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
       "id": 10,
       "panels": [],
       "title": "By repository",
@@ -940,7 +1122,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 39
       },
       "id": 11,
       "options": {
@@ -1075,7 +1257,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 38
+        "y": 47
       },
       "id": 12,
       "options": {
@@ -1132,7 +1314,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 38
+        "y": 47
       },
       "id": 13,
       "options": {
@@ -1188,7 +1370,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 38
+        "y": 47
       },
       "id": 14,
       "options": {
@@ -1245,7 +1427,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 38
+        "y": 47
       },
       "id": 15,
       "options": {
