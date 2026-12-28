@@ -3,6 +3,7 @@
 #
 # The rules come from
 # kustomization/overlays/prod/egress-proxy/{{ item.metadata.name }}/egressproxy.yml.
+{% set allow = item.spec.upstream.allow | default([]) %}
 dns:
   enabled: false
 log:
@@ -27,16 +28,14 @@ proxy:
   # three metadata addresses.  The cluster has no IPv6, so the other IPv6
   # ranges are absent on purpose.  The pod loopback has IPv6, so ::/128 and
   # ::1/128 stay.
+{% if allow %}
+  #
+  # This instance allows {{ allow | join(', ') }}.  The list below omits {{ 'it' if allow | length == 1 else 'them' }}.
+{% endif %}
   upstream_deny_cidrs:
-    - "0.0.0.0/8"
-    - "10.0.0.0/8"
-    - "100.64.0.0/10"
-    - "127.0.0.0/8"
-    - "169.254.0.0/16"
-    - "172.16.0.0/12"
-    - "192.168.0.0/16"
-    - "::/128"
-    - "::1/128"
+{% for cidr in default_deny_cidrs | egress_proxy_deny_cidrs(allow) %}
+    - "{{ cidr }}"
+{% endfor %}
 tls:
   ca_cert: /etc/iron-proxy/ca/tls.crt
   ca_key: /etc/iron-proxy/ca/tls.key

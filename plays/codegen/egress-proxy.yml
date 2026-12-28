@@ -2,6 +2,11 @@
 # Each `egressproxy.yml` in the egress-proxy overlay describes one Iron Proxy
 # instance.  This play writes the instance resources and the CA resources
 # from these files.  Set `output_root` to write to another directory.
+#
+# `spec.upstream.allow` lists single addresses that the proxy may connect to
+# although they lie in a default deny range.  `filter_plugins/egress_proxy.py`
+# removes them from the deny list and rejects an entry that is not one address
+# inside a deny range.
 - hosts: localhost
   gather_facts: false
   tasks:
@@ -37,7 +42,8 @@
           {{ item.directory }}/egressproxy.yml is not valid.  It needs
           `apiVersion: egress-proxy.hogs.tswn.us/v1alpha1`, `kind: EgressProxy`,
           `metadata.name` equal to its directory, `spec.client.namespace`,
-          `spec.rules` and optionally `spec.warn`.  A rule has `host` and
+          `spec.rules` and optionally `spec.upstream.allow` and
+          `spec.warn`.  A rule has `host` and
           optionally `methods` and `paths`.  A rule must not have the CONNECT
           method.
         quiet: true
@@ -46,8 +52,13 @@
           - item.kind == 'EgressProxy'
           - item.metadata.name == item.directory
           - item.spec.client.namespace is string
-          - item.spec.keys() | difference(['client', 'rules', 'warn']) | length == 0
+          - item.spec.keys() | difference(['client', 'rules', 'upstream', 'warn']) | length == 0
           - item.spec.rules | length > 0
+          - item.spec.upstream | default({}) is mapping
+          - item.spec.upstream | default({}) | dict2items | map(attribute='key') | difference(['allow']) | length == 0
+          - item.spec.upstream.allow | default([]) is sequence
+          - item.spec.upstream.allow | default([]) is not string
+          - item.spec.upstream.allow | default([]) | map('string') | list == item.spec.upstream.allow | default([])
           - item.spec.warn | default(false) is boolean
           - item.spec.rules | map('dict2items') | flatten | map(attribute='key') | difference(['host', 'methods', 'paths']) | length == 0
           - item.spec.rules | selectattr('host', 'undefined') | list | length == 0
@@ -134,4 +145,17 @@
       loop_control:
         label: "{{ item.metadata.name }}"
   vars:
+    # These ranges are the base of `upstream_deny_cidrs`.  The proxy
+    # template explains each one.  Keep the list sorted, because the filter
+    # sorts its output and the generated files must not change.
+    default_deny_cidrs:
+      - 0.0.0.0/8
+      - 10.0.0.0/8
+      - 100.64.0.0/10
+      - 127.0.0.0/8
+      - 169.254.0.0/16
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - ::/128
+      - ::1/128
     play_name: plays/codegen/egress-proxy.yml

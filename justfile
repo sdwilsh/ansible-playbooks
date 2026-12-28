@@ -707,6 +707,11 @@ hadolint:
         echo "{{ BOLD + GREEN }}OK{{ NORMAL }}"
     done
 
+# Test the filter that removes the allowed addresses from the proxy deny list
+[group('lint')]
+egress-proxy-filter-test:
+    .github/scripts/test-egress-proxy-filter.py
+
 # Fail when the egress-proxy codegen output differs from the committed files
 [group('lint')]
 egress-proxy-codegen-check:

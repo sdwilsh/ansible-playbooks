@@ -212,6 +212,7 @@ jobs:
           run: |
             just kustomize-build
             just egress-proxy-codegen-check
+            just egress-proxy-filter-test
             just image-pin-check
             just named-port-check
             just pinned-ip-check
