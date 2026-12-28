@@ -1,0 +1,52 @@
+# @codegen-command: ansible-playbook plays/codegen/egress-proxy.yml
+# @generated
+---
+# In sni-only mode the proxy signs no certificate, so it needs no CA.
+$patch: delete
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: iron-proxy-ca-certificate
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iron-proxy-deployment
+spec:
+  template:
+    spec:
+      containers:
+        - name: iron-proxy
+          volumeMounts:
+            - $patch: delete
+              mountPath: /etc/iron-proxy/ca
+      # The UDP relay binds an ephemeral port.  This range is the only one
+      # that the client NetworkPolicy must open.
+      securityContext:
+        sysctls:
+          - name: net.ipv4.ip_local_port_range
+            value: "40000 40999"
+      volumes:
+        - $patch: delete
+          name: ca
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-client-networkpolicy
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hive-spoke-marinatedconcrete-private
+          podSelector:
+            matchLabels:
+              hogs.tswn.us/egress-proxy-client: hive-spoke-marinatedconcrete-private
+      ports:
+        - port: tunnel
+          protocol: TCP
+        # The relay ports.  See the sysctl of the Deployment.
+        - endPort: 40999
+          port: 40000
+          protocol: UDP

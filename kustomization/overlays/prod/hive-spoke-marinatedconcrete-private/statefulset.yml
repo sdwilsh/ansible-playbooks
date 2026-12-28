@@ -13,6 +13,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: hive-spoke-marinatedconcrete-private
+        hogs.tswn.us/egress-proxy-client: hive-spoke-marinatedconcrete-private
         hogs.tswn.us/internet-client: "true"
         hogs.tswn.us/prometheus-target: "true"
         hogs.tswn.us/traefik-client: "true"
@@ -73,6 +74,13 @@ spec:
                 secretKeyRef:
                   key: HIVE_TERMINAL_KEY
                   name: hive-spoke-marinatedconcrete-private-secret
+            # For Quorum.  No HTTP_PROXY is set here and agents get their own
+            # NO_PROXY, so NO_PROXY changes nothing else.  It keeps the ASR
+            # Service and the Traefik hosts off the proxy.
+            - name: NO_PROXY
+              value: cluster.local,svc,tswn.us,172.17.0.0/16
+            - name: QUORUM_EGRESS_PROXY
+              value: socks5://hive-spoke-marinatedconcrete-private-iron-proxy-svc.egress-proxy.svc.cluster.local:8080
             - name: TZ
               value: America/Los_Angeles
           image: ghcr.io/hivecommons/hive

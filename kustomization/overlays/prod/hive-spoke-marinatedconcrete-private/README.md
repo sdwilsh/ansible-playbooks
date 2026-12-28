@@ -119,6 +119,41 @@ when it saves each one.
    `ConfigMap` is only the seed for the first boot.  After that, the runtime config on the
    `/data` volume is the boot input, so a later change to `hive.yaml` needs that file deleted.
 
+## Quorum reaches Discord through the egress proxy
+
+Quorum is the child process of Hive that joins meetings.  Discord voice audio is UDP, and the
+`Pod` has no UDP route to the internet.  `QUORUM_EGRESS_PROXY` sends Quorum to the
+`hive-spoke-marinatedconcrete-private` instance in `../egress-proxy`, which relays the UDP.  Hive
+does not use this proxy.  The agents share the IP of the `Pod`, so each agent can use the proxy and
+its relay too (see Known gaps).
+
+`NO_PROXY` keeps the cluster names, the `Service` range, and the `tswn.us` hosts off the proxy.  The
+ASR server is a Bifrost route, so transcription goes to Traefik directly.  The container sets no
+`HTTP_PROXY` and no `HTTPS_PROXY`, and each agent gets its own `NO_PROXY`, so `NO_PROXY` changes no
+other process.
+
+The instance sets two values that matter here:
+
+- `relayPorts: 40000-40999` is the range of the relay ports on the proxy `Pod`.  Quorum sends each
+  datagram to the proxy `Pod` IP on one of these ports.  The patch of
+  `allow-to-egress-proxy-networkpolicy` opens this range.  The patch repeats the range by hand.
+  `just egress-proxy-filter-test` fails when the two differ.
+- `cidr: 0.0.0.0/0` lets the relay send to each public address on UDP `50000` to `65535`.  Discord
+  names each voice server by IP address, so a host rule cannot match it.  Keep the rule wide, or use
+  the prefixes that Discord publishes.  The rule also opens TCP (see Known gaps).
+
+Read the proxy log with
+`kubectl -n egress-proxy logs --tail=-1 -l app.kubernetes.io/instance=hive-spoke-marinatedconcrete-private`.
+Each record has `"msg":"request"` and an `audit` object.  Look at `audit.method`:
+
+- `CONNECT`: a TLS tunnel.  `audit.sni` is the Discord host.  A second record with no method gives
+  the result of the SNI check.
+- `UDP`: the first datagram to one destination.  `audit.host` is the voice server address and port.
+  `"action":"reject"` with the reason `port_not_allowed` or `denied_address` means that the relay
+  dropped the datagram.
+- `UDP_ASSOCIATE`: the end of one relay session.  Its annotations give the relay address and the
+  counts of datagrams and bytes in each direction.
+
 ## Known gaps
 
 - Code pull requests from agents in the `Pod` are not proven.  See above.
@@ -130,8 +165,16 @@ when it saves each one.
 - Nobody has checked whether an agent in the `Pod` can clone the private repositories.
 - Nothing proves that the proxy handles `code.tswn.us` inside the Kata guest.  If the first
   heartbeat works and Forgejo calls fail, check the hive log for the proxy host list.
-- The internet label on the `Pod` lets agents reach any host on `:443`.  Remove
-  `hogs.tswn.us/internet-client` if every agent uses only the gateway and Forgejo.
+- The egress proxy label is on the whole `Pod`.  Each process in it, each agent too, can use the
+  UDP relay to send to any public address on UDP `50000` to `65535`.  The relay has no rate limit.
+  An agent that holds 4 idle associations on each replica makes the ASSOCIATE of Quorum fail, so
+  an agent can stop Quorum from joining a voice channel.
+- The `cidr` rule lets plain HTTP, and TLS with an IP-literal SNI, go through the proxy to any IPv4
+  address.  A test showed that plain HTTP to 1.1.1.1 returned a 301, and a TLS handshake with SNI
+  1.1.1.1 completed.  Each agent in the `Pod` can use the proxy for this.
+- The internet label on the `Pod` lets agents reach any host on `:443`.  Removing
+  `hogs.tswn.us/internet-client` does not close that path.  The `cidr` rule of the proxy opens it
+  again, for each IPv4 address.
 - Every derived value depends only on the master and the hive ID.  To rotate the keys of this
   spoke alone, change the hive ID.  A new master changes the keys of every spoke at once.  The
   heartbeats then fail with 401 until the new values are in the `Secret` and the `Pod` restarts.

@@ -1,0 +1,26 @@
+---
+# `just generate-egress-proxy` writes the resources of this instance from this
+# file.  No kustomization reads this file.
+apiVersion: egress-proxy.hogs.tswn.us/v1alpha1
+kind: EgressProxy
+metadata:
+  name: hive-spoke-marinatedconcrete-private
+spec:
+  client:
+    namespace: hive-spoke-marinatedconcrete-private
+  rules:
+    - host: discord.com
+    - host: "*.discord.gg"
+    - host: "*.discord.media"
+    # Discord names each voice server by IP address, so only a cidr rule
+    # can match its datagrams.  Discord moves its voice servers, so a list of
+    # /32 addresses from one join breaks later joins.  Use the prefixes that
+    # Discord publishes, or keep this wide.  The rule also lets plain HTTP and
+    # TLS with an IP-literal SNI reach any IPv4 address.
+    - cidr: 0.0.0.0/0
+  tls:
+    mode: sni-only
+  udp:
+    ports:
+      - 50000-65535
+    relayPorts: 40000-40999

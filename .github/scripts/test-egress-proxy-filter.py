@@ -151,6 +151,10 @@ class Instance(unittest.TestCase):
         # IP address, so the private spoke needs a cidr rule that covers them.
         # The rule also lets plain HTTP and TLS with an IP-literal SNI reach
         # any address, so nothing else may use it without that reason.
+        spoke = yaml.safe_load(
+            (ROOT / "kustomization/overlays/prod/egress-proxy/hive-spoke-marinatedconcrete-private/egressproxy.yml").read_text()
+        )
+        self.assertIn({"cidr": "0.0.0.0/0"}, spoke["spec"]["rules"])
         instance(document(rules=[{"host": "example.com"}, {"cidr": "0.0.0.0/0"}], tls=SNI_ONLY, udp=UDP), "example")
 
     def test_a_cidr_is_normalized(self):
@@ -330,6 +334,26 @@ class Instance(unittest.TestCase):
         for path in specs:
             with self.subTest(instance=path.parent.name):
                 instance(yaml.safe_load(path.read_text()), path.parent.name)
+
+    def test_the_client_patch_opens_the_relay_ports_of_the_instance(self):
+        # Each client patch repeats `relayPorts` by hand.
+        checked = []
+        for patch in sorted((ROOT / "kustomization/overlays/prod").glob("*/patches/set_egress_proxy_instance.yml")):
+            policy = yaml.safe_load(patch.read_text())
+            name = policy["spec"]["podSelector"]["matchLabels"]["hogs.tswn.us/egress-proxy-client"]
+            spec = yaml.safe_load((ROOT / f"kustomization/overlays/prod/egress-proxy/{name}/egressproxy.yml").read_text())
+            udp = instance(spec, name)["spec"]["udp"]
+            udp_ports = [port for port in policy["spec"]["egress"][0]["ports"] if port["protocol"] == "UDP"]
+            with self.subTest(client=patch.parent.parent.name):
+                if udp is None:
+                    self.assertEqual(udp_ports, [])
+                else:
+                    self.assertEqual(
+                        udp_ports,
+                        [{"endPort": udp["relayPorts"]["last"], "port": udp["relayPorts"]["first"], "protocol": "UDP"}],
+                    )
+            checked.append(name)
+        self.assertIn("hive-spoke-marinatedconcrete-private", checked)
 
     def test_envelope_rejections(self):
         for key, value, why in (

@@ -9,3 +9,4 @@ resources:
   - hermes-agent
   - hive-hub
   - hive-spoke-marinatedconcrete-config
+  - hive-spoke-marinatedconcrete-private

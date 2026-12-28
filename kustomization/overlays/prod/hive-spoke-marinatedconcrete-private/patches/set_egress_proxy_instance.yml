@@ -1,0 +1,27 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  egress:
+    - ports:
+        - port: tunnel
+          protocol: TCP
+        # The UDP relay ports of the instance.  Keep this range equal to
+        # `relayPorts` in `egress-proxy/<instance>/egressproxy.yml`.  A test in
+        # `just egress-proxy-filter-test` checks it.
+        - endPort: 40999
+          port: 40000
+          protocol: UDP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: egress-proxy
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: hive-spoke-marinatedconcrete-private
+              app.kubernetes.io/name: iron-proxy
+  podSelector:
+    matchLabels:
+      hogs.tswn.us/egress-proxy-client: hive-spoke-marinatedconcrete-private

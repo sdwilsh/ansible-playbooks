@@ -1,0 +1,31 @@
+# @codegen-command: ansible-playbook plays/codegen/egress-proxy.yml
+# @generated
+---
+# The relay sends datagrams to these ports.  The relay refuses an address that
+# is not public unicast, whatever `spec.upstream.allow` holds.  This policy
+# lists the private ranges only.  The deny list of the proxy for TCP has no
+# multicast or reserved ranges.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-udp-to-internet-networkpolicy
+spec:
+  egress:
+    - ports:
+        - endPort: 65535
+          port: 50000
+          protocol: UDP
+      to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: iron-proxy
+  policyTypes:
+    - Egress
