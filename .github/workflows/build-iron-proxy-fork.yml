@@ -1,0 +1,111 @@
+# Temporary.  Remove when iron-proxy#360 lands upstream and the cluster
+# returns to docker.io/ironsh/iron-proxy.
+---
+name: Build iron-proxy Fork Container Image
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Full 40-character commit sha of sdwilsh/iron-proxy to build.
+        required: true
+        type: string
+
+env:
+  IMAGE_DESC: iron-proxy -- the sdwilsh fork with the SOCKS5 UDP relay.
+  IMAGE_NAME: iron-proxy-fork
+  IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
+
+jobs:
+  build_push:
+    name: Build and push image
+
+    permissions:
+      contents: read
+      packages: write
+
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Check the ref is a full sha
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if [[ ! "${REF}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ref must be a full 40-character sha." >&2
+            exit 1
+          fi
+
+      - name: Checkout fork
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: iron-proxy
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+          repository: sdwilsh/iron-proxy
+
+      - name: Build binary
+        env:
+          CGO_ENABLED: "0"
+          GOARCH: amd64
+          GOOS: linux
+          REF: ${{ inputs.ref }}
+        working-directory: iron-proxy
+        run: |
+          go build \
+            -ldflags "-s -w -X github.com/ironsh/iron-proxy/internal/version.Version=${REF}" \
+            -o dist/linux/amd64/iron-proxy \
+            ./cmd/iron-proxy
+          cp Dockerfile.release dist/Dockerfile
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Get current date
+        id: date
+        run: echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
+
+      - name: Image Metadata
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        id: metadata
+        with:
+          images: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+          labels: |
+            org.opencontainers.image.created=${{ steps.date.outputs.date }}
+            org.opencontainers.image.description=${{ env.IMAGE_DESC }}
+            org.opencontainers.image.revision=${{ inputs.ref }}
+            org.opencontainers.image.source=https://github.com/sdwilsh/iron-proxy/tree/${{ inputs.ref }}
+            org.opencontainers.image.title=${{ env.IMAGE_NAME }}
+            org.opencontainers.image.vendor=${{ github.repository_owner }}
+          tags: |
+            type=raw,value=${{ inputs.ref }}
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          password: ${{ secrets.GITHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
+        with:
+          context: iron-proxy/dist
+          labels: ${{ steps.metadata.outputs.labels }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+
+      - name: Summarize digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+          REF: ${{ inputs.ref }}
+        run: |
+          {
+            echo "Pin this image:"
+            echo
+            echo '```'
+            echo "${IMAGE}:${REF}@${DIGEST}"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
