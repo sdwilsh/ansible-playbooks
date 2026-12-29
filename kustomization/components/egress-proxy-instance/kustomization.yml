@@ -5,8 +5,12 @@ kind: Component
 configurations:
   - kustomizeconfig.yml
 images:
+  # A temporary fork build with the SOCKS5 UDP relay.  Upstream has no relay
+  # yet.  Return to docker.io/ironsh/iron-proxy when a release ships the
+  # relay.
   - name: docker.io/ironsh/iron-proxy
-    newTag: 0.65.0@sha256:f27364d022e255a3454f997679f1d8a0eb103eeac56bd58735e20a46ac9488fe
+    newName: ghcr.io/sdwilsh/iron-proxy-fork
+    newTag: 0ce09fedfb36794dbd3eb7fb40769633b616fecc@sha256:5bf21a1a8324677bb160a9e70d2cf2ceaa1eea8414fd7793f9cfe87154a4e81e
 resources:
   - certificate.yml
   - deployment.yml

@@ -192,8 +192,10 @@ In the patch of the client, add the relay ports to that rule:
 ```
 
 An Iron Proxy release without the UDP relay refuses the `proxy.udp` key, and the proxy does not
-start.  Release 0.65.0 does not have the relay.  Until the image of the `egress-proxy-instance`
-component has it, patch the image of the instance `Deployment` in this overlay.
+start.  Upstream has no release with the relay yet.  So the `egress-proxy-instance` component runs
+a fork build with the relay, `ghcr.io/sdwilsh/iron-proxy-fork`, for all instances.  Instances
+without `spec.udp` run it too.  Return to `docker.io/ironsh/iron-proxy` when a release has the
+relay.
 
 ## Switch an instance from `mitm` to `sni-only`
 
