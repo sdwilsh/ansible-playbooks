@@ -10,4 +10,4 @@ spec:
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
-  schedule: "0 15 7 * * *"  # At 23:15 PST every day (but in UTC, so 7:15 UTC)
+  schedule: "0 15 12 * * *"  # At 04:15 PST every day (but in UTC, so 12:15 UTC)
