@@ -152,6 +152,10 @@
         retries: 3
         retry_delay: 2
         timeout: 600
+      # The gateway fetches model lists from Nous, GitHub, and OpenRouter
+      # every 20 minutes, and the proxy rejects each fetch.
+      model_catalog:
+        enabled: false
       plugins:
         # 0 stops the daily update check, which the proxy rejects.
         auto_update_check_hours: 0
