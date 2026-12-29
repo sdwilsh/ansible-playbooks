@@ -1,0 +1,7 @@
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  retentionPolicy: 7d

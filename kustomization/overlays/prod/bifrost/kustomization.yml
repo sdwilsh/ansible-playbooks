@@ -37,6 +37,10 @@ patches:
     target:
       kind: ObjectStore
       name: garage-objectstore
+  - path: patches/cnpg/set_retention_policy.yml
+    target:
+      kind: ObjectStore
+      name: garage-objectstore
 resources:
   - namespace.yml
   - cnpg/backup.yml
