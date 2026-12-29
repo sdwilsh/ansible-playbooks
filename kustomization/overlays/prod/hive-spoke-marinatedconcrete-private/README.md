@@ -138,7 +138,7 @@ The instance sets two values that matter here:
   datagram to the proxy `Pod` IP on one of these ports.  The patch of
   `allow-to-egress-proxy-networkpolicy` opens this range.  The patch repeats the range by hand.
   `just egress-proxy-filter-test` fails when the two differ.
-- `cidr: 0.0.0.0/0` lets the relay send to each public address on UDP `50000` to `65535`.  Discord
+- `cidr: 0.0.0.0/0` lets the relay send to each public address on UDP `1024` to `65535`.  Discord
   names each voice server by IP address, so a host rule cannot match it.  Keep the rule wide, or use
   the prefixes that Discord publishes.  The rule also opens TCP (see Known gaps).
 
@@ -166,7 +166,7 @@ Each record has `"msg":"request"` and an `audit` object.  Look at `audit.method`
 - Nothing proves that the proxy handles `code.tswn.us` inside the Kata guest.  If the first
   heartbeat works and Forgejo calls fail, check the hive log for the proxy host list.
 - The egress proxy label is on the whole `Pod`.  Each process in it, each agent too, can use the
-  UDP relay to send to any public address on UDP `50000` to `65535`.  The relay has no rate limit.
+  UDP relay to send to any public address on any UDP port from `1024` up.  The relay has no rate limit.
   An agent that holds 4 idle associations on each replica makes the ASSOCIATE of Quorum fail, so
   an agent can stop Quorum from joining a voice channel.
 - The `cidr` rule lets plain HTTP, and TLS with an IP-literal SNI, go through the proxy to any IPv4

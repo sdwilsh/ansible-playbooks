@@ -13,7 +13,7 @@ spec:
   egress:
     - ports:
         - endPort: 65535
-          port: 50000
+          port: 1024
           protocol: UDP
       to:
         - ipBlock:

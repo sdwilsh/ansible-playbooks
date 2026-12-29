@@ -149,12 +149,12 @@ the client.  The client then sends each datagram to the `Pod` IP directly, not t
 spec:
   udp:
     ports:
-      - 50000-65535
+      - 1024-65535
     relayPorts: 40000-40999
 ```
 
 - `ports`: the destination ports that the relay can send to.  Each entry is a port, such as
-  `3478`, or a range, such as `50000-65535`.  A `NetworkPolicy` of the instance opens these ports
+  `3478`, or a range, such as `1024-65535`.  A `NetworkPolicy` of the instance opens these ports
   to the internet, except the private ranges.  The relay refuses each address that is not public
   unicast, which includes multicast and reserved ranges.  The deny list for TCP does not hold
   multicast or reserved ranges.

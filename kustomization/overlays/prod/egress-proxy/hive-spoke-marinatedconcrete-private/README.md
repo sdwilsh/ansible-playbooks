@@ -11,7 +11,7 @@ The instance is in `sni-only` mode, so Quorum needs no CA.  A `host` rule matche
 
 - `discord.com`, `*.discord.gg`, and `*.discord.media`: TLS tunnels.  A tunnel always goes to port
   `443`.
-- UDP datagrams to each public address on ports `50000` to `65535`, through the
+- UDP datagrams to each public address on ports `1024` to `65535`, through the
   [UDP relay](../README.md#udp-relay).  Discord names each voice server by IP address, so only the
   `cidr: 0.0.0.0/0` rule can match them.
 

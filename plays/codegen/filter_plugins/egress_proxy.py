@@ -222,7 +222,7 @@ def _udp(udp):
     ports = udp.get("ports")
     if not isinstance(ports, list) or not ports:
         raise ValueError(
-            "spec.udp has no ports.  Add the destination ports that the relay may send to, for example ports: [50000-65535]."
+            "spec.udp has no ports.  Add the destination ports that the relay may send to, for example ports: [1024-65535]."
         )
     if "relayPorts" not in udp:
         raise ValueError("spec.udp has no relayPorts.  Add the local ports of the relay, for example relayPorts: 40000-40999.")
@@ -247,7 +247,7 @@ def _port_range(value, where):
     text = str(value) if isinstance(value, (int, str)) and not isinstance(value, bool) else ""
     match = PORT_RANGE.fullmatch(text)
     if not match:
-        raise ValueError(f"{where} {value!r} is not a port or a range of ports.  Write 3478 or 50000-65535.")
+        raise ValueError(f"{where} {value!r} is not a port or a range of ports.  Write 3478 or 1024-65535.")
     first = int(match[1])
     last = int(match[2] or first)
     if not 1 <= first <= last <= 65535:

@@ -21,6 +21,9 @@ spec:
   tls:
     mode: sni-only
   udp:
+    # Discord does not document a UDP port range.  The voice server assigns
+    # the port at join time (a live join used 19337), so the relay allows all
+    # unprivileged ports.
     ports:
-      - 50000-65535
+      - 1024-65535
     relayPorts: 40000-40999

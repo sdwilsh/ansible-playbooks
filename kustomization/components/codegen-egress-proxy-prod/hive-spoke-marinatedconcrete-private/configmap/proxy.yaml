@@ -23,7 +23,7 @@ proxy:
     max_associations_per_client: 4
     max_datagram_bytes: 1500
     ports:
-      - "50000-65535"
+      - "1024-65535"
   # The proxy does not connect to these ranges, so a public name that
   # resolves to an internal address cannot reach the cluster or the home
   # network.  0.0.0.0/8 is "this network".  10.0.0.0/8, 172.16.0.0/12, and
