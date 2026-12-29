@@ -4,4 +4,4 @@
   value: 2
 - op: replace
   path: /spec/maxCapacity
-  value: 3
+  value: 12
