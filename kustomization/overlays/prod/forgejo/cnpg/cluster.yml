@@ -43,12 +43,8 @@ spec:
       name: barman-cloud.cloudnative-pg.io
       parameters:
         barmanObjectName: garage-objectstore
-        # Pinned to a distinct server identity because this cluster was
-        # recreated on 2026-08-18 after the original's data was lost; the
-        # object store still holds the original cluster's WAL/backup
-        # history under the "forgejo-pg-cluster" name, and barman-cloud
-        # refuses to archive a different Postgres system ID into an
-        # existing, non-empty archive path for that name.
+        # The archive of this cluster has this name since it was recreated
+        # on 2026-08-18.  A different name starts a new, empty archive.
         serverName: forgejo-pg-cluster-2026-08-18
   postgresql:
     parameters:
