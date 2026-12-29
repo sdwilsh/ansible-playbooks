@@ -10,4 +10,6 @@ This namespace uses the same CI-only resolver and Traefik entrypoint as `forgejo
 
 ## Worker Capacity
 
-The `container` worker has `maxCapacity` `3`.  A container job reserves 1 CPU and 2 GiB of memory, with a limit of 4 CPU and 8 GiB, through `patches/set_workflow_resources.yml`.  Jobs cannot run on the control-plane nodes.
+The worker shares its original three-job request budget across the sizes from `worker-container-sizes`.  Jobs that use `container` keep their original requests and limits through the [site-specific legacy profile](patches/set_workflow_resources.yml).  The Connection keeps a single label because the manager advertises the size labels from the Worker as capacity permits.
+
+The worker can admit up to 12 jobs within 3 CPUs and 6 GiB of combined requests.  That allows 12 `container-xs` jobs, six `container-s` jobs or three legacy jobs.  Two `container-m` jobs would exceed the CPU budget.  Jobs cannot run on the control-plane nodes.
