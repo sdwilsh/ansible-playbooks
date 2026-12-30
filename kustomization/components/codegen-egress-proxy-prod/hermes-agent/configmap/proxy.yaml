@@ -86,6 +86,10 @@ transforms:
         - host: bifrost.tswn.us
           methods: [CONNECT]
         - host: bifrost.tswn.us
+          methods: [DELETE, GET, POST]
+          paths:
+            - "/mcp"
+        - host: bifrost.tswn.us
           methods: [GET]
           paths:
             - "/v1/models"

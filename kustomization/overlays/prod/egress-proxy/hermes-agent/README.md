@@ -7,15 +7,16 @@ own instance.  `../README.md` tells how an instance works.
 
 ## What the instance allows
 
-The agent has no other path to the internet.  The allowlist holds the model calls to Bifrost, the
-sign-in checks of the Webapp at Authelia, and the git fetch of one plugin repository.
+The agent has no other path to the internet.  The allowlist holds the model and MCP calls to
+Bifrost, the sign-in checks of the Webapp at Authelia, and the git fetch of one plugin repository.
 `egressproxy.yml` gives each method and path.
 
 - On `bifrost.tswn.us`: `GET /v1/models` and `POST /v1/chat/completions`.  This configuration of
-  Hermes lists the models and sends each turn with these two requests.  The Traefik route of
-  Bifrost serves `/v1` and `/mcp`.  The proxy allows only the two `/v1` paths, so `/mcp` and the
-  management API of Bifrost stay closed to the agent.  The virtual key of the agent, not the path,
-  limits what a chat request can do inside Bifrost.
+  Hermes lists the models and sends each turn with these two requests.
+- On `bifrost.tswn.us`: `POST /mcp`, `GET /mcp`, and `DELETE /mcp`.  An MCP session sends its
+  messages by `POST`, keeps a `GET` stream open for messages from Bifrost, and ends with `DELETE`.
+  Nothing under `/mcp/` is open, and the management API of Bifrost stays closed.  The virtual key
+  of the agent, not the path, limits which models and MCP tools the agent can use.
 - On `auth.tswn.us`: `GET /.well-known/openid-configuration` and `GET /jwks.json`, and
   `POST /api/oidc/token` and `POST /api/oidc/revocation`.  The Webapp reads the discovery document
   and the signing keys, trades a code or a refresh token, and revokes a token at sign-out.  The
