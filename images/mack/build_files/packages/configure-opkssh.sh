@@ -22,6 +22,12 @@ chmod -R o= /etc/opk
 curl --fail \
     -o \
     /usr/share/opkssh/opkssh.te https://raw.githubusercontent.com/openpubkey/opkssh/refs/tags/v${OPKSSH_VERSION}/opkssh.te
+# OpenSSH 10 runs AuthorizedKeysCommand in sshd_session_t, but opkssh.te grants
+# sshd_t.  Retarget it, as the upstream installer does, until opkssh.te names
+# sshd_session_t itself.
+if ! grep -q '\bsshd_session_t\b' /usr/share/opkssh/opkssh.te; then
+    sed -i 's/\bsshd_t\b/sshd_session_t/g' /usr/share/opkssh/opkssh.te
+fi
 
 # Determine what architecture we are building for because some packages do not
 # label with the output from arch.
