@@ -9,6 +9,7 @@ spec:
   nameConstraints:
     permitted:
       dnsDomains:
+        - auth.tswn.us
         - bifrost.tswn.us
         - github.com
 ---

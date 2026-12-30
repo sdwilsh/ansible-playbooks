@@ -7,14 +7,21 @@ own instance.  `../README.md` tells how an instance works.
 
 ## What the instance allows
 
-The agent has no other path to the internet.  The allowlist holds the model calls to Bifrost and
-the git fetch of one plugin repository.  `egressproxy.yml` gives each method and path.
+The agent has no other path to the internet.  The allowlist holds the model calls to Bifrost, the
+sign-in checks of the Webapp at Authelia, and the git fetch of one plugin repository.
+`egressproxy.yml` gives each method and path.
 
 - On `bifrost.tswn.us`: `GET /v1/models` and `POST /v1/chat/completions`.  This configuration of
   Hermes lists the models and sends each turn with these two requests.  The Traefik route of
   Bifrost serves `/v1` and `/mcp`.  The proxy allows only the two `/v1` paths, so `/mcp` and the
   management API of Bifrost stay closed to the agent.  The virtual key of the agent, not the path,
   limits what a chat request can do inside Bifrost.
+- On `auth.tswn.us`: `GET /.well-known/openid-configuration` and `GET /jwks.json`, and
+  `POST /api/oidc/token` and `POST /api/oidc/revocation`.  The Webapp reads the discovery document
+  and the signing keys, trades a code or a refresh token, and revokes a token at sign-out.  The
+  sign-in pages and the rest of Authelia stay closed.  The name resolves to the same Traefik
+  address as Bifrost.  After Argo CD syncs the new host, run `just egress-proxy-reissue
+  hermes-agent`, so the CA of the instance covers it.
 - On `github.com`: `GET /sdwilsh/hermes-pstack/info/refs` and
   `POST /sdwilsh/hermes-pstack/git-upload-pack`.  These two requests make a `git clone` and a
   `git fetch` of the pstack plugin.  Nothing allows `git-receive-pack`, so the agent cannot push.

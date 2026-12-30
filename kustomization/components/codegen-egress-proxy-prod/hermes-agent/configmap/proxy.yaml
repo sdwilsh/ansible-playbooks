@@ -71,6 +71,18 @@ transforms:
       # A CONNECT request has no path, so each host gets a CONNECT rule
       # before its other rules.
       rules:
+        - host: auth.tswn.us
+          methods: [CONNECT]
+        - host: auth.tswn.us
+          methods: [GET]
+          paths:
+            - "/.well-known/openid-configuration"
+            - "/jwks.json"
+        - host: auth.tswn.us
+          methods: [POST]
+          paths:
+            - "/api/oidc/revocation"
+            - "/api/oidc/token"
         - host: bifrost.tswn.us
           methods: [CONNECT]
         - host: bifrost.tswn.us

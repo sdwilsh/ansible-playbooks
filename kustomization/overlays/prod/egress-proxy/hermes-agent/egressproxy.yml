@@ -12,6 +12,20 @@ spec:
   # paths.  Rules cannot match query strings.  Codegen adds the CONNECT rule
   # of each host.
   rules:
+    # Authelia, through Traefik.  The Webapp checks sign-in tokens with the
+    # OIDC discovery document and the signing keys, exchanges codes and
+    # refresh tokens, and revokes a token at sign-out.  The rules allow
+    # nothing else, so the agent cannot reach the sign-in pages.
+    - host: auth.tswn.us
+      methods: [GET]
+      paths:
+        - "/.well-known/openid-configuration"
+        - "/jwks.json"
+    - host: auth.tswn.us
+      methods: [POST]
+      paths:
+        - "/api/oidc/revocation"
+        - "/api/oidc/token"
     # Bifrost, through Traefik.  Hermes needs `GET /v1/models` to list the
     # models and `POST /v1/chat/completions` for each turn.  The rules allow
     # nothing else, so the agent cannot reach `/mcp` or the management API.
@@ -40,8 +54,9 @@ spec:
   service:
     clusterIP: 172.17.0.21
   upstream:
-    # `bifrost.tswn.us` resolves to the Traefik address.  It lies in
-    # 10.0.0.0/8, which the proxy denies, so this entry opens that one address.
+    # `auth.tswn.us` and `bifrost.tswn.us` resolve to the Traefik address.  It
+    # lies in 10.0.0.0/8, which the proxy denies, so this entry opens that one
+    # address.
     allow:
       - 10.11.1.64/32
     # The proxy `Pod`s need a path to Traefik.

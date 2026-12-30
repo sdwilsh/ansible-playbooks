@@ -26,6 +26,7 @@ spec:
         - ::/0
     permitted:
       dnsDomains:
+        - auth.tswn.us
         - bifrost.tswn.us
         - github.com
   privateKey:
