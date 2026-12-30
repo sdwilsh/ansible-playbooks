@@ -1,7 +1,7 @@
 [Unit]
 After=systemd-sysusers.service
 Before=opkssh-configure-selinux.service sshd.service
-Description=Sets the opksshuser group to the ID that the image expects.
+Description=Sets the opksshuser user and group to the IDs that the image expects.
 
 [Service]
 ExecStart=/usr/share/opkssh/pin-group.sh
