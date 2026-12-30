@@ -2,14 +2,14 @@
 
 This overlay runs Hermes agents with the Hermes Agent Operator.  An agent has no path to the
 internet.  It has one way out, an Iron Proxy instance.  The proxy carries the calls to the models
-of Bifrost, through Traefik, the sign-in checks of the Webapp at Authelia, and the install of one
-plugin.
+and the MCP tools of Bifrost, through Traefik, the sign-in checks of the Webapp at Authelia, and the
+install of one plugin.
 
 ## The agents
 
 `patches/set_shared_agent_settings.yml` holds every setting that the agents share.  It targets
 each `HermesAgent`, so all agents have the same access.  Its image, proxy, CA, init container,
-labels, resources, storage, and model settings are there and nowhere else.
+labels, resources, storage, model, and MCP settings are there and nowhere else.
 
 An agent file sets only `metadata.name`, `spec.hermes.workspace.dotEnv`, and
 `spec.networking.ingress.hosts`.  A patch on a custom resource replaces a list and does not merge
@@ -33,7 +33,8 @@ To add an agent:
    under `spec.networking.ingress.hosts`.
 2. Add that Secret to `secrets` in `group_vars/kairos_prod.yml`, named `<agent>-bifrost-secret`,
    with a new virtual key from Bifrost.  Each agent has its own key, so the key of one agent can
-   change or end without the others.
+   change or end without the others.  In Bifrost, give the key the models and the MCP servers that
+   the agent can use.
 3. Run `plays/k8s/prod.yml`, which creates the Secret and needs the vault password.  The `Pod`
    waits in `ContainerCreating` until the Secret exists.
 4. After a change to a key, restart the `Pod`.  The operator writes `.env` only at start, so a new
@@ -71,14 +72,11 @@ itself stays in the `Pod`.  No other call needs it.
 ## The models
 
 `providers.bifrost.base_url` is `https://bifrost.tswn.us/v1`.  The agent reaches it through the
-proxy, which resolves the name to Traefik, and Traefik routes `/v1` and `/mcp` to Bifrost.  The
-allowlist holds `GET /v1/models` and `POST /v1/chat/completions`, the two calls that Hermes makes
-to a custom provider, so the agent cannot reach `/mcp`.  The dashboard and the management API are
-on `bifrost.hogs.tswn.us`, behind Authelia, and the allowlist has no rule for that host.  A chat
-request cannot run Bifrost MCP tools.  `client.mcp_disable_auto_tool_inject` is `true` in
-`kustomization/overlays/prod/bifrost/configmap/config.json`, no MCP client there sets
-`tools_to_auto_execute`, and the allowlist has no rule for `POST /v1/mcp/tool/execute`.  The
-virtual key decides which models the agent can use.
+proxy, which resolves the name to Traefik, and Traefik routes `/v1` and `/mcp` to Bifrost.  Under
+`/v1`, the allowlist holds `GET /v1/models` and `POST /v1/chat/completions`, the two calls that
+Hermes makes to a custom provider.  The dashboard and the management API are on
+`bifrost.hogs.tswn.us`, behind Authelia, and the allowlist has no rule for that host.  The virtual
+key decides which models the agent can use.
 
 `HERMES_CUSTOM_BIFROST_API_KEY` is the virtual key of the agent.  It is in the Secret
 `sdwilsh-bifrost-secret`, and the operator writes it to `/opt/data/.env` on the volume of the
@@ -98,6 +96,35 @@ error, and each call to Bifrost fails with a certificate error.
 `stale_timeout_seconds: 900` stays, because the public name makes Hermes treat Bifrost as a cloud
 endpoint, and a slow first token looks like a dead stream.  The proxy does not cut a stream.  A
 wait of 450 seconds with only heartbeat lines went through it.
+
+## The MCP tools
+
+`mcp_servers.bifrost` connects the agent to `https://bifrost.tswn.us/mcp`, the MCP gateway of
+Bifrost.  The agent sends its virtual key in the `Authorization` header, as
+`Bearer ${HERMES_CUSTOM_BIFROST_API_KEY}`.  Hermes expands the variable from `.env`.  The MCP client
+of Hermes uses the same `HTTPS_PROXY` and `SSL_CERT_FILE` as the model calls.
+
+The virtual key decides which MCP servers and tools the agent gets.  This overlay sets no limit of
+its own, so a change in Bifrost changes the tools of the agent at once.  With code mode, the agent
+sees `listToolFiles`, `readToolFile`, `getToolDocs`, and `executeToolCode`.  `executeToolCode` can
+call each tool of each code-mode server that the key reaches, and some of these tools change
+things.  Anyone who can talk to the agent, and any page or file that the agent reads, can steer it
+to those tools.  To limit the agent, limit its key in Bifrost.
+
+A server with `per_user_headers` or `per_user_oauth` in
+`kustomization/overlays/prod/bifrost/configmap/config.json` needs a credential for each key.  The
+first call of one of its tools under a new key returns a link.  The owner of the key opens the link
+and gives the credential.
+
+An MCP session sends its messages by `POST /mcp`, keeps a `GET /mcp` stream open for messages from
+Bifrost, and ends with `DELETE /mcp`.  The allowlist holds these three requests and nothing under
+`/mcp/`.  `skip_preflight: true` turns off a check that Hermes makes before it connects.  The check
+sends `HEAD /mcp`, which the proxy refuses, and then waits 5 seconds on a `GET` stream.
+
+Tools run only when the agent calls them through `/mcp`.  `client.mcp_disable_auto_tool_inject` is
+`true` in the Bifrost config, and no MCP client there sets `tools_to_auto_execute`.  So Bifrost
+does not add tools to a chat request, and it does not run them for one.  The allowlist has no rule
+for `POST /v1/mcp/tool/execute`.
 
 ## The API
 
@@ -238,6 +265,8 @@ The overlay works around these gaps.  Each line names the upstream fix.
   and `vllm/Qwen3.8-27B-Q8_K_XL`.
 - The logs of the `hermes-agent-iron-proxy-deployment` `Pod`s in `egress-proxy` show
   `bifrost.tswn.us` requests, and none of them has `"action":"reject"`.
+- In the agent container, `hermes mcp test bifrost` connects and lists `listToolFiles`,
+  `readToolFile`, `getToolDocs`, and `executeToolCode`.
 - `hermes plugins list` shows `pstack` as enabled.
 - In the agent container, `getent hosts example.com` fails.
 - In the agent container, `curl --cacert /egress-proxy-ca/ca.crt -x http://172.17.0.21:8080
