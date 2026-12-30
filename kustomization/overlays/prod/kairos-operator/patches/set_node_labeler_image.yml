@@ -10,5 +10,5 @@ spec:
       containers:
         - env:
             - name: NODE_LABELER_IMAGE
-              value: quay.io/kairos/operator-node-labeler:v0.5.0@sha256:022ab745e9473da86dd3af7fbd0a3ff4758b89a925f1c81387603bc4f1d9107c
+              value: quay.io/kairos/operator-node-labeler:v0.5.1@sha256:a5617366b7ece9f7e613dd6e1e05a49bb605c53c6d81691baf269346552b54af
           name: manager
