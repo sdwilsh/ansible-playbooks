@@ -1,4 +1,7 @@
 ---
 collections:
-  - name: devsec.hardening
-    version: 11.0.0
+  # dev-sec sets the galaxy.yml version after it tags, so a tag installs with
+  # the version number of the release before it.
+  - name: https://github.com/dev-sec/ansible-collection-hardening.git
+    type: git
+    version: c60ead8a091cc41ce6d0cf1cd40fcc95027defce # 11.0.0
