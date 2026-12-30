@@ -19,7 +19,7 @@ images:
   - name: docker.io/bitnami/kubectl
     newTag: latest@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
   - name: vabene1111/recipes
-    newTag: 2.7.11@sha256:2fce4deec03ee4d6f4018b184f40fdb4f231a4e13b9c73fcc609efadc177e0c1
+    newTag: 2.7.12@sha256:03b17d8e70b94ea940df0e2d4ce39eacf25f89e8e1d15faeab44d69db6aea2d4
 namespace: tandoor
 patches:
   - path: patches/tandoor/set_config_env.yml
