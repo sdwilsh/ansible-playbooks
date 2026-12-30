@@ -260,6 +260,6 @@ The overlay works around these gaps.  Each line names the upstream fix.
   is refused there, and the owner returns to the Webapp after two-factor.
 - The logs of the `hermes-agent-iron-proxy-deployment` `Pod`s show `auth.tswn.us` requests to
   `/api/oidc/token`, and none has `"action":"reject"`.  If the exchange fails with a certificate
-  error, run `just egress-proxy-reissue hermes-agent`, because the CA of the instance must cover
-  `auth.tswn.us`.
+  error, run `just egress-proxy-reissue hermes-agent`.  The proxy and the agent read the CA of the
+  instance only at start, and the CA must cover `auth.tswn.us`.
 - In the agent container, `grep HERMES_WEBAPP /opt/data/.env` shows both values.

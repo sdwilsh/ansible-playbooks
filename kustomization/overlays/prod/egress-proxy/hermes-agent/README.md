@@ -20,8 +20,9 @@ sign-in checks of the Webapp at Authelia, and the git fetch of one plugin reposi
   `POST /api/oidc/token` and `POST /api/oidc/revocation`.  The Webapp reads the discovery document
   and the signing keys, trades a code or a refresh token, and revokes a token at sign-out.  The
   sign-in pages and the rest of Authelia stay closed.  The name resolves to the same Traefik
-  address as Bifrost.  After Argo CD syncs the new host, run `just egress-proxy-reissue
-  hermes-agent`, so the CA of the instance covers it.
+  address as Bifrost.  cert-manager issues the CA again when a host joins its name constraints,
+  but the proxy and the agent read the CA only at start.  After Argo CD syncs a new host, run
+  `just egress-proxy-reissue hermes-agent`, which also restarts them.
 - On `github.com`: `GET /sdwilsh/hermes-pstack/info/refs` and
   `POST /sdwilsh/hermes-pstack/git-upload-pack`.  These two requests make a `git clone` and a
   `git fetch` of the pstack plugin.  Nothing allows `git-receive-pack`, so the agent cannot push.
