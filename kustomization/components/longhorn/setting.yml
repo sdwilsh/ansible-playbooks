@@ -22,3 +22,12 @@ metadata:
   namespace: longhorn-system
 # A drain waits only for the last replica of a volume that is still running.
 value: allow-if-replica-is-stopped
+---
+apiVersion: longhorn.io/v1beta2
+kind: Setting
+metadata:
+  name: concurrent-automatic-engine-upgrade-per-node-limit
+  namespace: longhorn-system
+# Longhorn upgrades one volume at a time on each node.  It skips attached
+# strict-local volumes, because a live upgrade of those volumes stops.
+value: "1"
