@@ -169,6 +169,15 @@ identity_providers:
   oidc:
     # https://www.authelia.com/configuration/identity-providers/openid-connect/provider/#authorization_policies
     authorization_policies:
+      # Only members of `HermesSdwilshUsers` may sign in to the Webapp of the `sdwilsh`
+      # agent.  Hermes makes every user who signs in the owner of the agent.  An added agent
+      # gets its own group, policy, and client.
+      hermes-sdwilsh:
+        default_policy: deny
+        rules:
+          - policy: two_factor
+            subject:
+              - group:HermesSdwilshUsers
       # Only members of `HiveUsers` may sign in to the Hive hub.  Without this policy, any
       # Authelia user who passes two-factor could sign in.
       hive-hub:
@@ -177,6 +186,13 @@ identity_providers:
           - policy: two_factor
             subject:
               - group:HiveUsers
+    claims_policies:
+      # The Webapp reads these claims from the ID token.
+      hermes-webapp:
+        id_token:
+          - email
+          - name
+          - preferred_username
     clients:
       # https://www.authelia.com/integration/openid-connect/clients/argocd/
       - access_token_signed_response_alg: none
@@ -219,6 +235,30 @@ identity_providers:
           - groups
           - offline_access
           - openid
+        token_endpoint_auth_method: none
+        userinfo_signed_response_alg: none
+      - access_token_signed_response_alg: none
+        authorization_policy: hermes-sdwilsh
+        claims_policy: hermes-webapp
+        client_id: hermes-sdwilsh
+        client_name: Hermes sdwilsh
+        consent_mode: explicit
+        grant_types:
+          - authorization_code
+          - refresh_token
+        lifespan: phone
+        pkce_challenge_method: S256
+        public: true
+        redirect_uris:
+          - https://sdwilsh.hermes.hogs.tswn.us/auth/callback
+        require_pkce: true
+        response_types:
+          - code
+        scopes:
+          - email
+          - offline_access
+          - openid
+          - profile
         token_endpoint_auth_method: none
         userinfo_signed_response_alg: none
       - access_token_signed_response_alg: none
@@ -413,6 +453,10 @@ identity_providers:
         opencloud:
           access_token: 3d
           refresh_token: 6d
+        phone:
+          access_token: 1h
+          id_token: 1h
+          refresh_token: 7d
 
 # ---
 # https://www.authelia.com/configuration/miscellaneous/logging/
