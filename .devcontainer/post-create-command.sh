@@ -2,7 +2,7 @@
 
 set -e
 
-ansible-galaxy collection install --upgrade -p .ansible/collections -r requirements.yml
+ansible-galaxy collection install --offline --upgrade -p .ansible/collections -r requirements.yml
 ansible-galaxy role install --force-with-deps -p .ansible/roles -r requirements.yml
 
 if [ -z "${CI}" ]; then

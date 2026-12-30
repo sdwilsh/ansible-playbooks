@@ -10,6 +10,7 @@ SSH_HARENDING_PACKAGES=(
 )
 TEMPORARY_PACKAGES=(
     ansible
+    git-core
 )
 dnf install --setopt=install_weak_deps=False -y \
     python3-dnf \
@@ -18,7 +19,7 @@ dnf install --setopt=install_weak_deps=False -y \
 
 mkdir -p /var/cache/ansible/external_collections
 pushd /ctx/ansible
-ansible-galaxy collection install --upgrade -r requirements.yml
+ansible-galaxy collection install --offline --upgrade -r requirements.yml
 ansible-playbook tasks.yml -l localhost
 popd
 

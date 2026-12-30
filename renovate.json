@@ -189,6 +189,18 @@
     },
     {
       "customType": "regex",
+      "datasourceTemplate": "github-tags",
+      "description": "Each Ansible collection and role installs at a commit, with its release tag in a comment.",
+      "managerFilePatterns": [
+        "/^images/mack/build_files/ansible/requirements\\.yml$/",
+        "/^requirements\\.yml$/"
+      ],
+      "matchStrings": [
+        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+?)\\.git(?:#\\S+)?\\n(?:\\s+type: git\\n)?\\s+version: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)\\n"
+      ]
+    },
+    {
+      "customType": "regex",
       "datasourceTemplate": "docker",
       "managerFilePatterns": [
         "/^kustomization/overlays/prod/kairos-operator/patches/set_node_labeler_image\\.yml$/"
@@ -205,6 +217,17 @@
     "github>marinatedconcrete/config//renovate/recommended#renovate-config-2.11.1"
   ],
   "packageRules": [
+    {
+      "description": "A regex manager reads the Ansible requirements, because it updates the commit and the tag of each pin together.",
+      "enabled": false,
+      "matchFileNames": [
+        "images/mack/build_files/ansible/requirements.yml",
+        "requirements.yml"
+      ],
+      "matchManagers": [
+        "ansible-galaxy"
+      ]
+    },
     {
       "description": "Automatic Minor and Patch Updates",
       "automerge": true,
@@ -723,6 +746,17 @@
       "matchCurrentValue": "kustomize-unifi-network-application@**",
       "matchPackageNames": [
         "marinatedconcrete/config"
+      ]
+    },
+    {
+      "automerge": false,
+      "description": "A new commit for an Ansible collection or role needs a review, also when its tag did not change.",
+      "matchFileNames": [
+        "images/mack/build_files/ansible/requirements.yml",
+        "requirements.yml"
+      ],
+      "matchManagers": [
+        "custom.regex"
       ]
     }
   ],

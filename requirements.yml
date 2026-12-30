@@ -1,20 +1,44 @@
 ---
 roles:
   - name: nickjj.docker
-    version: v2.5.3
+    scm: git
+    src: https://github.com/nickjj/ansible-docker.git
+    version: 15b1741a2e1dff876d7222cc7b34d23495407939 # v2.5.3
+# Installs pass `--offline` and never ask Galaxy, so each collection that
+# another collection depends on needs its own entry here.
 collections:
-  - name: ansible.posix
-    version: 2.2.2
-  - name: ansible.utils
-    version: 6.1.1
-  - name: community.docker
-    version: 5.4.2
-  - name: community.general
-    version: 14.1.0
-  - name: devsec.hardening
-    version: 11.0.0
+  - name: https://github.com/ansible-collections/ansible.mysql.git
+    type: git
+    version: 86da141ecf82354a36515c82b624c2ab37a691b4 # 5.2.1
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+    version: 1f3e1bdfe2ba8904d397222dd6f90911d6f2402b # v6.1.1
+  - name: https://github.com/ansible-collections/community.crypto.git
+    type: git
+    version: 91f6ba4ba0ad5947d54fbe9dbe0873efb92a58e0 # 3.7.0
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: ade613b433b4511d918141ad926b88b5c623a207 # 5.4.2
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: cc761228a823927e5e9e85a6d8b0683aa0269ddd # 14.1.0
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f # 1.1.5
+  - name: https://github.com/ansible-collections/community.mysql.git
+    type: git
+    version: 4cf7a3176fbd07be43459f1366e8066381df6d97 # 5.0.2
+  - name: https://github.com/ansible-collections/kubernetes.core.git
+    type: git
+    version: a58580960110c95154d925dda47f7bfa1ac4aea5 # 7.0.0
+  # dev-sec sets the galaxy.yml version after it tags, so a tag installs with
+  # the version number of the release before it.
+  - name: https://github.com/dev-sec/ansible-collection-hardening.git
+    type: git
+    version: c60ead8a091cc41ce6d0cf1cd40fcc95027defce # 11.0.0
   - name: https://github.com/marinatedconcrete/config.git#ansible
     type: git
-    version: ansible-collection@v3.0.0
-  - name: kubernetes.core
-    version: 7.0.0
+    version: 5b7afa8417bcf4f085a62249e074500e0748b8cc # ansible-collection@v3.0.0
