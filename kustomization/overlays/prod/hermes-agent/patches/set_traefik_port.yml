@@ -2,3 +2,9 @@
 - op: replace
   path: /spec/ingress/0/ports/0/port
   value: api-server
+# One number per name on every selected `Pod`, so kube-router keeps one ipset.
+- op: add
+  path: /spec/ingress/0/ports/-
+  value:
+    port: webapp
+    protocol: TCP

@@ -12,6 +12,10 @@ spec:
   hermes:
     workspace:
       dotEnv:
+        # The Webapp address and its Authelia client.  An added agent names its
+        # own ConfigMap, host, and client.
+        configMapRefs:
+          - name: sdwilsh-webapp-configmap
         secretRefs:
           - name: sdwilsh-bifrost-secret
   networking:
@@ -22,3 +26,8 @@ spec:
             - path: /
               pathType: Prefix
               port: 8642
+        - host: sdwilsh.hermes.hogs.tswn.us
+          paths:
+            - path: /
+              pathType: Prefix
+              port: 9120

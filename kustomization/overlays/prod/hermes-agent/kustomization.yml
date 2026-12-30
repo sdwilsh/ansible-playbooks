@@ -8,6 +8,15 @@ components:
   - ../../../components/networkpolicy-allow-to-egress-proxy
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-baseline
+configMapGenerator:
+  # The `HermesAgent` names this ConfigMap, and kustomize does not rewrite that
+  # name, so it takes no hash suffix.
+  - literals:
+      - HERMES_WEBAPP_CLIENT_ID=hermes-sdwilsh
+      - HERMES_WEBAPP_PUBLIC_URL=https://sdwilsh.hermes.hogs.tswn.us
+    name: sdwilsh-webapp-configmap
+    options:
+      disableNameSuffixHash: true
 namespace: hermes-agent
 patches:
   - path: patches/set_traefik_port.yml

@@ -2,7 +2,8 @@
 
 This overlay runs Hermes agents with the Hermes Agent Operator.  An agent has no path to the
 internet.  It has one way out, an Iron Proxy instance.  The proxy carries the calls to the models
-of Bifrost, through Traefik, and the install of one plugin.
+of Bifrost, through Traefik, the sign-in checks of the Webapp at Authelia, and the install of one
+plugin.
 
 ## The agents
 
@@ -45,8 +46,9 @@ is one allowed path.  The `NetworkPolicy` of the `Namespace` drops all other tra
 
 | Path | Egress side, in this `Namespace` | Ingress side |
 | --- | --- | --- |
-| Proxy tunnel, for Bifrost and the plugin repository | `networkpolicy-allow-to-egress-proxy` | The `hermes-agent` instance, in `egress-proxy/` |
+| Proxy tunnel, for Bifrost, Authelia, and the plugin repository | `networkpolicy-allow-to-egress-proxy` | The `hermes-agent` instance, in `egress-proxy/` |
 | API, port `api-server` | Not needed | `networkpolicy-allow-from-traefik` |
+| Webapp, port `webapp` | Not needed | `networkpolicy-allow-from-traefik` |
 
 The `HermesAgent` has no `spec.security.networkPolicy`.  A block there makes the operator add its
 own rule for port 443 to any address, and that rule adds to ours.
@@ -128,6 +130,59 @@ kubectl -n hermes-agent get secret sdwilsh-hermes -o jsonpath='{.data.API_SERVER
 The operator writes both keys, this one and the Bifrost key, to `/opt/data/.env` on the encrypted
 volume of the agent, in clear text.
 
+## The Webapp
+
+The Webapp of the agent answers at `https://sdwilsh.hermes.hogs.tswn.us`.  The Ares phone app
+connects there.  The name resolves to Traefik, and the `*.hermes.hogs.tswn.us` certificate comes
+from the `traefik` overlay.  The `Ingress` has a second host for port 9120, and it shares the
+annotations of the API host, so the same `ipAllowList` admits only the HOME VLAN and the VPN.
+`spec.hermes.ports` and `spec.networking.service.ports`, both in the shared patch, add the `webapp`
+port to the container and the `Service`.  `patches/set_traefik_port.yml` opens it to Traefik by
+name.  Each `Pod` has one number for the name, so kube-router keeps one ipset for it.
+
+Sign-in goes through Authelia and needs no password in the agent:
+
+1. The app opens the Webapp, which sends it to `https://auth.tswn.us`.  The Authelia client
+   `hermes-sdwilsh` is public and uses PKCE.  The agent has no client secret.
+2. Authelia checks the `hermes-sdwilsh` authorization policy.  Only members of the
+   `HermesSdwilshUsers` group pass, and each needs two-factor.  Other users are refused.
+3. The browser returns to `/auth/callback` with a code.  The Webapp trades it for tokens through
+   the egress proxy, which allows `GET /.well-known/openid-configuration` and `/jwks.json`, and
+   `POST /api/oidc/token` and `/api/oidc/revocation` at `auth.tswn.us`.  Nothing else of Authelia
+   is open to the agent.
+4. The access and ID tokens last one hour.  The refresh token lasts seven days, which is the
+   `phone` lifespan in the Authelia config.
+
+Hermes makes every user who signs in the owner of the agent.  It does no user check of its own.
+The Authelia policy is the only guard, so the group must hold only the owner.
+`dashboard.trusted_proxies` is the pod range `172.16.0.0/16`, so Hermes trusts the forwarded
+headers of Traefik.  A restart of the `Pod` loses the settings that a user changes in the app,
+because the operator writes `config.yaml` again at each start.
+
+`HERMES_WEBAPP_CLIENT_ID` and `HERMES_WEBAPP_PUBLIC_URL` are in the ConfigMap
+`sdwilsh-webapp-configmap`.  The operator writes them to `.env` at each start, and Hermes expands
+`${HERMES_WEBAPP_CLIENT_ID}` and `${HERMES_WEBAPP_PUBLIC_URL}` in the shared config from it.  A
+change to the ConfigMap takes effect after a restart of the `Pod`.
+
+Each agent needs its own Authelia client, authorization policy, and group, so a user of one agent
+cannot sign in to another.  The `claims_policies` entry and the `phone` lifespan are shared.  The
+`HermesSdwilshUsers` group must exist in the user directory, with the owner in it, before sign-in
+works.  A sign-in with no group membership gets an Authelia refusal.
+
+To add a Webapp for another agent:
+
+1. In the user directory, create the group `Hermes<Agent>Users` and add the owner.
+2. In `auth/configmap/authelia/config.yml`, add an `authorization_policies` entry for
+   `hermes-<agent>` with the group, and a client with the `client_id` `hermes-<agent>`, the same
+   `claims_policy` and `lifespan`, and the redirect
+   `https://<agent>.hermes.hogs.tswn.us/auth/callback`.
+3. In `dns/configmap/blocky/config.yml`, add the CNAME of `<agent>.hermes.hogs`.
+4. In `egress-proxy/hermes-agent/egressproxy.yml`, nothing changes.  The `auth.tswn.us` rules are
+   shared.
+5. In `kustomization.yml`, add a ConfigMap to `configMapGenerator` with `HERMES_WEBAPP_CLIENT_ID`
+   and `HERMES_WEBAPP_PUBLIC_URL`.  In the agent file, name it in `dotEnv.configMapRefs`, and add a
+   host for port 9120.
+
 ## The plugin
 
 The `plugins` list of the `HermesAgent` cannot install the pstack plugin.  The operator gives that
@@ -198,3 +253,13 @@ The overlay works around these gaps.  Each line names the upstream fix.
   returns 403, because the allowlist refuses it.
 - `curl -H "Authorization: Bearer <key>" https://sdwilsh.hermes-api.hogs.tswn.us/v1/models` answers,
   and the same request without the header answers 401.
+- The group `HermesSdwilshUsers` exists, and only the owner is in it.
+- `curl https://sdwilsh.hermes.hogs.tswn.us/` answers from the HOME VLAN and from the VPN, and
+  fails from a `Pod` in another `Namespace`.
+- In the browser, the Webapp sends a signed-out visitor to `auth.tswn.us`.  A user outside the group
+  is refused there, and the owner returns to the Webapp after two-factor.
+- The logs of the `hermes-agent-iron-proxy-deployment` `Pod`s show `auth.tswn.us` requests to
+  `/api/oidc/token`, and none has `"action":"reject"`.  If the exchange fails with a certificate
+  error, run `just egress-proxy-reissue hermes-agent`, because the CA of the instance must cover
+  `auth.tswn.us`.
+- In the agent container, `grep HERMES_WEBAPP /opt/data/.env` shows both values.

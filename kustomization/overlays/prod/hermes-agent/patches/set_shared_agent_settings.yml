@@ -163,6 +163,17 @@
         tts_audio_tags: *auxiliary-task
         vision: *auxiliary-task
         voice_chat: *auxiliary-task
+      # The Webapp signs users in through Authelia.  Hermes does no user
+      # check, so every user who signs in owns the agent.  The Authelia policy
+      # of the agent is the guard.  Only Traefik can reach the Pod.
+      dashboard:
+        oauth:
+          self_hosted:
+            client_id: ${HERMES_WEBAPP_CLIENT_ID}
+            issuer: https://auth.tswn.us
+            scopes: openid profile email offline_access
+        trusted_proxies:
+          - 172.16.0.0/16
       model:
         context_length: 1048576
         default: vllm/DeepSeek-V4.1-Flash
@@ -205,6 +216,13 @@
           - plugins/pstack/skills
       updates:
         check: false
+      # A restart loses settings changed in the app, because the operator
+      # writes this file again.  `.env` sets `public_url` and `client_id`.
+      webapp:
+        enabled: true
+        host: 0.0.0.0
+        port: 9120
+        public_url: ${HERMES_WEBAPP_PUBLIC_URL}
 - op: add
   path: /spec/hermes/env
   # Hermes reads `HTTPS_PROXY` for its model calls.  `HTTP_PROXY` names the
@@ -234,6 +252,12 @@
 - op: add
   path: /spec/hermes/initChownData
   value: true
+- op: add
+  path: /spec/hermes/ports
+  value:
+    - containerPort: 9120
+      name: webapp
+      protocol: TCP
 - op: add
   path: /spec/hermes/resources
   value:
@@ -331,6 +355,14 @@
 - op: add
   path: /spec/networking/ingress/enabled
   value: true
+- op: add
+  path: /spec/networking/service
+  value:
+    ports:
+      - name: webapp
+        port: 9120
+        protocol: TCP
+        targetPort: 9120
 - op: add
   path: /spec/podLabels
   value:
