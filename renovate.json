@@ -404,10 +404,11 @@
       ]
     },
     {
-      "description": "The highest fedora-bootc tag is rawhide.  Without this, Renovate offers only rawhide and never the next stable release.",
+      "description": "The highest fedora-bootc tag is rawhide.  Without this, Renovate offers only rawhide and never the next stable release.  Fedora deletes old digests from quay.io, so a digest pin stops resolving.",
       "matchPackageNames": [
         "quay.io/fedora/fedora-bootc"
       ],
+      "pinDigests": false,
       "separateMultipleMajor": true
     },
     {
