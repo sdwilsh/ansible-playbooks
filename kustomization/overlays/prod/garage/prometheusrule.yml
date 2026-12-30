@@ -26,6 +26,19 @@ spec:
           for: 15m
           labels:
             severity: warning
+        # A large delete fills the resync queue, and then the queue drains.  A
+        # queue that does not drain shows that a node cannot delete blocks,
+        # usually because a different node does not reply.
+        - alert: garage-resync-stalled
+          annotations:
+            description: "The Garage resync queue on {{ $labels.instance }} has more than 10000 blocks and has not decreased for 2 hours.  Deleted data stays on disk.  Examine the connections to the other nodes, and the disk of that node."
+          expr: >-
+            block_resync_queue_length > 10000
+            and
+            deriv(block_resync_queue_length[1h]) >= 0
+          for: 2h
+          labels:
+            severity: warning
         # The scrub count in the Garage UI is a lifetime total.  This metric
         # starts at zero when Garage starts, and Garage exports it only after
         # the first corrupt block.  The second term finds that new series.  It
