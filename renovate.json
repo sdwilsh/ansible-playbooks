@@ -749,15 +749,37 @@
       ]
     },
     {
-      "automerge": false,
-      "description": "A new commit for an Ansible collection or role needs a review, also when its tag did not change.",
+      "description": "One weekly update for the minor and patch releases of the Ansible collections and roles.  Majors and moved tags stay separate, and the marinatedconcrete preset groups its own collection.",
+      "groupName": "ansible-collections",
       "matchFileNames": [
         "images/mack/build_files/ansible/requirements.yml",
         "requirements.yml"
       ],
       "matchManagers": [
         "custom.regex"
+      ],
+      "matchPackageNames": [
+        "!marinatedconcrete/config"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "schedule": [
+        "after 4pm on tuesday"
       ]
+    },
+    {
+      "automerge": false,
+      "description": "A new commit for an Ansible collection or role needs a review, also when its tag did not change.  The minor and patch releases share one weekly update.",
+      "matchFileNames": [
+        "images/mack/build_files/ansible/requirements.yml",
+        "requirements.yml"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "separateMinorPatch": false
     }
   ],
   "prConcurrentLimit": 50,
