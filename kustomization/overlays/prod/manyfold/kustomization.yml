@@ -20,7 +20,7 @@ components:
   - ../../../components/pod-security-enforce-baseline
 helmCharts:
   - name: manyfold
-    version: 1.0.3
+    version: 1.0.4
     repo: https://charts.jeffresc.dev
     releaseName: manyfold
     valuesFile: values.yml
