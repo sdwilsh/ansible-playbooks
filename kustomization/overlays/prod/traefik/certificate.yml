@@ -46,3 +46,19 @@ spec:
     algorithm: ECDSA
     size: 384
   secretName: wildcard-hermes-api-hogs-tswn-us-secret
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-hermes-hogs-tswn-us-certificate
+spec:
+  commonName: "*.hermes.hogs.tswn.us"
+  dnsNames:
+    - "*.hermes.hogs.tswn.us"
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  secretName: wildcard-hermes-hogs-tswn-us-secret

@@ -8,3 +8,4 @@ spec:
     - secretName: wildcard-hogs-tswn-us-secret
     - secretName: wildcard-tswn-us-secret
     - secretName: wildcard-hermes-api-hogs-tswn-us-secret
+    - secretName: wildcard-hermes-hogs-tswn-us-secret
