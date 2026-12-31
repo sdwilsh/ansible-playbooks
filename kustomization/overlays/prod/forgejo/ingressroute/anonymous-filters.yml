@@ -1,0 +1,47 @@
+---
+# Each filter combination on an issue list is a slow query, and crawlers try
+# them all.  Anonymous visitors can only page, sort, and select state or type.
+# Forgejo sets the session and persistent cookies only when a sign-in starts.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: forgejo-anonymous-filters
+spec:
+  entryPoints:
+    - websecure
+    - websecure-ext
+  routes:
+    - kind: Rule
+      match: "Host(`code.tswn.us`) && \
+        PathRegexp(`^/[^/]+/[^/]+/(?:issues|pulls)/?$`) && \
+        (QueryRegexp(`assignee`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`labels`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`milestone`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`poster`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`project`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`q`, `^(?:[^0]|0.)`)) && \
+        !HeaderRegexp(`Cookie`, `(?:^|;) *(?:persistent|session)=`)"
+      middlewares:
+        - name: refuse-all-middleware
+      priority: 100
+      services:
+        - name: forgejo-http
+          port: http
+    # A milestone page ignores the milestone parameter, but its own links
+    # contain it.
+    - kind: Rule
+      match: "Host(`code.tswn.us`) && \
+        PathRegexp(`^/[^/]+/[^/]+/milestone/[0-9]+/?$`) && \
+        (QueryRegexp(`assignee`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`labels`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`poster`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`project`, `^(?:[^0]|0.)`) || \
+        QueryRegexp(`q`, `^(?:[^0]|0.)`)) && \
+        !HeaderRegexp(`Cookie`, `(?:^|;) *(?:persistent|session)=`)"
+      middlewares:
+        - name: refuse-all-middleware
+      priority: 100
+      services:
+        - name: forgejo-http
+          port: http
+  tls: {}
