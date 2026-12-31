@@ -213,13 +213,20 @@ To add a Webapp for another agent:
 ## What the agent knows
 
 The agent cannot tell that it has no internet, and a refused request alerts the operator.  The
-shared patch gives it two files through `spec.hermes.workspace.files`.  The agent works in
+shared patch gives it files through `spec.hermes.workspace.files`.  The agent works in
 `/opt/data`, and Hermes injects `.hermes.md` from there into every session.  It says that the `Pod`
 has no network and sends the agent to the `bifrost-mcp` skill.  The skill names the Bifrost servers
 and the code-mode traps, such as Starlark in place of Python.  Keep both short, because they cost
 prompt space at every turn.  Bifrost code mode is the only way out, so its tools must always be in
 the prompt.  `tools.tool_search.enabled: "off"` does that.  With it on, Hermes hides the MCP tools
 behind `tool_search`, and the agent did not find `executeToolCode`.
+
+The patch also ships the `cluster-alarms` skill.  It holds the facts that an alarm check needs: the
+Grafana datasource uids, the place of the rule files, and what the `kubernetes` server can read.
+Update it when one of those changes, such as the RBAC in `../kubernetes-mcp/rbac.yml`.  The operator
+copies the files over the old ones at each start, so an edit by the agent lasts only until the next
+restart.  `hermes curator lock <skill>` stops the agent and the curator from changing a skill.  The
+lock is in `skills/.usage.json` on the volume, so run it once for each shipped skill of a new agent.
 
 `skills.disabled` and `agent.disabled_toolsets` turn off what cannot work without a network, a
 desktop, or an account.  The bundled `blocked-page-recovery` skill is in that list, because it
@@ -305,8 +312,9 @@ kubectl -n <namespace> delete secret <name>
 - In the agent container, `hermes mcp test bifrost` connects and lists `listToolFiles`,
   `readToolFile`, `getToolDocs`, and `executeToolCode`.
 - `hermes plugins list` shows `pstack` as enabled.
-- The prompt of a new session holds the `.hermes.md` text, lists `bifrost-mcp` as a skill, and
-  has the `mcp__bifrost__executeToolCode` tool.
+- The prompt of a new session holds the `.hermes.md` text, lists `bifrost-mcp` and `cluster-alarms`
+  as skills, and has the `mcp__bifrost__executeToolCode` tool.
+- `hermes curator status` shows `bifrost-mcp` and `cluster-alarms` as locked.
 - In the agent container, `getent hosts example.com` fails.
 - In the agent container, `curl --cacert /egress-proxy-ca/ca.crt -x http://172.17.0.21:8080
   https://bifrost.tswn.us/` returns 403.  This is the proxy, and the management API is closed.
