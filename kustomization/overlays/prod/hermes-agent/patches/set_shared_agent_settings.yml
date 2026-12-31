@@ -135,8 +135,10 @@
       enabled: true
     # The operator copies this over config.yaml at each start.
     raw:
-      # These toolsets need a browser, a desktop, a display, a cloud service, or a
-      # speaker, and the Pod has none.  The names are the keys of `TOOLSETS`.
+      # These toolsets need a browser, a desktop, a display, a cloud service, a
+      # speaker, or the internet, and the Pod has none.  The `kagi` MCP server
+      # searches and fetches pages in place of `web`.  The names are the keys
+      # of `TOOLSETS`.
       agent:
         disabled_toolsets:
           - browser
@@ -146,6 +148,7 @@
           - image_gen
           - project
           - tts
+          - web
       # `auto` inherits the main model.  These tasks name the Qwen model on
       # Bifrost instead.  The list covers the tasks of the pinned image, so
       # an image bump can add one.  `kanban_estimator` and `side_question` are
