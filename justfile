@@ -903,6 +903,11 @@ traefik-pin-check:
     fi
     echo "{{ BOLD + GREEN }}OK{{ NORMAL }} ${built}"
 
+# Upgrade the Longhorn engine of the strict-local volumes of one CNPG cluster, with one switchover
+[group('longhorn')]
+cnpg-engine-upgrade namespace cluster:
+    scripts/cnpg-engine-upgrade.sh {{ namespace }} {{ cluster }}
+
 [group('longhorn')]
 longhorn-allow-trim:
     #!/usr/bin/env bash
