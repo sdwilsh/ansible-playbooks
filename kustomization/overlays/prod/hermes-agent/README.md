@@ -210,6 +210,26 @@ To add a Webapp for another agent:
    and `HERMES_WEBAPP_PUBLIC_URL`.  In the agent file, name it in `dotEnv.configMapRefs`, and add a
    host for port 9120.
 
+## What the agent knows
+
+The agent cannot tell that it has no internet, and a refused request alerts the operator.  The
+shared patch gives it two files through `spec.hermes.workspace.files`.  The agent works in
+`/opt/data`, and Hermes injects `.hermes.md` from there into every session.  It says that the `Pod`
+has no network and sends the agent to the `bifrost-mcp` skill.  The skill names the Bifrost servers
+and the code-mode traps, such as Starlark in place of Python.  Keep both short, because they cost
+prompt space at every turn.  Bifrost code mode is the only way out, so its tools must always be in
+the prompt.  `tools.tool_search.enabled: "off"` does that.  With it on, Hermes hides the MCP tools
+behind `tool_search`, and the agent did not find `executeToolCode`.
+
+`skills.disabled` and `agent.disabled_toolsets` turn off what cannot work without a network, a
+desktop, or an account.  The bundled `blocked-page-recovery` skill is in that list, because it
+sends the agent to mirrors and archives.  A new bundled skill shows up in the prompt until it is
+added to the list.
+
+Compression runs on `vllm/DeepSeek-V4.1-Flash`.  A session of 268K tokens overran the Qwen model
+and aborted after 600 seconds.  The Qwen `context_length` is the `--context` of its server in
+`local-llm/group-a`.
+
 ## The plugin
 
 The `plugins` list of the `HermesAgent` cannot install the pstack plugin.  The operator gives that
@@ -255,6 +275,13 @@ The overlay works around these gaps.  Each line names the upstream fix.
 - `HERMES_DISABLE_LAZY_INSTALLS`, `security.allow_lazy_installs: false`, `updates.check: false`,
   and `plugins.auto_update_check_hours: 0` stop background calls to GitHub and the Hermes
   catalog.  Fix: one switch for offline use.
+- The Webapp calls `hermes-agent.nousresearch.com` for the plugin catalog and the skills index,
+  and it calls GitHub, `skills.sh`, `clawhub.ai`, `chat-agents.lobehub.com`, and `browse.sh` for
+  skills search.  Hermes has no setting for them, so `NO_PROXY` names the hosts.  The call then
+  fails on the missing DNS after 5 seconds and the proxy sees nothing.  Fix: a setting for the
+  live catalog and the hub sources.
+- The `/model` page calls `models.dev`.  `models_dev.url` points at a closed loopback port, which
+  `NO_PROXY` keeps off the proxy.  Fix: a setting that turns the registry off.
 
 ## Checks after a deploy
 
@@ -268,6 +295,8 @@ The overlay works around these gaps.  Each line names the upstream fix.
 - In the agent container, `hermes mcp test bifrost` connects and lists `listToolFiles`,
   `readToolFile`, `getToolDocs`, and `executeToolCode`.
 - `hermes plugins list` shows `pstack` as enabled.
+- The prompt of a new session holds the `.hermes.md` text, lists `bifrost-mcp` as a skill, and
+  has the `mcp__bifrost__executeToolCode` tool.
 - In the agent container, `getent hosts example.com` fails.
 - In the agent container, `curl --cacert /egress-proxy-ca/ca.crt -x http://172.17.0.21:8080
   https://bifrost.tswn.us/` returns 403.  This is the proxy, and the management API is closed.
