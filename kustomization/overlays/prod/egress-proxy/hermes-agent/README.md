@@ -38,6 +38,24 @@ from the deny list of this instance.  Each other address in the range stays deni
 responses of Bifrost without a buffer.  A wait of 450 seconds with only heartbeat lines does not
 close the connection.
 
+## The Bifrost key of each agent
+
+The proxy holds the Bifrost key of each agent, and the agent holds a placeholder,
+`proxy-bifrost-<agent>`.  In each request to `bifrost.tswn.us` inside TLS, the proxy puts the key
+in place of the placeholder in the `Authorization` header.  `spec.secrets` in `egressproxy.yml`
+maps each placeholder to a `Secret` in the `egress-proxy` `Namespace`.  The proxy does not change
+the body, so a placeholder in a tool argument reaches Bifrost as it is.  A plain `http://` request
+also keeps the placeholder.
+
+The placeholders are in this repository.  An agent can send the placeholder of another agent and
+use the key of that agent.  An agent that must not do so needs its own instance.
+
+To add an agent, add a `Secret` named `hermes-agent-<agent>-bifrost-secret` to `secrets` in
+`group_vars/kairos_prod.yml`, with the key in `api-key`, and run the play.  Then add an entry to
+`spec.secrets` and run `just generate-egress-proxy`.  The proxy `Pod`s do not start before the
+`Secret` exists.  After a change to a key, restart the proxy `Deployment`, because a `Pod` reads
+the key once.
+
 ## The allowlist is the boundary
 
 The agent container and the `install-pstack` init container of the `HermesAgent` set

@@ -52,6 +52,15 @@ spec:
       methods: [POST]
       paths:
         - "/sdwilsh/hermes-pstack/git-upload-pack"
+  # Each agent holds a placeholder, and the proxy puts the Bifrost key of that
+  # agent in its place.  An added agent gets its own entry and Secret.
+  secrets:
+    - header: Authorization
+      host: bifrost.tswn.us
+      placeholder: proxy-bifrost-sdwilsh
+      secret:
+        key: api-key
+        name: hermes-agent-sdwilsh-bifrost-secret
   # Never change this while a client uses it.  Clients with no DNS need a fixed
   # address, from the static band 172.17.0.0/24.  Dynamic allocation uses that
   # band only when the rest of the range is full.

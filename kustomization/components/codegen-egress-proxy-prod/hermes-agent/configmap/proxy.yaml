@@ -112,3 +112,26 @@ transforms:
       # host, so use it only for a short test.
       warn: false
     name: allowlist
+  # The client holds a placeholder, and the proxy puts the secret in its place
+  # in the one header, for port 443 only.  `require_tls` keeps the placeholder
+  # in a plain HTTP request.  No entry sets `require`, which plain HTTP would
+  # skip, and which would reject the placeholders of the other entries on the
+  # same host.
+  - config:
+      secrets:
+        - replace:
+            match_body: false
+            match_headers:
+              - "Authorization"
+            match_path: false
+            match_query: false
+            proxy_value: "proxy-bifrost-sdwilsh"
+          rules:
+            - host: "bifrost.tswn.us"
+              ports:
+                - 443
+              require_tls: true
+          source:
+            path: "/etc/iron-proxy/secrets/hermes-agent-sdwilsh-bifrost-secret/api-key"
+            type: file
+    name: secrets

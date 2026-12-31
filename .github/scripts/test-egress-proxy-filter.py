@@ -381,6 +381,27 @@ class Instance(unittest.TestCase):
             with self.subTest(instance=path.parent.name):
                 instance(yaml.safe_load(path.read_text()), path.parent.name)
 
+    def test_each_secret_of_an_instance_comes_from_the_play(self):
+        # A missing Secret or key keeps the new proxy Pods from starting.
+        class Loader(yaml.SafeLoader):
+            pass
+
+        Loader.add_constructor("!vault", lambda loader, node: "vaulted")
+        group_vars = yaml.load((ROOT / "group_vars/kairos_prod.yml").read_text(), Loader=Loader)
+        made = {
+            (entry["name"], key)
+            for entry in group_vars["secrets"]
+            if entry["namespace"] == "egress-proxy"
+            for key in entry["stringData"]
+        }
+        checked = []
+        for path in sorted((ROOT / "kustomization/overlays/prod/egress-proxy").glob("*/egressproxy.yml")):
+            for entry in yaml.safe_load(path.read_text())["spec"].get("secrets", []):
+                with self.subTest(instance=path.parent.name, placeholder=entry["placeholder"]):
+                    self.assertIn((entry["secret"]["name"], entry["secret"]["key"]), made)
+                checked.append(path.parent.name)
+        self.assertIn("hermes-agent", checked)
+
     def test_the_client_patch_opens_the_relay_ports_of_the_instance(self):
         # Each client patch repeats `relayPorts` by hand.
         checked = []

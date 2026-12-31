@@ -22,6 +22,25 @@ spec:
     metadata:
       labels:
         hogs.tswn.us/traefik-client: "true"
+    spec:
+      containers:
+        - name: iron-proxy
+          volumeMounts:
+            - mountPath: /etc/iron-proxy/secrets
+              name: secrets
+              readOnly: true
+      # The `secrets` transform reads each key from
+      # `/etc/iron-proxy/secrets/<Secret>/<key>`.
+      volumes:
+        - name: secrets
+          projected:
+            defaultMode: 0440
+            sources:
+              - secret:
+                  items:
+                    - key: "api-key"
+                      path: "hermes-agent-sdwilsh-bifrost-secret/api-key"
+                  name: "hermes-agent-sdwilsh-bifrost-secret"
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
