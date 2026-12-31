@@ -67,6 +67,11 @@ spec:
                   fieldPath: status.podIP
             - name: WAIT_IDLE_SECONDS
               value: "600"
+            # The gufo servers find each other through a socket in
+            # `$XDG_DATA_HOME/gufo/peers`.  The root is read-only.  The folder
+            # has its own small `emptyDir`, so it cannot fill `/run`.
+            - name: XDG_DATA_HOME
+              value: /var/lib/gufo
           lifecycle:
             preStop:
               exec:
@@ -90,6 +95,8 @@ spec:
               readOnly: true
             - mountPath: /tmp
               name: tmp
+            - mountPath: /var/lib/gufo
+              name: gufo-data
           startupProbe:
             exec:
               command:
@@ -161,3 +168,7 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 2Gi
+        - emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+          name: gufo-data
