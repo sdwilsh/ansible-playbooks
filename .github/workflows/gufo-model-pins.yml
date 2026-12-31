@@ -1,0 +1,56 @@
+---
+name: Gufo Model Pins
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/check-gufo-model-pins.py
+      - .github/workflows/gufo-model-pins.yml
+      - images/sif/Containerfile
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  report:
+    name: Report the model pins that gufo moves
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The report is advice.  A pin moves with the sif digest, not with this
+      # pull request.  Only an error in the script fails the job.
+      - name: Compare the model pins with the gufo locks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          .github/scripts/check-gufo-model-pins.py > "${RUNNER_TEMP}/report.md"
+          cat "${RUNNER_TEMP}/report.md" >> "${GITHUB_STEP_SUMMARY}"
+
+      # The marker finds the comment of an earlier run.  Only the bot counts.
+      - name: Update the pull request comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKER: "<!-- gufo-model-pins -->"
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          { echo "${MARKER}"; cat "${RUNNER_TEMP}/report.md"; } > "${RUNNER_TEMP}/comment.md"
+          ids=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/issues/${PULL_REQUEST}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${MARKER}\"))) | .id")
+          id="${ids%%$'\n'*}"
+          if [ -n "${id}" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" \
+              --field body="@${RUNNER_TEMP}/comment.md"
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PULL_REQUEST}/comments" \
+              --field body="@${RUNNER_TEMP}/comment.md"
+          fi

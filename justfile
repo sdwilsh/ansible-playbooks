@@ -702,6 +702,11 @@ gofmtfix:
         echo "{{ BOLD + GREEN }}OK{{ NORMAL }}"
     done
 
+# Report the model pins of local-llm that the gufo commit of sif moves
+[group('images')]
+gufo-model-pins:
+    .github/scripts/check-gufo-model-pins.py
+
 # Run `hadolint` on all `Dockerfile`s
 [group('lint')]
 hadolint:
