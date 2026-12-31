@@ -2,6 +2,9 @@
 # for a new release tag and sets the commit to that tag.
 ARG GUFO_VERSION=v0.46.0
 ARG GUFO_COMMIT=bfb658d4fc406042e2bac270613df935a41678f9
+# The GLM-5.3 Flash extension has no release tags.  Renovate moves the commit
+# to the head of its `main` branch.
+ARG GLM53_COMMIT=183ed346f3659a6aadd0db10eed2389f046fd0b6
 
 FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS builder
 
@@ -28,11 +31,13 @@ FROM docker.io/nixos/nix:2.36.1@sha256:c6d705b3a31501522d4492c4c136d785618a593ea
 
 ARG GUFO_VERSION
 ARG GUFO_COMMIT
+ARG GLM53_COMMIT
 # A build can set a local flake source, for example `git+file:///gufo-src?rev=...`.
 ARG GUFO_FLAKE_REF=github:gufo-org/gufo/${GUFO_COMMIT}
 # A build can limit nix, for example `NIX_CONFIG="max-jobs = 1"`.
 ARG NIX_CONFIG=""
 # The expression sets the release version.  The flake accepts only X.Y.Z in `version.txt`.
+# `extensions` adds the GLM-5.3 Flash source.  gufo still builds each extension of its tree.
 # `bin/gufo` is a wrapper script.  The ELF is `bin/.gufo-wrapped`, so the
 # library checks read that file and must find `libamdhip64`.
 # Nix ignores the `nixConfig` of the flake.  The cache holds the ROCm closure.
@@ -43,7 +48,8 @@ RUN { echo "experimental-features = nix-command flakes"; \
     } >> /etc/nix/nix.conf \
   && nix build --out-link /gufo-result --expr " \
        (builtins.getFlake \"${GUFO_FLAKE_REF}\").packages.x86_64-linux.default.override { \
-         releaseVersion = \"${GUFO_VERSION#v}\"; }" \
+         releaseVersion = \"${GUFO_VERSION#v}\"; \
+         extensions = [ (builtins.fetchTree \"github:franzmoca/glm53-gufo-extension/${GLM53_COMMIT}\") ]; }" \
   && LD_TRACE_LOADED_OBJECTS=1 /gufo-result/bin/.gufo-wrapped | grep -q libamdhip64 \
   && ! LD_TRACE_LOADED_OBJECTS=1 /gufo-result/bin/.gufo-wrapped | grep 'not found'
 
@@ -100,6 +106,7 @@ RUN set -o pipefail \
   && ldd "$(dirname "$(readlink -f /usr/local/bin/gufo)")/.gufo-wrapped" | grep libamdhip64 \
   && ! ldd "$(dirname "$(readlink -f /usr/local/bin/gufo)")/.gufo-wrapped" | grep "not found" \
   && /usr/local/bin/gufo --version | grep deepseek41flash \
+  && /usr/local/bin/gufo --version | grep glm53flash \
   && /usr/local/bin/ps --version \
   && test -x /command/with-contenv \
   && test -x /command/s6-svstat \

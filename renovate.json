@@ -26,6 +26,20 @@
       "versioningTemplate": "loose"
     },
     {
+      "currentValueTemplate": "main",
+      "customType": "regex",
+      "datasourceTemplate": "git-refs",
+      "depNameTemplate": "franzmoca/glm53-gufo-extension",
+      "description": "The GLM-5.3 Flash extension has no release tags, so Renovate moves the commit to the head of `main`.",
+      "managerFilePatterns": [
+        "/^images/sif/Containerfile$/"
+      ],
+      "matchStrings": [
+        "ARG GLM53_COMMIT=(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "packageNameTemplate": "https://github.com/franzmoca/glm53-gufo-extension"
+    },
+    {
       "currentValueTemplate": "latest",
       "customType": "regex",
       "datasourceTemplate": "docker",
@@ -378,13 +392,14 @@
     {
       "automerge": true,
       "automergeType": "branch",
-      "description": "Build inputs and tooling.  CI builds and lints the branch, and each deploy is a separate update.  Gufo stays manual because each release gets a benchmark.",
+      "description": "Build inputs and tooling.  CI builds and lints the branch, and each deploy is a separate update.  Gufo and the GLM-5.3 Flash extension stay manual because each change gets a benchmark.",
       "matchFileNames": [
         ".devcontainer/**",
         "images/**"
       ],
       "matchPackageNames": [
-        "!gufo-org/gufo"
+        "!gufo-org/gufo",
+        "!https://github.com/franzmoca/glm53-gufo-extension"
       ],
       "matchUpdateTypes": [
         "digest",
