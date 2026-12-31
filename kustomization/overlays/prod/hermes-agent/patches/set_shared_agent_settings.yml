@@ -282,6 +282,7 @@
           - youtube-content
         external_dirs:
           - plugins/pstack/skills
+      timezone: America/Los_Angeles
       # Tool Search hid the MCP tools of Bifrost, and the agent never found
       # `executeToolCode`.  With it off, each MCP tool is in the prompt.
       tools:
@@ -320,6 +321,8 @@
       value: /egress-proxy-ca/ca.crt
     - name: SSL_CERT_FILE
       value: /egress-proxy-ca/ca.crt
+    - name: TZ
+      value: America/Los_Angeles
 - op: add
   path: /spec/hermes/image
   value: &hermes-image docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
