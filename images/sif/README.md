@@ -13,7 +13,8 @@ writable `/run` and the models on `/models`.
 
 `MODELS` takes seven fields for each record, and the last two are optional:
 `alias|base URL|shard names|port|context size|extra arguments|kind`.  The extra arguments must
-not hold `--host`, `--port`, `-i` or `-p`.
+not repeat each other or an option of the script, such as `--model`.  `gufo` stops at start if
+it gets an option two times.  The script rejects only `--host`, `--port`, `-i`, and `-p`.
 
 | Kind            | Server                 | Shard names                               | Context size  |
 | --------------- | ---------------------- | ----------------------------------------- | ------------- |

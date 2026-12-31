@@ -8,9 +8,10 @@
 # An `asr` or `embedding` record has a model directory in place of the
 # shard names.  An `embedding` record has no context size.
 # This script puts the extra arguments at the end of the command line.
-# An argument there replaces the same argument from this script.
-# The script rejects `--host` and `--port` there.  It also rejects the short
-# forms `-i` and `-p`.
+# They must not repeat each other or an option of this script, such as
+# `--model`, `--context`, or `--served-model-name`.  `gufo` stops at start if
+# it gets an option two times.  The script rejects only `--host`, `--port`,
+# `-i`, and `-p` there.
 #
 # `rc.init` runs this script as `S6_STAGE2_HOOK`, before it compiles the
 # service database.  s6 removes the environment first, so `printcontenv`
