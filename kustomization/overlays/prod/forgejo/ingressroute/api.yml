@@ -18,9 +18,6 @@ spec:
         !HeaderRegexp(`Authorization`, `^(?:.{0,45}|.{47,}|\
         (?:[^t]|t[^o]|to[^k]|tok[^e]|toke[^n]|token[^ ]).*|\
         token .*[^0-9a-f].*)$`)"
-      middlewares:
-        - name: forwardauth-middleware
-          namespace: auth
       priority: 1000
       services:
         - name: forgejo-http
