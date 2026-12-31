@@ -1,0 +1,23 @@
+---
+# Anonymous visitors from outside the LAN pass the Anubis challenge first.
+# The policy lets git, the API, and the registry through, so they have no
+# route of their own.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure-ext
+    traefik.ingress.kubernetes.io/router.tls: "true"
+  name: forgejo-anubis
+spec:
+  rules:
+    - host: code.tswn.us
+      http:
+        paths:
+          - backend:
+              service:
+                name: anubis
+                port:
+                  name: anubis
+            path: /
+            pathType: Prefix

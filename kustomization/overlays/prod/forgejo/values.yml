@@ -108,7 +108,7 @@ gitea:
 
 ingress:
   annotations: 
-    traefik.ingress.kubernetes.io/router.entrypoints: websecure,websecure-ext
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
   enabled: true
   hosts:

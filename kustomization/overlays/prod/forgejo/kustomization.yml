@@ -74,6 +74,7 @@ resources:
   - cnpg/monitoring.yml
   - cnpg/scheduledbackup.yml
   - deployment/anubis.yml
+  - ingress/anubis.yml
   - ingress/ci.yml
   - ingress/login.yml
   - ingressroute/anonymous-filters.yml
