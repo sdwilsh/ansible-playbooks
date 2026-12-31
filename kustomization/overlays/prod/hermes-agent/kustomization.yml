@@ -9,8 +9,14 @@ components:
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-baseline
 configMapGenerator:
-  # The `HermesAgent` names this ConfigMap, and kustomize does not rewrite that
-  # name, so it takes no hash suffix.
+  # The `HermesAgent` names these ConfigMaps, and kustomize does not rewrite
+  # those names, so they take no hash suffix.  The egress proxy puts the real
+  # key in place of this placeholder.
+  - literals:
+      - HERMES_CUSTOM_BIFROST_API_KEY=proxy-bifrost-sdwilsh
+    name: sdwilsh-bifrost-configmap
+    options:
+      disableNameSuffixHash: true
   - literals:
       - HERMES_WEBAPP_CLIENT_ID=hermes-sdwilsh
       - HERMES_WEBAPP_PUBLIC_URL=https://sdwilsh.hermes.hogs.tswn.us

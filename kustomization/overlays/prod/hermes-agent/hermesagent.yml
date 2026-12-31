@@ -12,12 +12,12 @@ spec:
   hermes:
     workspace:
       dotEnv:
-        # The Webapp address and its Authelia client.  An added agent names its
-        # own ConfigMap, host, and client.
+        # The placeholder of the Bifrost key, the Webapp address, and the
+        # Authelia client.  An added agent names its own ConfigMaps, host, and
+        # client.
         configMapRefs:
+          - name: sdwilsh-bifrost-configmap
           - name: sdwilsh-webapp-configmap
-        secretRefs:
-          - name: sdwilsh-bifrost-secret
   networking:
     ingress:
       hosts:

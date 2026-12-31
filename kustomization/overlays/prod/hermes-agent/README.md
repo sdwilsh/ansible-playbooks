@@ -28,17 +28,16 @@ take that path out of the shared patch and its `test`, and give the setting to e
 
 To add an agent:
 
-1. Add a `HermesAgent` to `hermesagent.yml`, or to a new file in `resources`, with its own name,
-   a `spec.hermes.workspace.dotEnv.secretRefs` entry for its own Secret, and its own API host
+1. Make a new virtual key in Bifrost, and give it the models and the MCP servers that the agent
+   can use.  Each agent has its own key, so the key of one agent can change or end without the
+   others.
+2. Give the key to the egress proxy, as "The Bifrost key of each agent" in
+   `../egress-proxy/hermes-agent/README.md` tells.  Merge that change first.
+3. In `kustomization.yml`, add a ConfigMap `<agent>-bifrost-configmap` to `configMapGenerator`,
+   with `HERMES_CUSTOM_BIFROST_API_KEY=proxy-bifrost-<agent>`.
+4. Add a `HermesAgent` to `hermesagent.yml`, or to a new file in `resources`, with its own name,
+   a `spec.hermes.workspace.dotEnv.configMapRefs` entry for that ConfigMap, and its own API host
    under `spec.networking.ingress.hosts`.
-2. Add that Secret to `secrets` in `group_vars/kairos_prod.yml`, named `<agent>-bifrost-secret`,
-   with a new virtual key from Bifrost.  Each agent has its own key, so the key of one agent can
-   change or end without the others.  In Bifrost, give the key the models and the MCP servers that
-   the agent can use.
-3. Run `plays/k8s/prod.yml`, which creates the Secret and needs the vault password.  The `Pod`
-   waits in `ContainerCreating` until the Secret exists.
-4. After a change to a key, restart the `Pod`.  The operator writes `.env` only at start, so a new
-   key takes effect after the restart.
 
 ## The network
 
@@ -78,11 +77,12 @@ Hermes makes to a custom provider.  The dashboard and the management API are on
 `bifrost.hogs.tswn.us`, behind Authelia, and the allowlist has no rule for that host.  The virtual
 key decides which models the agent can use.
 
-`HERMES_CUSTOM_BIFROST_API_KEY` is the virtual key of the agent.  It is in the Secret
-`sdwilsh-bifrost-secret`, and the operator writes it to `/opt/data/.env` on the volume of the
-agent.  The volume uses the `longhorn-encrypted` class, because the file holds the key in clear
-text.  The proxy decrypts each request to check its path, so the key passes through the proxy
-`Pod`s.
+`HERMES_CUSTOM_BIFROST_API_KEY` is the placeholder `proxy-bifrost-sdwilsh`, and not the virtual
+key of the agent.  It is in the ConfigMap `sdwilsh-bifrost-configmap`, and the operator writes it to
+`/opt/data/.env` on the volume of the agent.  The egress proxy holds the key, and it puts the key in
+place of the placeholder in the `Authorization` header of each request to `bifrost.tswn.us`.  So
+the terminal of the agent can read `.env`, and a steered agent can send out only the placeholder.
+`../egress-proxy/hermes-agent/README.md` tells how the swap works.
 
 The agent container trusts the root CA of the proxy.  `SSL_CERT_FILE` adds it to the trust of the
 HTTP clients of Hermes, and `REQUESTS_CA_BUNDLE` does the same for `requests`.  Both name
@@ -154,8 +154,8 @@ it keeps it across restarts.  The key is `API_SERVER_KEY` in the `Secret` `sdwil
 kubectl -n hermes-agent get secret sdwilsh-hermes -o jsonpath='{.data.API_SERVER_KEY}' | base64 -d
 ```
 
-The operator writes both keys, this one and the Bifrost key, to `/opt/data/.env` on the encrypted
-volume of the agent, in clear text.
+The operator writes this key to `/opt/data/.env` on the encrypted volume of the agent, in clear
+text.
 
 ## The Webapp
 
@@ -283,10 +283,20 @@ The overlay works around these gaps.  Each line names the upstream fix.
 - The `/model` page calls `models.dev`.  `models_dev.url` points at a closed loopback port, which
   `NO_PROXY` keeps off the proxy.  Fix: a setting that turns the registry off.
 
+## Secrets that leave the play
+
+`plays/k8s/prod.yml` creates and updates each `Secret` in `secrets`, and it never deletes one.  When
+an entry leaves `secrets`, delete its `Secret` by hand after no `Pod` uses it:
+
+```sh
+kubectl -n <namespace> delete secret <name>
+```
+
 ## Checks after a deploy
 
-- The Secret of each agent exists, because the `Pod` stays in `ContainerCreating` without it.
-- After a key change, the `Pod` has restarted, so `.env` has the new key.
+- The ConfigMaps of each agent exist, because the `Pod` stays in `ContainerCreating` without them.
+- In the agent container, `grep -c proxy-bifrost- /opt/data/.env` gives 1.
+- After a key change, the proxy `Pod`s have restarted, so they hold the new key.
 - The `Pod` is Ready.
 - A chat reply arrives through Bifrost.  The model list in `/model` shows `vllm/DeepSeek-V4.1-Flash`
   and `vllm/Qwen3.8-27B-Q8_K_XL`.
