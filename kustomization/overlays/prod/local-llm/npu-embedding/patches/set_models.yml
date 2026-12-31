@@ -20,18 +20,17 @@ spec:
           readinessProbe:
             periodSeconds: 11
             timeoutSeconds: 6
-          # Requests are the median use, rounded up to 25m and 128Mi: 0.002
-          # cores and 3.07 GiB.  The memory limit is the 7.70 GiB peak working
-          # set (2048 inputs and 4K images), rounded up to 256Mi, plus one
-          # step.  2.88 GiB of the memory is NPU buffers, which count as
-          # container memory.
+          # Requests are the median use, rounded up to 25m and 128Mi: 0.035
+          # cores and 2.86 GiB.  The memory limit is the 2.94 GiB peak
+          # (3000 words of text), rounded up to 256Mi, plus one step.  2.43
+          # GiB of the memory is NPU buffers, which count as container memory.
           resources:
             limits:
               cpu: 12000m
-              memory: 8Gi
+              memory: 3328Mi
             requests:
-              cpu: 25m
-              memory: 3200Mi
+              cpu: 50m
+              memory: 2944Mi
           startupProbe:
             failureThreshold: 40
             periodSeconds: 15

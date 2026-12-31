@@ -20,17 +20,17 @@ spec:
           readinessProbe:
             periodSeconds: 11
             timeoutSeconds: 6
-          # Requests are the median use of the soak, rounded up to 25m and
-          # 128Mi: 0.036 cores and 11.60 GiB.  The memory limit is the 12.01
-          # GiB peak working set (17 requests in flight), rounded up to 256Mi.
-          # 9.10 GiB of the memory is NPU buffers, which count as container
-          # memory.  The CPU limit stays at the base value.
+          # Requests are the idle median use, rounded up to 25m and 128Mi:
+          # 0.035 cores and 5.46 GiB.  The memory limit is the 5.69 GiB peak
+          # working set, rounded up to 256Mi, plus one step.  5.22 GiB of the
+          # memory is NPU buffers, which count as container memory.  The CPU
+          # limit stays at the base value.
           resources:
             limits:
-              memory: 12544Mi
+              memory: 6144Mi
             requests:
               cpu: 50m
-              memory: 11904Mi
+              memory: 5632Mi
           startupProbe:
             failureThreshold: 40
             periodSeconds: 15
