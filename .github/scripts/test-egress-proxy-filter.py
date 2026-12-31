@@ -105,6 +105,12 @@ def document(**spec):
 
 SNI_ONLY = {"mode": "sni-only"}
 UDP = {"ports": ["50000-65535"], "relayPorts": "40000-40999"}
+SECRET = {
+    "header": "Authorization",
+    "host": "example.com",
+    "placeholder": "proxy-example-a",
+    "secret": {"key": "api-key", "name": "example-a-secret"},
+}
 
 
 class Instance(unittest.TestCase):
@@ -114,6 +120,7 @@ class Instance(unittest.TestCase):
         self.assertEqual(got["spec"]["tls"], {"mode": "mitm"})
         self.assertIsNone(got["spec"]["udp"])
         self.assertEqual(got["spec"]["rules"], [{"host": "example.com"}])
+        self.assertEqual(got["spec"]["secrets"], [])
 
     def test_service_and_upstream_pass_through(self):
         service = {"clusterIP": "172.17.0.21"}
@@ -142,9 +149,40 @@ class Instance(unittest.TestCase):
             {"udp": {"ports": ["1-65535"], "relayPorts": "9091-65535"}},
             {"upstream": {"allow": ["10.11.1.64/32"]}},
             {"service": {"clusterIP": "172.17.0.21"}, "tls": SNI_ONLY, "upstream": {"traefik": True}},
+            {"secrets": [SECRET, {**SECRET, "placeholder": "proxy-example-b"}]},
+            {"rules": [{"host": "*.example.com"}], "secrets": [{**SECRET, "host": "*.example.com"}]},
+            {"secrets": [{**SECRET, "header": "X-Api-Key", "placeholder": "a.B_c-12"}]},
+            {"secrets": []},
         ):
             with self.subTest(changes=changes):
                 instance(document(**changes), "example")
+
+    def test_secret_rejections(self):
+        for secrets, why in (
+            ({}, "Set spec.secrets to a list"),
+            ([{**SECRET, "require": True}], "must hold exactly header, host, placeholder, secret"),
+            ([{key: value for key, value in SECRET.items() if key != "header"}], "must hold exactly"),
+            (["proxy-example-a"], "must hold exactly"),
+            ([{**SECRET, "host": "example.org"}], "is the host of no rule"),
+            ([{**SECRET, "host": ["example.com"]}], "is the host of no rule"),
+            ([{**SECRET, "header": "Authorization: Bearer"}], "must be a header name"),
+            ([{**SECRET, "header": ""}], "must be a header name"),
+            ([{**SECRET, "placeholder": "short"}], "placeholder must be 8 or more"),
+            ([{**SECRET, "placeholder": "proxy example"}], "placeholder must be 8 or more"),
+            ([{**SECRET, "placeholder": 123456789}], "placeholder must be 8 or more"),
+            ([SECRET, SECRET], "is inside 'proxy-example-a'"),
+            ([SECRET, {**SECRET, "placeholder": "proxy-example-ab"}], "'proxy-example-a' is inside 'proxy-example-ab'"),
+            ([{**SECRET, "secret": {"name": "example-a-secret"}}], "must hold exactly key and name"),
+            ([{**SECRET, "secret": "example-a-secret"}], "must hold exactly key and name"),
+            ([{**SECRET, "secret": {"key": "api-key", "name": "Example"}}], "must be the name of a Secret"),
+            ([{**SECRET, "secret": {"key": "api/key", "name": "example-a-secret"}}], "must be a key of a Secret"),
+            ([{**SECRET, "secret": {"key": "..", "name": "example-a-secret"}}], "must be a key of a Secret"),
+        ):
+            with self.subTest(secrets=secrets):
+                with self.assertRaisesRegex(AnsibleFilterError, f"example/egressproxy.yml is not valid.*{why}"):
+                    instance(document(secrets=secrets), "example")
+        with self.assertRaisesRegex(AnsibleFilterError, "spec.secrets needs mitm mode"):
+            instance(document(secrets=[SECRET], tls=SNI_ONLY), "example")
 
     def test_the_private_spoke_needs_the_whole_ipv4_range(self):
         # 0.0.0.0/0 is not a plain edge.  Discord names each voice server by an
@@ -293,7 +331,7 @@ class Instance(unittest.TestCase):
 
     def test_a_wrong_type_is_an_error_message_and_not_a_traceback(self):
         wrong = (None, 0, 1, True, "text", [], ["x"], {}, {"x": 1})
-        valid = document(service={"clusterIP": "172.17.0.21"}, upstream={"traefik": True})
+        valid = document(secrets=[SECRET], service={"clusterIP": "172.17.0.21"}, upstream={"traefik": True})
         paths = (
             ("metadata",),
             ("spec",),
@@ -302,6 +340,14 @@ class Instance(unittest.TestCase):
             ("spec", "rules"),
             ("spec", "rules", 0),
             ("spec", "rules", 0, "host"),
+            ("spec", "secrets"),
+            ("spec", "secrets", 0),
+            ("spec", "secrets", 0, "header"),
+            ("spec", "secrets", 0, "host"),
+            ("spec", "secrets", 0, "placeholder"),
+            ("spec", "secrets", 0, "secret"),
+            ("spec", "secrets", 0, "secret", "key"),
+            ("spec", "secrets", 0, "secret", "name"),
             ("spec", "service"),
             ("spec", "service", "clusterIP"),
             ("spec", "upstream"),
@@ -543,6 +589,58 @@ class Codegen(unittest.TestCase):
                 self.assertEqual(labels.get("hogs.tswn.us/traefik-client"), "true" if name == "sni-only" else None)
                 service = self.resource(name, "Service", "iron-proxy-svc")["spec"]
                 self.assertEqual(service.get("clusterIP"), "172.17.0.250" if name == "mitm-udp" else None)
+
+    def test_secrets_swap_one_header_inside_tls_only(self):
+        transforms = self.config("mitm-udp")["transforms"]
+        self.assertEqual([transform["name"] for transform in transforms], ["allowlist", "secrets"])
+
+        def entry(header, host, placeholder, path):
+            return {
+                "replace": {
+                    "match_body": False,
+                    "match_headers": [header],
+                    "match_path": False,
+                    "match_query": False,
+                    "proxy_value": placeholder,
+                },
+                "rules": [{"host": host, "ports": [443], "require_tls": True}],
+                "source": {"path": f"/etc/iron-proxy/secrets/{path}", "type": "file"},
+            }
+
+        self.assertEqual(
+            transforms[1]["config"]["secrets"],
+            [
+                entry("Authorization", "api.example.com", "proxy-example-a", "example-a-secret/api-key"),
+                entry("Authorization", "api.example.com", "proxy-example-b", "example-b-secret/api-key"),
+                entry("X-Api-Key", "*.example.org", "proxy-example-org", "example-a-secret/org-key"),
+                entry("Authorization", "*.example.org", "proxy-example-c", "example-a-secret/api-key"),
+            ],
+        )
+
+    def test_each_secret_file_is_mounted_once(self):
+        pod = self.deployment("mitm-udp")
+        mount = next(mount for mount in pod["containers"][0]["volumeMounts"] if mount["name"] == "secrets")
+        volume = next(volume for volume in pod["volumes"] if volume["name"] == "secrets")
+        mounted = [
+            f"{mount['mountPath']}/{item['path']}"
+            for source in volume["projected"]["sources"]
+            for item in source["secret"]["items"]
+        ]
+        self.assertEqual(
+            [(source["secret"]["name"], source["secret"]["items"][0]["key"]) for source in volume["projected"]["sources"]],
+            [("example-a-secret", "api-key"), ("example-b-secret", "api-key"), ("example-a-secret", "org-key")],
+        )
+        read = {entry["source"]["path"] for entry in self.config("mitm-udp")["transforms"][1]["config"]["secrets"]}
+        self.assertEqual(sorted(mounted), sorted(read))
+        self.assertTrue(mount["readOnly"])
+        self.assertIn("ca", [volume["name"] for volume in pod["volumes"]])
+        self.assertIn("sysctls", pod["securityContext"])
+
+    def test_no_secrets_without_spec_secrets(self):
+        for name in ("mitm", "sni-only", "sni-only-udp"):
+            with self.subTest(name=name):
+                self.assertEqual([transform["name"] for transform in self.config(name)["transforms"]], ["allowlist"])
+                self.assertNotIn("secrets", [volume["name"] for volume in self.deployment(name)["volumes"]])
 
     def test_no_udp_without_spec_udp(self):
         self.assertNotIn("udp", self.config("sni-only")["proxy"])

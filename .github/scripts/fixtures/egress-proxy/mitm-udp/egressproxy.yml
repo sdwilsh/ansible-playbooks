@@ -13,6 +13,33 @@ spec:
         - "/v1/*"
     - cidr: 192.0.2.0/24
     - host: "*.example.org"
+  # Two clients on one host, one Secret with two keys, and one key that two
+  # hosts share.
+  secrets:
+    - header: Authorization
+      host: api.example.com
+      placeholder: proxy-example-a
+      secret:
+        key: api-key
+        name: example-a-secret
+    - header: Authorization
+      host: api.example.com
+      placeholder: proxy-example-b
+      secret:
+        key: api-key
+        name: example-b-secret
+    - header: X-Api-Key
+      host: "*.example.org"
+      placeholder: proxy-example-org
+      secret:
+        key: org-key
+        name: example-a-secret
+    - header: Authorization
+      host: "*.example.org"
+      placeholder: proxy-example-c
+      secret:
+        key: api-key
+        name: example-a-secret
   service:
     clusterIP: 172.17.0.250
   udp:

@@ -99,3 +99,30 @@ transforms:
       # host, so use it only for a short test.
       warn: {{ item.spec.warn | default(false) | lower }}
     name: allowlist
+{% if item.spec.secrets %}
+  # The client holds a placeholder, and the proxy puts the secret in its place
+  # in the one header, for port 443 only.  `require_tls` keeps the placeholder
+  # in a plain HTTP request.  No entry sets `require`, which plain HTTP would
+  # skip, and which would reject the placeholders of the other entries on the
+  # same host.
+  - config:
+      secrets:
+{% for secret in item.spec.secrets %}
+        - replace:
+            match_body: false
+            match_headers:
+              - {{ secret.header | to_json }}
+            match_path: false
+            match_query: false
+            proxy_value: {{ secret.placeholder | to_json }}
+          rules:
+            - host: {{ secret.host | to_json }}
+              ports:
+                - 443
+              require_tls: true
+          source:
+            path: {{ ('/etc/iron-proxy/secrets/' ~ secret.secret.name ~ '/' ~ secret.secret.key) | to_json }}
+            type: file
+{% endfor %}
+    name: secrets
+{% endif %}

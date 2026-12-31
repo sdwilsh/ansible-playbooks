@@ -47,7 +47,8 @@ The `disc-ripper/` instance is an example.
 1. Write `<client>/egressproxy.yml`.  It has the shape of a Kubernetes resource, but no
    kustomization reads it.  Set `metadata.name` to `<client>`, `spec.client.namespace` to the
    `Namespace` of the client, and `spec.rules` to the allowlist.  Do not write the `CONNECT`
-   rules.  Set `spec.tls.mode` for `sni-only` mode, and `spec.udp` for a [UDP relay](#udp-relay).
+   rules.  Set `spec.tls.mode` for `sni-only` mode, `spec.udp` for a [UDP relay](#udp-relay), and
+   `spec.secrets` to [keep a secret out of the client](#keep-a-secret-out-of-the-client).
    A client with no DNS needs a fixed address for the proxy.  Set `spec.service.clusterIP` to a
    free address in the static band 172.17.0.0/24, because dynamic allocation uses the rest of the
    range first.  The codegen writes the address into the `Service` of the instance.  Without the
@@ -98,6 +99,50 @@ this:
 The allowlist stays the boundary.  The rules still choose the host of each request, and in `mitm`
 mode also the method and the path.  The CA name constraints still permit only the hosts of the
 rules.
+
+## Keep a secret out of the client
+
+With `spec.secrets`, the client holds a placeholder and not the secret, such as an API key.  The
+proxy puts the secret in place of the placeholder in one header of the requests to one host.  A
+placeholder that leaks from the client is of no use without the proxy.
+
+```yaml
+spec:
+  secrets:
+    - header: Authorization
+      host: api.example.com
+      placeholder: proxy-example-client
+      secret:
+        key: api-key
+        name: example-client-secret
+```
+
+- `header`: the header that holds the placeholder.  The proxy does not look in the body, the path,
+  or the query string, so a placeholder there stays as it is.
+- `host`: the host of a rule in `spec.rules`.  The proxy sends the secret only to port 443 of the
+  names that this host matches.
+- `placeholder`: the value that the client sends, of 8 or more letters, digits, `.`, `-`, or `_`.
+  The proxy replaces it wherever it occurs in the header, so no placeholder can be part of another.
+- `secret`: the name and the key of a `Secret` in the `egress-proxy` `Namespace`.  The proxy sends
+  the exact value, so the value must not end in a newline.  The `Secret` comes from `secrets` in
+  `group_vars/kairos_prod.yml`, like each other `Secret`.
+
+The proxy puts the secret only in a request inside TLS (`require_tls`).  A plain `http://` request
+to the host keeps the placeholder.  The proxy does not reject a request that has no placeholder
+(`require`).  That check does not apply to plain HTTP, and the entry of one client would reject the
+requests of each other client on the same host.
+
+The proxy `Pod`s mount each key at `/etc/iron-proxy/secrets/<Secret>/<key>`.  A `Pod` reads the key
+at the first request that needs it, and keeps the value until it stops.  After a change to the
+`Secret`, restart the proxy `Deployment`.  A `Pod` does not start before each of its `Secret`s
+exists, so run the play before you merge the change that names a new `Secret`.
+
+The placeholders are not secret.  They are in this repository and in the configuration of the
+proxy.  Each client of an instance can send each placeholder of the instance, so the clients of
+one instance can use the secrets of each other.  A client that must not use the secret of another
+needs its own instance.
+
+`spec.secrets` needs `mitm` mode.  In `sni-only` mode the proxy cannot read a header.
 
 ## Reissue the CAs
 

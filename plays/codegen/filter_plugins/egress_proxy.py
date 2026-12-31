@@ -25,8 +25,9 @@ DOCUMENTATION = """
 """
 
 API_VERSION = "egress-proxy.hogs.tswn.us/v1alpha1"
-SPEC_KEYS = {"client", "rules", "service", "tls", "udp", "upstream", "warn"}
+SPEC_KEYS = {"client", "rules", "secrets", "service", "tls", "udp", "upstream", "warn"}
 RULE_KEYS = {"cidr", "host", "methods", "paths"}
+SECRET_KEYS = {"header", "host", "placeholder", "secret"}
 TLS_MODES = ("mitm", "sni-only")
 UDP_KEYS = {"ports", "relayPorts"}
 # A DNS name in lower case.  A wildcard is `*.` and a name of two labels or more.
@@ -34,6 +35,11 @@ LABEL = r"(?!-)[a-z0-9-]{1,63}(?<!-)"
 HOST = re.compile(rf"(?:{LABEL}\.)*{LABEL}")
 WILDCARD_HOST = re.compile(rf"\*\.(?:{LABEL}\.)+{LABEL}")
 METHOD = re.compile(r"[A-Z]+")
+# An HTTP field name, the key of a Secret, and a placeholder that no encoding
+# changes in a header.
+HEADER = re.compile(r"[A-Za-z0-9-]+")
+SECRET_KEY = re.compile(r"[-._a-zA-Z0-9]{1,253}")
+PLACEHOLDER = re.compile(r"[A-Za-z0-9._-]{8,}")
 PREFIX_LENGTH = re.compile(r"[0-9]{1,3}")
 # The apiserver cuts the pod generateName at 58 characters.  A longer
 # Deployment name loses the end of `-iron-proxy-deployment` in the pod name,
@@ -54,8 +60,9 @@ PORT_RANGE = re.compile(r"(\d+)(?:-(\d+))?")
 def egress_proxy_instance(document, directory):
     """Validate one `egressproxy.yml` and fill in the defaults of its spec.
 
-    The result has `directory`, `spec.tls.mode`, and `spec.udp`.  `spec.udp`
-    is None or holds `ports` and `relayPorts` as `{first, last}` ranges.
+    The result has `directory`, `spec.secrets`, `spec.tls.mode`, and
+    `spec.udp`.  `spec.udp` is None or holds `ports` and `relayPorts` as
+    `{first, last}` ranges.
     """
     try:
         return _instance(document, directory)
@@ -101,12 +108,53 @@ def _instance(document, directory):
         raise ValueError(
             "spec.rules has no host rule, so the CA would permit no name.  Add a host rule, or set spec.tls.mode to sni-only."
         )
+    secrets = _secrets(spec.get("secrets", []), rules, mode)
     if udp and spec.get("upstream", {}).get("allow"):
         raise ValueError(
             "spec.upstream.allow and spec.udp cannot be used together.  The UDP relay and its NetworkPolicy refuse "
             "the private ranges whatever spec.upstream.allow holds, so the entry would work for TCP only."
         )
-    return {**document, "directory": directory, "spec": {**spec, "rules": rules, "tls": {"mode": mode}, "udp": udp}}
+    return {
+        **document,
+        "directory": directory,
+        "spec": {**spec, "rules": rules, "secrets": secrets, "tls": {"mode": mode}, "udp": udp},
+    }
+
+
+def _secrets(entries, rules, mode):
+    if not isinstance(entries, list):
+        raise ValueError("Set spec.secrets to a list.")
+    if entries and mode != "mitm":
+        raise ValueError("spec.secrets needs mitm mode.  In sni-only mode the proxy cannot read a header.")
+    hosts = {rule["host"] for rule in rules if "host" in rule}
+    for index, entry in enumerate(entries):
+        where = f"spec.secrets[{index}]"
+        if not isinstance(entry, dict) or set(entry) != SECRET_KEYS:
+            raise ValueError(f"{where} must hold exactly {', '.join(sorted(SECRET_KEYS))}.")
+        if not isinstance(entry["host"], str) or entry["host"] not in hosts:
+            raise ValueError(f"{where}.host {entry['host']!r} is the host of no rule.  The proxy would never send the secret.")
+        if not isinstance(entry["header"], str) or not HEADER.fullmatch(entry["header"]):
+            raise ValueError(f"{where}.header {entry['header']!r} must be a header name, for example Authorization.")
+        if not isinstance(entry["placeholder"], str) or not PLACEHOLDER.fullmatch(entry["placeholder"]):
+            raise ValueError(
+                f"{where}.placeholder must be 8 or more letters, digits, dots, hyphens, or underscores, "
+                "for example proxy-example-client."
+            )
+        secret = entry["secret"]
+        if not isinstance(secret, dict) or set(secret) != {"key", "name"}:
+            raise ValueError(f"{where}.secret must hold exactly key and name.")
+        if not isinstance(secret["name"], str) or not HOST.fullmatch(secret["name"]):
+            raise ValueError(f"{where}.secret.name {secret['name']!r} must be the name of a Secret in egress-proxy.")
+        if not isinstance(secret["key"], str) or not SECRET_KEY.fullmatch(secret["key"]) or secret["key"] in (".", ".."):
+            raise ValueError(f"{where}.secret.key {secret['key']!r} must be a key of a Secret, for example api-key.")
+    # The proxy replaces each placeholder wherever it occurs in the header, so a
+    # placeholder inside another one would put the wrong secret in part of it.
+    placeholders = [entry["placeholder"] for entry in entries]
+    for index, placeholder in enumerate(placeholders):
+        for other in placeholders[:index] + placeholders[index + 1 :]:
+            if placeholder in other:
+                raise ValueError(f"The placeholder {placeholder!r} is inside {other!r}.  Make each placeholder unique and not part of another.")
+    return entries
 
 
 def _check_service(service):

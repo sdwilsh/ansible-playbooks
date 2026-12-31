@@ -3,6 +3,7 @@
 {% set mitm = item.spec.tls.mode == 'mitm' %}
 {% set udp = item.spec.udp %}
 {% set traefik = item.spec.upstream.traefik | default(false) %}
+{% set secrets = item.spec.secrets %}
 ---
 {% if mitm %}
 apiVersion: cert-manager.io/v1
@@ -24,7 +25,7 @@ kind: Certificate
 metadata:
   name: iron-proxy-ca-certificate
 {% endif %}
-{% if traefik or not mitm or udp %}
+{% if traefik or not mitm or udp or secrets %}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -37,7 +38,7 @@ spec:
       labels:
         hogs.tswn.us/traefik-client: "true"
 {% endif %}
-{% if not mitm or udp %}
+{% if not mitm or udp or secrets %}
     spec:
 {% if not mitm %}
       containers:
@@ -45,6 +46,13 @@ spec:
           volumeMounts:
             - $patch: delete
               mountPath: /etc/iron-proxy/ca
+{% elif secrets %}
+      containers:
+        - name: iron-proxy
+          volumeMounts:
+            - mountPath: /etc/iron-proxy/secrets
+              name: secrets
+              readOnly: true
 {% endif %}
 {% if udp %}
       # The UDP relay binds an ephemeral port.  This range is the only one
@@ -58,6 +66,21 @@ spec:
       volumes:
         - $patch: delete
           name: ca
+{% elif secrets %}
+      # The `secrets` transform reads each key from
+      # `/etc/iron-proxy/secrets/<Secret>/<key>`.
+      volumes:
+        - name: secrets
+          projected:
+            defaultMode: 0440
+            sources:
+{% for secret in secrets | map(attribute='secret') | unique %}
+              - secret:
+                  items:
+                    - key: {{ secret.key | to_json }}
+                      path: {{ (secret.name ~ '/' ~ secret.key) | to_json }}
+                  name: {{ secret.name | to_json }}
+{% endfor %}
 {% endif %}
 {% endif %}
 {% endif %}
