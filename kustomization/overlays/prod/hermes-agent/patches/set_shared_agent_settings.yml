@@ -282,6 +282,11 @@
           - youtube-content
         external_dirs:
           - plugins/pstack/skills
+      telemetry:
+        shared_metrics:
+          enabled: false
+          offer_version: 2
+          send: false
       timezone: America/Los_Angeles
       # Tool Search hid the MCP tools of Bifrost, and the agent never found
       # `executeToolCode`.  With it off, each MCP tool is in the prompt.
