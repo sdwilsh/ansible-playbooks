@@ -7,4 +7,41 @@ common__interfaces:
 common__ip_addresses:
   - 10.11.0.123/23
 
+# This node holds GLM-5.3 Flash.  The NPU rollouts float over the GPU
+# nodes, and each node has one NPU slot.  So one NPU server can also run
+# here, and the tables budget the largest NPU limit.
+# `group_vars/kairos_gpuworker.yml` gives the common floor and the rule
+# for the GTT limit.  GLM-5.3 Flash keeps its experts in container memory.
+# GTT holds the dense weights and the context of the session.  One session
+# at 163840 tokens uses 23.25 GiB of GTT at its highest.
+#
+# | Item                   |    GiB | Source                          |
+# | ---------------------- | -----: | ------------------------------- |
+# | node memory            | 184.56 | `kubectl get node`              |
+# | common floor           |   7.31 | group vars                      |
+# | GTT for GLM-5.3 Flash  |  26.00 | limit                           |
+# | `local-llm` container  | 136.00 | planned GLM limit               |
+# | largest NPU container  |   6.00 | `npu-asr` limit                 |
+# | host memory not used   |   9.25 | node less the four above        |
+#
+# The pods total must stay below `allocatable`.  `allocatable` is 152.56
+# GiB: 184.56 less 26 `system-reserved`, 2 `kube-reserved`, and 4
+# `eviction-hard`.
+#
+# | Item                   |    GiB | Source                          |
+# | ---------------------- | -----: | ------------------------------- |
+# | `local-llm` container  | 136.00 | planned GLM limit               |
+# | largest NPU container  |   6.00 | `npu-asr` limit                 |
+# | other pods             |   0.58 | peak over 1 hour                |
+# | **total**              | 142.58 |                                 |
+# | `allocatable` left     |   9.98 | 152.56 less total               |
+#
+# | Item                   | measured | limit | margin |
+# | ---------------------- | -------: | ----: | -----: |
+# | GLM-5.3 Flash, 1 sess. |    23.25 | 26.00 |   2.75 |
+#
+# The GLM value is the peak GTT of 4 new servers on this node, with all
+# experts in memory.  A change to the limit needs a reboot.
+gpuworker_gtt_limit_gib: 26
+
 kairos__disks_to_format: []
