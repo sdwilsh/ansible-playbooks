@@ -4,6 +4,9 @@ certManager:
 manager:
   heartbeat:
     enabled: false
+  image:
+    repository: ghcr.io/hermeum/hermes-agent-operator
+    tag: 0.13.0@sha256:f18b370341fae7fd45314f325c8884143974a44942439e6ad798b1d5641609f7
   pod:
     labels:
       hogs.tswn.us/api-server-client: "true"
