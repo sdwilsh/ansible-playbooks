@@ -69,7 +69,8 @@ subjects:
 ---
 # Read-only access to CRD schemas and to the custom resources that the MCP
 # server needs.  Name each group: a wildcard group also matches the core group,
-# which holds Secrets.
+# which holds Secrets.  A wildcard resource is safe only in a group whose
+# resources hold no secret values.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -83,11 +84,44 @@ rules:
       - get
       - list
       - watch
+  # cert-manager adds its namespaced resources to `view` itself.
+  - apiGroups:
+      - cert-manager.io
+    resources:
+      - clusterissuers
+    verbs:
+      - get
+      - list
+      - watch
   - apiGroups:
       - forgejo.tswn.us
     resources:
       - connections
       - workers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - longhorn.io
+    resources:
+      - "*"
+    verbs:
+      - get
+      - list
+      - watch
+  # Do not add `prometheuses`, `prometheusagents`, or `thanosrulers`.  Their
+  # schemas accept an inline `bearerToken`.
+  - apiGroups:
+      - monitoring.coreos.com
+    resources:
+      - alertmanagerconfigs
+      - alertmanagers
+      - podmonitors
+      - probes
+      - prometheusrules
+      - scrapeconfigs
+      - servicemonitors
     verbs:
       - get
       - list
