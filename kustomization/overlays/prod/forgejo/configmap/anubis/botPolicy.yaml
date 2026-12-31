@@ -1,0 +1,50 @@
+# The first rule that matches wins.  A request that no rule matches would pass
+# unchallenged, so the last rule challenges every path and every user agent.
+bots:
+  - import: (data)/bots/_deny-pathological.yaml
+  - import: (data)/meta/ai-block-aggressive.yaml
+  - import: (data)/crawlers/_allow-good.yaml
+  - import: (data)/common/keep-internet-working.yaml
+  - action: ALLOW
+    name: forgejo-git-http
+    path_regex: ^/[^/]+/[^/]+?(\.git)?/(HEAD|git-receive-pack|git-upload-pack|info/lfs/.+|info/refs|objects/.+)$
+  - action: ALLOW
+    name: forgejo-machine-apis
+    path_regex: ^/(api|login/oauth|v2)/
+  - action: ALLOW
+    name: forgejo-feeds
+    path_regex: \.(atom|rss)$
+  - action: ALLOW
+    name: forgejo-assets
+    path_regex: ^/assets/
+  - action: ALLOW
+    name: forgejo-release-downloads
+    path_regex: ^/[^/]+/[^/]+/releases/download/.+
+  - action: ALLOW
+    name: forgejo-archives
+    path_regex: ^/[^/]+/[^/]+/archive/.+\.(bundle|tar\.gz|zip)$
+  - action: ALLOW
+    name: forgejo-raw-files
+    path_regex: ^/[^/]+/[^/]+/(media|raw)/(blob|branch|commit|tag)/.+
+  - action: ALLOW
+    expression:
+      all:
+        - '"go-get" in query'
+        - query["go-get"] == "1"
+    name: go-get
+  - action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 4
+    name: challenge-everything-else
+    path_regex: .*
+metrics:
+  bind: :9090
+  network: tcp
+status_codes:
+  CHALLENGE: 200
+  DENY: 403
+store:
+  backend: bbolt
+  parameters:
+    path: /data/anubis.bdb

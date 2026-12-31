@@ -1,0 +1,83 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anubis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: anubis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: anubis
+        hogs.tswn.us/prometheus-target: "true"
+        hogs.tswn.us/traefik-route: "true"
+    spec:
+      containers:
+        - env:
+            - name: BIND
+              value: :8923
+            - name: ED25519_PRIVATE_KEY_HEX_FILE
+              value: /secrets/ED25519_PRIVATE_KEY_HEX
+            - name: POLICY_FNAME
+              value: /config/botPolicy.yaml
+            - name: REDIRECT_DOMAINS
+              value: code.tswn.us
+            - name: TARGET
+              value: http://forgejo-http:3000
+          image: ghcr.io/techarohq/anubis
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 40
+          name: anubis
+          ports:
+            - containerPort: 8923
+              name: anubis
+              protocol: TCP
+            - containerPort: 9090
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /config
+              name: policy
+              readOnly: true
+            - mountPath: /data
+              name: data
+            - mountPath: /secrets
+              name: key
+              readOnly: true
+      # Anubis stops at SIGTERM and cuts requests in flight.  The image has no
+      # shell, so preStop sleeps.  The sleep keeps the old pod serving while
+      # Traefik drops it, and covers the longest git and archive requests.
+      terminationGracePeriodSeconds: 45
+      volumes:
+        - configMap:
+            name: anubis-policy-configmap
+          name: policy
+        - emptyDir: {}
+          name: data
+        - name: key
+          secret:
+            secretName: anubis-key-secret
