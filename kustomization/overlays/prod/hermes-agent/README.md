@@ -276,7 +276,12 @@ the agent owns the git state of the plugin.
 The scanner of Hermes rates the plugin `caution`, and an install with no terminal refuses that
 verdict without `--force`.  The install passes `--force`, and only the reviewed commit in
 `PSTACK_REV` makes that safe.  To update the plugin, review the new commit, then change
-`PSTACK_REV` to a commit of `sdwilsh/hermes-pstack`.  The allowlist does not change.
+`PSTACK_REV` to a commit of `Cloeille/pstack`.  The allowlist does not change.  The install names
+the URL and not the catalog entry, because the catalog in the image pins an older commit.  Hermes
+still links the install to the catalog entry `pstack`, so `hermes plugins update pstack` would move
+it to that older commit.  It refuses today only because the live catalog is out of reach.  Change
+`PSTACK_REV` instead.  After an image bump, check that `plugin-catalog/removed.yaml` does not list
+pstack.
 
 **advanced-delegation.**  This is the official plugin of Nous Research from
 `NousResearch/hermes-official-plugins`.  The install uses the catalog name, which the image

@@ -625,7 +625,7 @@
             echo "pstack is at $PSTACK_REV"
           else
             rm -rf "$d"
-            hermes plugins install -p default --enable --force --ref "$PSTACK_REV" https://github.com/sdwilsh/hermes-pstack
+            hermes plugins install -p default --enable --force --ref "$PSTACK_REV" https://github.com/Cloeille/pstack
           fi
           # A subdirectory install has no `.git`.  Hermes records the commit of
           # each plugin in `.install-metadata.json`.
@@ -666,7 +666,7 @@
         # `--force` skips the refusal for a `caution` verdict, and only this
         # commit is reviewed for it.  A new pin needs a new review.
         - name: PSTACK_REV
-          value: cdac113c813be25eaec614c45c2a52a5e0dd4557
+          value: c574516c869445bcb727cc9a73d9dcb2252927b2
       image: *hermes-image
       name: install-plugins
       resources:

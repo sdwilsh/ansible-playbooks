@@ -81,7 +81,7 @@ agent.  It is not an outbound one, because nothing allows `git-receive-pack`.
 
 ## Update the plugin
 
-The installs pin a commit of `sdwilsh/hermes-pstack` and a commit of
+The installs pin a commit of `Cloeille/pstack` and a commit of
 `NousResearch/hermes-official-plugins`.  A new commit needs only a new pin in the `HermesAgent`.
 The allowlist does not change, because the paths name the repository and not a commit.
 
