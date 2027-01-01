@@ -44,6 +44,15 @@ check() {
       code=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code}' "$base/health") || code=000
       [ "$code" = 200 ] || { echo "GET /health answered HTTP $code"; return 1; }
       ;;
+    decision)
+      code=$(curl -sS --max-time "$TIMEOUT" -o "$BODY" -w '%{http_code}' \
+        -H 'Content-Type: application/json' \
+        -d "{\"model\":\"$alias\",\"state\":\"The light is green.\",\"questions\":{\"go\":{\"type\":\"noul\",\"instructions\":\"Is the light green?\"}}}" \
+        "$base/v1/systemone") || code=000
+      [ "$code" = 200 ] || { echo "POST /v1/systemone answered HTTP $code: $(head -c 200 "$BODY")"; return 1; }
+      grep -Eq '"noul"[[:space:]]*:[[:space:]]*(0(\.[0-9]+)?|1(\.0+)?)[,}[:space:]]' "$BODY" ||
+        { echo "no probability in: $(head -c 200 "$BODY")"; return 1; }
+      ;;
     tts)
       # CustomVoice needs a speaker.  The answer is a WAV file, and a header
       # alone is 44 bytes.

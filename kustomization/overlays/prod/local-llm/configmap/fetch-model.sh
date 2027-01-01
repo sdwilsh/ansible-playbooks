@@ -3,8 +3,9 @@
 # `MODELS` holds the records that `generate-model-services.sh` reads.  This
 # script uses the base URL, the shard names and the kind of each record.
 #
-# An `llm` token is a path under the base URL, or the full URL of a file of
-# another repository.  A full URL goes to the directory of the first token.
+# An `llm` or `decision` token is a path under the base URL, or the full URL
+# of a file of another repository.  A full URL goes to the directory of the
+# first token.
 # An `asr`, `embedding`, or `tts` record names its model directory first,
 # then the files in it.  A file name may hold a subdirectory.
 #
