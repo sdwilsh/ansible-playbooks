@@ -105,11 +105,13 @@ transforms:
         - host: github.com
           methods: [GET]
           paths:
+            - "/Cloeille/pstack/info/refs"
             - "/NousResearch/hermes-official-plugins/info/refs"
             - "/sdwilsh/hermes-pstack/info/refs"
         - host: github.com
           methods: [POST]
           paths:
+            - "/Cloeille/pstack/git-upload-pack"
             - "/NousResearch/hermes-official-plugins/git-upload-pack"
             - "/sdwilsh/hermes-pstack/git-upload-pack"
       # With `warn: true`, the proxy logs each request that no rule allows,
