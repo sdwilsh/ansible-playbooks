@@ -1,0 +1,42 @@
+---
+# Use the xs and s buckets of the container sizes, with labels of this runner.
+# The container labels would send restricted jobs here.  A renamed or moved
+# size fails the build, but a new size at the end keeps its container label.
+# Remove it or add a label for it here.
+- op: test
+  path: /spec/resourceProfiles/sizes/0/name
+  value: xs
+- op: replace
+  path: /spec/resourceProfiles/sizes/0/label
+  value: container-root-xs
+- op: test
+  path: /spec/resourceProfiles/sizes/1/name
+  value: s
+- op: replace
+  path: /spec/resourceProfiles/sizes/1/label
+  value: container-root-s
+- op: test
+  path: /spec/resourceProfiles/sizes/3/name
+  value: l
+- op: remove
+  path: /spec/resourceProfiles/sizes/3
+- op: test
+  path: /spec/resourceProfiles/sizes/2/name
+  value: m
+- op: remove
+  path: /spec/resourceProfiles/sizes/2
+- op: add
+  path: /spec/resourceProfiles/connectionRef
+  value:
+    name: container-root
+- op: add
+  path: /spec/resourceProfiles/budget
+  value:
+    cpu: "1"
+    memory: 2Gi
+- op: add
+  path: /spec/resourceProfiles/defaultName
+  value: s
+- op: replace
+  path: /spec/maxCapacity
+  value: 4

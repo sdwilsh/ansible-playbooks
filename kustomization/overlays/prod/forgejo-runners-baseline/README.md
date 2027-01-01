@@ -4,7 +4,7 @@ This overlay runs the `container` worker of the `forgejo-runner` components of `
 
 Jobs select this worker with the `container-root` label and request root with `container.options: --user 0`.  Other jobs must use `forgejo-runners-restricted`.
 
-The runner is registered only for `marinatedconcrete/hermes-eval-harness`.  A profile repository that runs the evals needs its own registration, or a registration for the organization.
+The runner is registered for all of `code.tswn.us`, so the eval harness and every profile repository can use it.
 
 ## Root Only in a User Namespace
 
@@ -23,7 +23,9 @@ The eval harness tests fail if any one of the five is removed.  The `restricted`
 
 ## Worker Capacity
 
-The worker has the `maxCapacity` of the component, `2`.  It has no resource profiles, because their size labels would be the same as the labels of `forgejo-runners-restricted`.  Each job requests 1 CPU and 1536 MiB, with limits of 2 CPUs and 3 GiB.  A local run of the eval harness tests used up to 2 CPUs and 1.1 GiB.
+The worker uses the `xs` and `s` sizes of `worker-container-sizes`, with the same requests and limits as `forgejo-runners-restricted`.  [A patch](patches/set_size_labels.yml) changes their labels to `container-root-xs` and `container-root-s`, and removes `m` and `l`.  The component labels would let restricted jobs take these slots.  The `container-root` label maps to `container-root-s`.  A local run of the eval harness tests used up to 2 CPUs and 1.1 GiB, which fits that size.
+
+The worker can admit up to 4 jobs within 1 CPU and 2 GiB of combined requests.  That is two `s` jobs, or four `xs` jobs.  Each size must fit the budget by itself, so a larger size needs a larger budget.
 
 ## Remove When Job Services Run
 

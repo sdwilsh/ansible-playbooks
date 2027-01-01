@@ -15,7 +15,7 @@ spec:
     key: token
     name: forgejo-runners-container-root-token-secret
   url: https://code.tswn.us
-  uuid: 86375d6b-7940-4d4c-b332-c6c7f596f62d
+  uuid: 3df5d2fc-bb5a-4a52-b3b0-746295e70a87
   workers:
     - workerRef:
         name: container

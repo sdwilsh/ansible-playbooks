@@ -17,6 +17,7 @@ components:
   - ../../../components/networkpolicy-allow-workflow-job-to-dockerhub-proxy
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-baseline
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container-sizes?ref=kustomize-forgejo-runner@v1.5.1
 
 configMapGenerator:
   - literals:
@@ -28,6 +29,10 @@ configMapGenerator:
 
 patches:
   - path: patches/allow_root_in_user_namespace.yml
+    target:
+      kind: Worker
+      name: container
+  - path: patches/set_size_labels.yml
     target:
       kind: Worker
       name: container
