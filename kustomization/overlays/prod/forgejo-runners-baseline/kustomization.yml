@@ -6,8 +6,8 @@ namespace: forgejo-runners-baseline
 
 components:
   - ../../../components/limitrange-default-cpu-request
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.5.1
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container?ref=kustomize-forgejo-runner@v1.5.1
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/base?ref=kustomize-forgejo-runner@v1.5.2
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container?ref=kustomize-forgejo-runner@v1.5.2
   - ../../../components/forgejo-runner-registries-mirror
   - ../../../components/networkpolicy-allow-forgejo-connection-manager-to-api-server
   - ../../../components/networkpolicy-allow-forgejo-runners-to-forgejo-runner-dns
@@ -17,7 +17,7 @@ components:
   - ../../../components/networkpolicy-allow-workflow-job-to-dockerhub-proxy
   - ../../../components/networkpolicy-deny-all
   - ../../../components/pod-security-enforce-baseline
-  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container-sizes?ref=kustomize-forgejo-runner@v1.5.1
+  - https://github.com/marinatedconcrete/config/kustomization/components/forgejo-runner/worker-container-sizes?ref=kustomize-forgejo-runner@v1.5.2
 
 configMapGenerator:
   - literals:
