@@ -80,6 +80,41 @@ spec:
           for: 15m
           labels:
             severity: warning
+        # The kubelet adds the series of a signal at its first eviction.  The
+        # second clause finds a new series, which `increase` cannot see.
+        - alert: node-pod-evicted
+          annotations:
+            description: "The kubelet on {{ $labels.node }} evicted pods on {{ $labels.eviction_signal }} within the last 10 minutes."
+          expr: >-
+            sum by (node, eviction_signal) (
+              label_replace(
+                increase(kubelet_evictions[10m]) > 0
+                or (kubelet_evictions unless max_over_time(kubelet_evictions[1d] offset 10m)),
+                "node", "$1", "instance", "(.*)"
+              )
+            )
+          labels:
+            severity: page
+        # A deleted pod leaves its page cache in the parent cgroup.  The kubelet
+        # counts it against allocatable, and no eviction frees it.  The pod
+        # cgroups are the series with a pod label and no container or image.
+        - alert: node-unowned-pod-memory
+          annotations:
+            description: "{{ $labels.node }} has {{ $value | humanize1024 }}B of pod memory that no pod owns.  That is more than the memory that remains for pods, and the kubelet evicts pods when less than 4 GiB remains.  Write a size to `memory.reclaim` of the QoS slice on the node to free it."
+          expr: >-
+            label_replace(
+              max by (instance) (container_memory_working_set_bytes{job="kubelet-cadvisor",id="/kubepods.slice"})
+              - on (instance) sum by (instance) (container_memory_working_set_bytes{job="kubelet-cadvisor",container="",image="",pod!=""})
+              > on (instance) clamp_min(
+                max by (instance) (container_spec_memory_limit_bytes{job="kubelet-cadvisor",id="/kubepods.slice"})
+                - on (instance) max by (instance) (container_memory_working_set_bytes{job="kubelet-cadvisor",id="/kubepods.slice"}),
+                4 * 1024 ^ 3
+              ),
+              "node", "$1", "instance", "(.*)"
+            )
+          for: 15m
+          labels:
+            severity: warning
         - alert: gpu-apu-fan-stalled
           annotations:
             description: "{{ $labels.node }} has turned its APU fan below 100 RPM for five minutes."
