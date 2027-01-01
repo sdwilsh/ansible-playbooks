@@ -6,6 +6,10 @@ patches:
   - path: patches/add_tolerations.yml
     target:
       kind: DaemonSet
+  - path: patches/set_manager_memory_request.yml
+    target:
+      kind: DaemonSet
+      name: longhorn-manager
   - path: patches/set_priorityClassName-system-cluster-critical.yml
     target:
       kind: Deployment

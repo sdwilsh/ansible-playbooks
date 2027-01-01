@@ -29,5 +29,6 @@ replacements:
           name: operator-kairos-operator
 resources:
   - https://github.com/kairos-io/kairos-operator/config/default?ref=v0.5.1
+  - limitrange.yml
   - nodeopupgrade/controlplane.yml
   - nodeopupgrade/workers.yml

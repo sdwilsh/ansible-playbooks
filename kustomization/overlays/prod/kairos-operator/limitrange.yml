@@ -1,0 +1,13 @@
+---
+# The operator builds the node-labeler DaemonSet without resources and resets
+# its spec at each start.  A default limit would also apply to the upgrade
+# `Job`, and an OOM kill would stop an upgrade.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-memory-request
+spec:
+  limits:
+    - defaultRequest:
+        memory: 128Mi
+      type: Container

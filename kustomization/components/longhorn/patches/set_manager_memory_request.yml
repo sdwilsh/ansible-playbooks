@@ -1,0 +1,14 @@
+---
+# A memory limit could stop the manager during a volume operation.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: longhorn-manager
+          resources:
+            requests:
+              memory: 1Gi

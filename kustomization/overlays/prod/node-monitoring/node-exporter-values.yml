@@ -8,3 +8,9 @@ prometheus:
       - action: replace
         sourceLabels: [__meta_kubernetes_endpoint_node_name]
         targetLabel: node
+
+resources:
+  limits:
+    memory: 256Mi
+  requests:
+    memory: 128Mi

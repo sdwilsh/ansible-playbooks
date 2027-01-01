@@ -31,3 +31,66 @@ metadata:
 # Longhorn upgrades one volume at a time on each node.  It skips attached
 # strict-local volumes, because a live upgrade of those volumes stops.
 value: "1"
+---
+apiVersion: longhorn.io/v1beta2
+kind: Setting
+metadata:
+  name: system-managed-csi-components-resource-limits
+  namespace: longhorn-system
+# The CSI plugin lacks a memory limit because its RSS reached 20 GiB.
+value: |-
+  {
+    "csi-attacher": {
+      "limits": {
+        "memory": "256Mi"
+      },
+      "requests": {
+        "memory": "128Mi"
+      }
+    },
+    "csi-provisioner": {
+      "limits": {
+        "memory": "256Mi"
+      },
+      "requests": {
+        "memory": "128Mi"
+      }
+    },
+    "csi-resizer": {
+      "limits": {
+        "memory": "256Mi"
+      },
+      "requests": {
+        "memory": "128Mi"
+      }
+    },
+    "csi-snapshotter": {
+      "limits": {
+        "memory": "256Mi"
+      },
+      "requests": {
+        "memory": "128Mi"
+      }
+    },
+    "longhorn-csi-plugin": {
+      "requests": {
+        "memory": "128Mi"
+      }
+    },
+    "longhorn-liveness-probe": {
+      "limits": {
+        "memory": "256Mi"
+      },
+      "requests": {
+        "memory": "128Mi"
+      }
+    },
+    "node-driver-registrar": {
+      "limits": {
+        "memory": "256Mi"
+      },
+      "requests": {
+        "memory": "128Mi"
+      }
+    }
+  }

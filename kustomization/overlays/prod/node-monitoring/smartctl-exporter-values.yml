@@ -1,6 +1,12 @@
 ---
 priorityClassName: application-infra
 
+resources:
+  limits:
+    memory: 256Mi
+  requests:
+    memory: 128Mi
+
 serviceMonitor:
   enabled: true
   relabelings:
