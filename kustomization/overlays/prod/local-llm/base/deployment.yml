@@ -39,6 +39,14 @@ spec:
           command:
             - sh
             - /scripts/fetch-model.sh
+          # A container with no memory limit removes the memory limit of the
+          # pod.  Then the page cache of a model download stays after the pod
+          # stops.  The kubelet counts it as pod memory and evicts pods.
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
