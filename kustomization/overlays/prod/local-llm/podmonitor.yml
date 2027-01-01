@@ -59,6 +59,22 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
+  name: group-d-local-llm-podmonitor
+spec:
+  podMetricsEndpoints:
+    - path: /metrics
+      port: model-api
+      relabelings:
+        - action: replace
+          replacement: GLM-5.3-Flash
+          targetLabel: model
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: local-llm-group-d
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
   name: npu-asr-local-llm-podmonitor
 spec:
   podMetricsEndpoints:
