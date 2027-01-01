@@ -73,9 +73,9 @@ itself stays in the `Pod`.  No other call needs it.
 `providers.bifrost.base_url` is `https://bifrost.tswn.us/v1`.  The agent reaches it through the
 proxy, which resolves the name to Traefik, and Traefik routes `/v1` and `/mcp` to Bifrost.  Under
 `/v1`, the allowlist holds `GET /v1/models` and `POST /v1/chat/completions`, the two calls that
-Hermes makes to a custom provider.  The dashboard and the management API are on
-`bifrost.hogs.tswn.us`, behind Authelia, and the allowlist has no rule for that host.  The virtual
-key decides which models the agent can use.
+Hermes makes to a custom provider, and the two voice calls in "Voice".  The dashboard and the
+management API are on `bifrost.hogs.tswn.us`, behind Authelia, and the allowlist has no rule for
+that host.  The virtual key decides which models the agent can use.
 
 `HERMES_CUSTOM_BIFROST_API_KEY` is the placeholder `proxy-bifrost-sdwilsh`, and not the virtual
 key of the agent.  It is in the ConfigMap `sdwilsh-bifrost-configmap`, and the operator writes it to
@@ -96,6 +96,23 @@ error, and each call to Bifrost fails with a certificate error.
 `stale_timeout_seconds: 900` stays, because the public name makes Hermes treat Bifrost as a cloud
 endpoint, and a slow first token looks like a dead stream.  The proxy does not cut a stream.  A
 wait of 450 seconds with only heartbeat lines went through it.
+
+## Voice
+
+`stt` and `tts` send voice to Bifrost, with the same placeholder key as the model calls.  Speech
+to text is `localASR/Qwen3-ASR-1.7B`, and speech is `localTTS/Qwen3-TTS-12Hz-1.7B-CustomVoice`.
+Both are custom providers in Bifrost.  The `npu-tts` server in `local-llm` lists its voices at
+`GET /v1/audio/voices`.  That path is not on the allowlist, so ask the server from inside the
+cluster.
+
+The Webapp and Ares play replies through `/api/audio/speak-stream`, which asks for `pcm`.  The
+TTS server returns only `wav` and `pcm`.  So `/api/audio/speak`, which asks for `mp3`, fails.
+When `speak-stream` gives no audio, the Webapp falls back to `/api/audio/speak`, and that fails
+too.  The `text_to_speech` tool asks for `mp3` or `opus` by default.
+
+`voice.streaming_stt` is `"off"`, so Hermes never opens `/v1/realtime` on Bifrost, which the proxy
+refuses.  `voice.voice_chat_mode` is `chained`.  With `auto`, a later OpenAI key or Nous sign-in
+would start a live voice session at a host that the proxy refuses.
 
 ## The MCP tools
 
@@ -305,6 +322,8 @@ kubectl -n <namespace> delete secret <name>
 - In the agent container, `grep -c proxy-bifrost- /opt/data/.env` gives 1.
 - After a key change, the proxy `Pod`s have restarted, so they hold the new key.
 - The `Pod` is Ready.
+- After the proxy `Pod`s have restarted with the voice paths, a voice message in the Webapp turns
+  into text, and a spoken reply plays.  A voice request to an old proxy `Pod` is refused.
 - A chat reply arrives through Bifrost.  The model list in `/model` shows `vllm/DeepSeek-V4.1-Flash`
   and `vllm/Qwen3.8-27B-Q8_K_XL`.
 - The logs of the `hermes-agent-iron-proxy-deployment` `Pod`s in `egress-proxy` show

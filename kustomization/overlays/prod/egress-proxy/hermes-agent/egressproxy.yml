@@ -26,8 +26,9 @@ spec:
       paths:
         - "/api/oidc/revocation"
         - "/api/oidc/token"
-    # Bifrost, through Traefik.  Hermes lists the models by `GET /v1/models`
-    # and sends each turn by `POST /v1/chat/completions`.  An MCP session uses
+    # Bifrost, through Traefik.  Hermes lists the models by `GET /v1/models`,
+    # sends each turn by `POST /v1/chat/completions`, and sends voice to
+    # `/v1/audio/transcriptions` and `/v1/audio/speech`.  An MCP session uses
     # `POST`, `GET`, and `DELETE` on `/mcp`.  The management API stays closed.
     - host: bifrost.tswn.us
       methods: [DELETE, GET, POST]
@@ -40,6 +41,8 @@ spec:
     - host: bifrost.tswn.us
       methods: [POST]
       paths:
+        - "/v1/audio/speech"
+        - "/v1/audio/transcriptions"
         - "/v1/chat/completions"
     # A rule cannot match the `service` query, so the `GET info/refs` of a push
     # reaches GitHub, which returns only the advertisement.  No rule allows a

@@ -96,6 +96,8 @@ transforms:
         - host: bifrost.tswn.us
           methods: [POST]
           paths:
+            - "/v1/audio/speech"
+            - "/v1/audio/transcriptions"
             - "/v1/chat/completions"
         - host: github.com
           methods: [CONNECT]

@@ -224,8 +224,8 @@
           - pstack
       providers:
         bifrost:
-          # Hermes sends each turn to `/chat/completions`.  The proxy allows
-          # no other path to this host.
+          # Hermes sends each turn to `/chat/completions`.  The proxy does not
+          # allow `/responses`.
           api_mode: chat_completions
           # The agent reaches this name through the proxy, which resolves it
           # and connects to Traefik.
@@ -282,6 +282,12 @@
           - youtube-content
         external_dirs:
           - plugins/pstack/skills
+      stt:
+        openai:
+          api_key: ${HERMES_CUSTOM_BIFROST_API_KEY}
+          base_url: https://bifrost.tswn.us/v1
+          model: localASR/Qwen3-ASR-1.7B
+        provider: openai
       telemetry:
         shared_metrics:
           enabled: false
@@ -293,8 +299,18 @@
       tools:
         tool_search:
           enabled: "off"
+      tts:
+        openai:
+          api_key: ${HERMES_CUSTOM_BIFROST_API_KEY}
+          base_url: https://bifrost.tswn.us/v1
+          model: localTTS/Qwen3-TTS-12Hz-1.7B-CustomVoice
+          voice: ryan
+        provider: openai
       updates:
         check: false
+      voice:
+        streaming_stt: "off"
+        voice_chat_mode: chained
       # A restart loses settings changed in the app, because the operator
       # writes this file again.  `.env` sets `public_url` and `client_id`.
       webapp:
