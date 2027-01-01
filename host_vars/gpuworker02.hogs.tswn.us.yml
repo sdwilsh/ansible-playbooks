@@ -15,29 +15,36 @@ kairos__disks_to_format: []
 # | Item                  |    GiB | Source            |
 # | --------------------- | -----: | ----------------- |
 # | common floor          |   7.31 | group vars        |
-# | `local-llm` container |   6.25 | group B patch     |
+# | `local-llm` container |  16.00 | group B patch     |
 # | GTT for group B       |  88.00 | limit             |
-# | **total**             | 101.56 |                   |
-# | host memory not used  |  23.51 | 125.07 less total |
+# | **total**             | 111.31 |                   |
+# | host memory not used  |  13.76 | 125.07 less total |
 #
 # The pods total must stay below `allocatable`.  `allocatable` is 31.07
 # GiB: 125.07 less 88 `system-reserved`, 2 `kube-reserved`, and 4
-# `eviction-hard`.
+# `eviction-hard`.  An NPU pod can start on any GPU node, so the largest
+# NPU limit counts.
 #
 # | Item                  |   GiB | Source                        |
 # | --------------------- | ----: | ----------------------------- |
-# | `local-llm` container |  6.25 | group B patch                 |
+# | `local-llm` container | 16.00 | group B patch                 |
 # | other pods            |  2.35 | peak, 2026-11-07 to 11-15     |
-# | **total**             |  8.60 |                               |
+# | largest NPU pod       |  6.00 | npu-asr patch                 |
+# | **total**             | 24.35 |                               |
 #
-# | Item                  | measured | limit | margin |
+# | Item                  | GTT peak | limit | margin |
 # | --------------------- | -------: | ----: | -----: |
-# | Qwen4, 2 sessions     |    32.50 | 88.00 |  55.50 |
+# | Qwen4, 2 sessions     |    32.50 |       |        |
+# | Clef-2 Q4_K_M         |    24.70 |       |        |
+# | **total**             |    57.20 | 88.00 |  30.80 |
 #
 # gufo puts the weights of a model in GTT when 4 GiB stays free after
-# them.  The weights then use no container memory, so the container needs
-# 6.25 GiB.  A change to the limit needs a reboot.
+# them.  The weights then use no container memory.  The container memory of
+# Clef-2 is not measured, so the limit of 16 GiB is provisional.  A change
+# to the GTT limit needs a reboot.
 #
 # The Qwen4 value is the peak GTT of 60 events on gpuworker04, with the
-# vision projector loaded and 2 sessions.
+# vision projector loaded and 2 sessions.  The Clef-2 value is the peak
+# device memory of the gufo benchmark, for text at a context of 16384.  It
+# was not measured here.
 gpuworker_gtt_limit_gib: 88

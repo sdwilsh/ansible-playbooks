@@ -1,5 +1,7 @@
 ---
-# local-path does not enforce the size of this claim.
+# local-path does not enforce the size of this claim, and the files of the
+# two models are larger.  The storage class does not let a claim grow, so
+# the size stays.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

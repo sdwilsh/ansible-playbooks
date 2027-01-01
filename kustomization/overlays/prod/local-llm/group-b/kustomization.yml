@@ -20,6 +20,10 @@ namePrefix: group-b-
 patches:
   - path: patches/delete_disk_cache.yml
   - path: patches/set_progress_deadline.yml
+  - path: patches/add_ports.yml
+    target:
+      kind: Deployment
+      name: local-llm-deployment
   - path: patches/pin_node.yml
     target:
       kind: Deployment
@@ -28,6 +32,10 @@ patches:
     target:
       kind: Deployment
       name: local-llm-deployment
+  - path: patches/serve_additional_models.yml
+    target:
+      kind: Service
+      name: local-llm-svc
 replacements:
   - source:
       kind: Rollout
