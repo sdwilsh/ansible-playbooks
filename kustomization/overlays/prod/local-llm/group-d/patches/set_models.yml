@@ -1,0 +1,42 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: this-is-ignored-but-is-required
+spec:
+  template:
+    spec:
+      containers:
+        - name: llama-server
+          env:
+            - &models
+              name: MODELS
+              valueFrom:
+                configMapKeyRef:
+                  key: MODELS
+                  name: local-llm-models-configmap
+            # Runs each routed-expert prefill pass as one launch.  This raised
+            # prefill about 6% with identical replies.
+            - name: GLM53_ROUTED_PASS
+              value: "1"
+          # check-servers.sh asks the server for at most 4 seconds.  The rule is
+          # timeoutSeconds >= 4 * N + 2, periodSeconds >= timeoutSeconds + 5.
+          readinessProbe:
+            periodSeconds: 11
+            timeoutSeconds: 6
+          # Requests are the median of the test runs.  The limit is the tested
+          # limit, 6.2 GiB above the highest `memory.peak` (129.77 GiB), for
+          # the page cache and prompts over 64K tokens.  It is above the repo
+          # sizing rule on purpose.  Do not lower it.
+          resources:
+            limits:
+              memory: 139264Mi
+            requests:
+              cpu: 1025m
+              memory: 132608Mi
+          startupProbe:
+            timeoutSeconds: 6
+      initContainers:
+        - name: fetch-model
+          env:
+            - *models

@@ -42,6 +42,7 @@ resources:
   - ./group-a
   - ./group-b
   - ./group-c
+  - ./group-d
   - ./npu-asr
   - ./npu-embedding
   - ./npu-tts

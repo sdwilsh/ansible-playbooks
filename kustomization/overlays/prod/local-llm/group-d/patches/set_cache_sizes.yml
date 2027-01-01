@@ -1,0 +1,10 @@
+---
+# 40Gi leaves room above the 32 GiB --cache-disk-bytes.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: local-llm-disk-cache-pvc
+spec:
+  resources:
+    requests:
+      storage: 40Gi

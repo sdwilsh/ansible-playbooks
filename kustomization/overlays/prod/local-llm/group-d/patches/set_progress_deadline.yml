@@ -1,0 +1,7 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: local-llm-rollout
+spec:
+  progressDeadlineSeconds: 7200

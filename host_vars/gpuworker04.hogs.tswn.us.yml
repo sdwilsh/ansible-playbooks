@@ -20,7 +20,7 @@ common__ip_addresses:
 # | node memory            | 184.56 | `kubectl get node`              |
 # | common floor           |   7.31 | group vars                      |
 # | GTT for GLM-5.3 Flash  |  26.00 | limit                           |
-# | `local-llm` container  | 136.00 | planned GLM limit               |
+# | `local-llm` container  | 136.00 | GLM limit                       |
 # | largest NPU container  |   6.00 | `npu-asr` limit                 |
 # | host memory not used   |   9.25 | node less the four above        |
 #
@@ -30,7 +30,7 @@ common__ip_addresses:
 #
 # | Item                   |    GiB | Source                          |
 # | ---------------------- | -----: | ------------------------------- |
-# | `local-llm` container  | 136.00 | planned GLM limit               |
+# | `local-llm` container  | 136.00 | GLM limit                       |
 # | largest NPU container  |   6.00 | `npu-asr` limit                 |
 # | other pods             |   0.58 | peak over 1 hour                |
 # | **total**              | 142.58 |                                 |

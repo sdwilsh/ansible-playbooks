@@ -1,0 +1,14 @@
+---
+# local-path does not enforce the size of this claim.  The four model
+# files are 137.4 GiB.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: local-llm-models-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 160Gi
+  storageClassName: local-path
