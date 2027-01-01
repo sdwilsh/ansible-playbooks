@@ -15,6 +15,8 @@ Bifrost, the sign-in checks of the Webapp at Authelia, and the git fetch of one 
   Hermes lists the models and sends each turn with these two requests.
 - On `bifrost.tswn.us`: `POST /v1/audio/transcriptions` and `POST /v1/audio/speech`.  Hermes turns
   voice into text and replies into speech with these two requests.
+- On `bifrost.tswn.us`: `GET /v1/realtime`.  Live speech to text is a WebSocket on this path, and
+  the proxy relays it after the key swap.
 - On `bifrost.tswn.us`: `POST /mcp`, `GET /mcp`, and `DELETE /mcp`.  An MCP session sends its
   messages by `POST`, keeps a `GET` stream open for messages from Bifrost, and ends with `DELETE`.
   Nothing under `/mcp/` is open, and the management API of Bifrost stays closed.  The virtual key

@@ -287,6 +287,7 @@
           api_key: ${HERMES_CUSTOM_BIFROST_API_KEY}
           base_url: https://bifrost.tswn.us/v1
           model: localASR/Qwen3-ASR-1.7B
+          streaming_model: localASR/Qwen3-ASR-1.7B
         provider: openai
       telemetry:
         shared_metrics:
@@ -309,7 +310,7 @@
       updates:
         check: false
       voice:
-        streaming_stt: "off"
+        streaming_stt: "on"
         voice_chat_mode: chained
       # A restart loses settings changed in the app, because the operator
       # writes this file again.  `.env` sets `public_url` and `client_id`.

@@ -73,7 +73,7 @@ itself stays in the `Pod`.  No other call needs it.
 `providers.bifrost.base_url` is `https://bifrost.tswn.us/v1`.  The agent reaches it through the
 proxy, which resolves the name to Traefik, and Traefik routes `/v1` and `/mcp` to Bifrost.  Under
 `/v1`, the allowlist holds `GET /v1/models` and `POST /v1/chat/completions`, the two calls that
-Hermes makes to a custom provider, and the two voice calls in "Voice".  The dashboard and the
+Hermes makes to a custom provider, and the voice calls in "Voice".  The dashboard and the
 management API are on `bifrost.hogs.tswn.us`, behind Authelia, and the allowlist has no rule for
 that host.  The virtual key decides which models the agent can use.
 
@@ -110,8 +110,11 @@ TTS server returns only `wav` and `pcm`.  So `/api/audio/speak`, which asks for 
 When `speak-stream` gives no audio, the Webapp falls back to `/api/audio/speak`, and that fails
 too.  The `text_to_speech` tool asks for `mp3` or `opus` by default.
 
-`voice.streaming_stt` is `"off"`, so Hermes never opens `/v1/realtime` on Bifrost, which the proxy
-refuses.  `voice.voice_chat_mode` is `chained`.  With `auto`, a later OpenAI key or Nous sign-in
+`voice.streaming_stt` is `"on"`, so Voice Chat and dictation show text while you speak.  Hermes
+opens a WebSocket to `/v1/realtime` on Bifrost with `stt.openai.streaming_model`.  Bifrost routes
+realtime only to a provider of the OpenAI type, such as `localASR`, and it needs a key on that
+provider to open the socket.  `localASR` has a placeholder key, which the `npu-asr` server does
+not check.  `voice.voice_chat_mode` is `chained`.  With `auto`, a later OpenAI key or Nous sign-in
 would start a live voice session at a host that the proxy refuses.
 
 ## The MCP tools

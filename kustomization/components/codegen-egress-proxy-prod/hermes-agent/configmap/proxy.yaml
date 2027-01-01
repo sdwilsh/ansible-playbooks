@@ -93,6 +93,7 @@ transforms:
           methods: [GET]
           paths:
             - "/v1/models"
+            - "/v1/realtime"
         - host: bifrost.tswn.us
           methods: [POST]
           paths:

@@ -28,7 +28,8 @@ spec:
         - "/api/oidc/token"
     # Bifrost, through Traefik.  Hermes lists the models by `GET /v1/models`,
     # sends each turn by `POST /v1/chat/completions`, and sends voice to
-    # `/v1/audio/transcriptions` and `/v1/audio/speech`.  An MCP session uses
+    # `/v1/audio/transcriptions` and `/v1/audio/speech`.  Live speech to text
+    # is a WebSocket on `GET /v1/realtime`.  An MCP session uses
     # `POST`, `GET`, and `DELETE` on `/mcp`.  The management API stays closed.
     - host: bifrost.tswn.us
       methods: [DELETE, GET, POST]
@@ -38,6 +39,7 @@ spec:
       methods: [GET]
       paths:
         - "/v1/models"
+        - "/v1/realtime"
     - host: bifrost.tswn.us
       methods: [POST]
       paths:
