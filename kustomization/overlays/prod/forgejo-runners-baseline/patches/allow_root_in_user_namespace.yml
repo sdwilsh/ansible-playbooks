@@ -1,0 +1,39 @@
+---
+# Root is safe only in a user namespace.  Fail the build if the component
+# stops setting hostUsers false.
+- op: test
+  path: /spec/podTemplate/spec/hostUsers
+  value: false
+- op: replace
+  path: /spec/allowedJobContainerGroups
+  value:
+    - end: 65535
+      start: 0
+- op: replace
+  path: /spec/allowedJobContainerUsers
+  value:
+    - end: 65535
+      start: 0
+- op: replace
+  path: /spec/podTemplate/spec/securityContext/runAsNonRoot
+  value: false
+- op: test
+  path: /spec/podTemplate/spec/containers/0/name
+  value: workflow
+- op: add
+  path: /spec/podTemplate/spec/containers/0/securityContext/capabilities/add
+  value:
+    - CHOWN
+    - DAC_OVERRIDE
+    - FOWNER
+    - SETGID
+    - SETUID
+- op: add
+  path: /spec/podTemplate/spec/containers/0/resources
+  value:
+    limits:
+      cpu: "2"
+      memory: 3Gi
+    requests:
+      cpu: "1"
+      memory: 1536Mi

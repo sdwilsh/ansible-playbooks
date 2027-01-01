@@ -8,6 +8,9 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: forgejo-runners-baseline
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: forgejo-runners-privileged
         - namespaceSelector:
             matchLabels:

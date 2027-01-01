@@ -1,6 +1,6 @@
 # forgejo-runner-operator Overlay
 
-This overlay runs the `operator` component of the `forgejo-runner` components of `marinatedconcrete/config`.  The component README explains the CRDs, the RBAC, and the webhook.  This file gives only the choices of this site.  The runner workloads are in `forgejo-runners-privileged` and `forgejo-runners-restricted`.
+This overlay runs the `operator` component of the `forgejo-runner` components of `marinatedconcrete/config`.  The component README explains the CRDs, the RBAC, and the webhook.  This file gives only the choices of this site.  The runner workloads are in `forgejo-runners-baseline`, `forgejo-runners-privileged`, and `forgejo-runners-restricted`.
 
 ## NetworkPolicy
 

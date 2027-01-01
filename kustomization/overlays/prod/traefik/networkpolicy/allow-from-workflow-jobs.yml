@@ -11,6 +11,7 @@ spec:
               - key: kubernetes.io/metadata.name
                 operator: In
                 values:
+                  - forgejo-runners-baseline
                   - forgejo-runners-privileged
                   - forgejo-runners-restricted
           podSelector:
