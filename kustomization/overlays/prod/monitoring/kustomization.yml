@@ -67,7 +67,7 @@ helmCharts:
     valuesFile: prometheus-adapter-values.yml
 images:
   - name: docker.io/bitnami/kubectl
-    newTag: latest@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
+    newTag: latest@sha256:c6149e8b08dd684f5f65ddf3049c70ab6395d0c67c04943ad78ecc786c5ba8b3
   - name: docker.io/grafana/alloy
     newTag: v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
   - name: postgres

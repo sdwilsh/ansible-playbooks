@@ -26,7 +26,7 @@ configMapGenerator:
       - configmap/config.json
 images:
   - name: docker.io/bitnami/kubectl
-    newTag: latest@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
+    newTag: latest@sha256:c6149e8b08dd684f5f65ddf3049c70ab6395d0c67c04943ad78ecc786c5ba8b3
   - name: docker.io/maximhq/bifrost
     newTag: v2.9.2@sha256:1d0a243bf1d1c3e52c4673e0b8a0fca937774c3172e46023d1b5865cde76352e
   - name: postgres

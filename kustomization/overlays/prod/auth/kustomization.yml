@@ -30,7 +30,7 @@ configurations:
   - kustomizeconfig.yml
 images:
   - name: docker.io/bitnami/kubectl
-    newTag: latest@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
+    newTag: latest@sha256:c6149e8b08dd684f5f65ddf3049c70ab6395d0c67c04943ad78ecc786c5ba8b3
   - name: postgres
     newTag: 18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
   - name: quay.io/opstree/redis-sentinel
