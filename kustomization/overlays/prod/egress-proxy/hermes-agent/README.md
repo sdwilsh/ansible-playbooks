@@ -28,9 +28,10 @@ Bifrost, the sign-in checks of the Webapp at Authelia, and the git fetch of one 
   address as Bifrost.  cert-manager issues the CA again when a host joins its name constraints,
   but the proxy and the agent read the CA only at start.  After Argo CD syncs a new host, run
   `just egress-proxy-reissue hermes-agent`, which also restarts them.
-- On `github.com`: `GET /sdwilsh/hermes-pstack/info/refs` and
-  `POST /sdwilsh/hermes-pstack/git-upload-pack`.  These two requests make a `git clone` and a
-  `git fetch` of the pstack plugin.  Nothing allows `git-receive-pack`, so the agent cannot push.
+- On `github.com`: `GET` `info/refs` and `POST` `git-upload-pack` under `/sdwilsh/hermes-pstack/`
+  and under `/NousResearch/hermes-official-plugins/`.  These requests make a `git clone` and a
+  `git fetch` of the pstack and `advanced-delegation` plugins.  Git sends no `.git` suffix here.
+  Nothing allows `git-receive-pack`, so the agent cannot push.
 
 ## The path to Bifrost
 
@@ -71,10 +72,11 @@ A path that you add to the allowlist later also widens what the agent can reach.
 
 ## The allowed path leads into the agent
 
-`sdwilsh/hermes-pstack` is a public fork of `Cloeille/pstack`.  GitHub can serve objects of the
-whole fork network from `git-upload-pack`, and it serves `refs/pull/*`.  So any GitHub user can
-put content where a compromised agent can fetch it.  The path is an inbound channel to the agent.
-It is not an outbound one, because nothing allows `git-receive-pack`.
+`sdwilsh/hermes-pstack` is a public fork of `Cloeille/pstack`, and
+`NousResearch/hermes-official-plugins` is a public repository with forks.  GitHub can serve objects
+of the whole fork network from `git-upload-pack`, and it serves `refs/pull/*`.  So any GitHub user
+can put content where a compromised agent can fetch it.  The path is an inbound channel to the
+agent.  It is not an outbound one, because nothing allows `git-receive-pack`.
 
 ## Update the plugin
 

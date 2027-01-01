@@ -52,10 +52,12 @@ spec:
     - host: github.com
       methods: [GET]
       paths:
+        - "/NousResearch/hermes-official-plugins/info/refs"
         - "/sdwilsh/hermes-pstack/info/refs"
     - host: github.com
       methods: [POST]
       paths:
+        - "/NousResearch/hermes-official-plugins/git-upload-pack"
         - "/sdwilsh/hermes-pstack/git-upload-pack"
   # Each agent holds a placeholder, and the proxy puts the Bifrost key of that
   # agent in its place.  An added agent gets its own entry and Secret.
