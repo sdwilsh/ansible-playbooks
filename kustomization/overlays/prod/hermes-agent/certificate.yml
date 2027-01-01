@@ -1,5 +1,5 @@
 ---
-# The agent container and the `install-pstack` init container trust the
+# The agent container and the `install-plugins` init container trust the
 # `ca.crt` key of this Secret, which is the root CA of the proxy.
 apiVersion: cert-manager.io/v1
 kind: Certificate

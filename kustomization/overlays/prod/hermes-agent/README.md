@@ -257,25 +257,58 @@ Compression runs on `vllm/DeepSeek-V4.1-Flash`.  A session of 268K tokens overra
 and aborted after 600 seconds.  The Qwen `context_length` is the `--context` of its server in
 `local-llm/group-a`.
 
-## The plugin
+## The plugins
 
-The `plugins` list of the `HermesAgent` cannot install the pstack plugin.  The operator gives that
-step neither the CA of the proxy nor a way to mount it.  The `install-pstack` init container does
-the install with the same image and user.  It sets `GIT_SSL_CAINFO` for git, and the agent container
-sets `SSL_CERT_FILE` for Hermes.  Both use the same proxy and the same CA.
+The `plugins` list of the `HermesAgent` cannot install a plugin.  The operator gives that step
+neither the CA of the proxy nor a way to mount it.  The `install-plugins` init container does the
+installs with the same image and user.  It sets `GIT_SSL_CAINFO` for git, and the agent container
+sets `SSL_CERT_FILE` for Hermes.  Both use the same proxy and the same CA.  It installs two
+plugins, and `plugins.enabled` in the config lists both.
 
-The container skips the network when `git rev-parse HEAD` equals `PSTACK_REV` and `git status
---porcelain --ignored` is empty.  A start with the proxy down therefore works after the first
-install.  Any other state, such as a changed tracked file or an extra file, removes the plugin
-directory and installs it again.  Python writes `__pycache__` directories when something imports
-the plugin, and they are not part of the pin, so the container removes them before the check.  The
-check lets a restart work with the proxy down.  It does not detect tampering, because the agent
-owns the git state of the plugin.
+**pstack.**  The container skips the network when `git rev-parse HEAD` equals `PSTACK_REV` and
+`git status --porcelain --ignored` is empty.  A start with the proxy down therefore works after
+the first install.  Any other state, such as a changed tracked file or an extra file, removes the
+plugin directory and installs it again.  Python writes `__pycache__` directories when something
+imports the plugin, and they are not part of the pin, so the container removes them before the
+check.  The check lets a restart work with the proxy down.  It does not detect tampering, because
+the agent owns the git state of the plugin.
 
 The scanner of Hermes rates the plugin `caution`, and an install with no terminal refuses that
 verdict without `--force`.  The install passes `--force`, and only the reviewed commit in
 `PSTACK_REV` makes that safe.  To update the plugin, review the new commit, then change
 `PSTACK_REV` to a commit of `sdwilsh/hermes-pstack`.  The allowlist does not change.
+
+**advanced-delegation.**  This is the official plugin of Nous Research from
+`NousResearch/hermes-official-plugins`.  The install uses the catalog name, which the image
+resolves to that repository and the `advanced-delegation` directory, and `--ref` sets the commit
+from `ADVANCED_DELEGATION_REV`.  A subdirectory install has no `.git`, so the container skips the
+network when `plugin.yaml` exists and `plugins/.install-metadata.json` records that commit as the
+`revision` of the plugin.  That record is the one Hermes keeps.  The check does not detect a
+changed or extra file in the plugin.  The scanner accepts the plugin without `--force`.  To update
+it, read `plugin-catalog/advanced-delegation.yaml` in the new image, or review a newer commit of
+`NousResearch/hermes-official-plugins`.  Then change `ADVANCED_DELEGATION_REV`.  The allowlist does
+not change.  After an image bump, check that the catalog still has the name, that its
+`requires_hermes` fits the image, and that `plugin-catalog/removed.yaml` does not list it.  The
+live catalog, with newer removals, is out of reach.
+
+### Model routes
+
+`delegation.backend: model_map` gives `delegate_task` an `option` for each subagent.  The enum is
+the `name` of each route in `delegation.backends.model_map.options`, and the model reads the
+`description`.  It never sees the provider or the model.  A task with no `option` runs on
+`default`, which is `deepseek`.  Routes cover each chat model that the key of the agent reaches
+(`vllm/*`).  `Clef-2`, the ASR model, and the embedding model are not chat models.  A new chat
+model on Bifrost needs a route and a `context_length` under `providers.bifrost.models`.
+
+The number of `--sessions` of a server is how many tasks it runs at once, and gufo queues the rest.
+`delegation.max_concurrent_children` stays at the default of 10.  It is one cap for all routes,
+and the plugin cannot limit a single route.  A queued request gets no token, and after
+`stale_timeout_seconds` Hermes drops it and sends it again.  So each description tells the model
+how many tasks to send at a time.  The `qwen-27b` route shares its server with every helper task in
+`auxiliary`, such as approvals, so its description sends the model to another route.
+
+The bundled `model-routing` skill reads the order of `options` as weakest to strongest, so the
+list is in that order and not by name.
 
 ## Pod security
 
@@ -292,20 +325,23 @@ off on that account, so the agent has no Kubernetes credential.
 
 The overlay works around these gaps.  Each line names the upstream fix.
 
-- The `install-pstack` container exists because `spec.hermes.plugins` cannot go through a
+- The `install-plugins` container exists because `spec.hermes.plugins` cannot go through a
   TLS-intercepting proxy.  Fix: a CA and proxy setting for install steps, or `extraVolumeMounts` on
   init containers.
-- The `PSTACK_REV` check exists because the operator runs `hermes plugins install --force` at each
-  start, so each restart needs the network.  Fix: skip the install when the pinned commit is there.
+- The `PSTACK_REV` and `ADVANCED_DELEGATION_REV` checks exist because the operator runs
+  `hermes plugins install --force` at each start, so each restart needs the network.  Fix: skip
+  the install when the pinned commit is there.
 - There is no `spec.security.networkPolicy`, because any block there enables a rule that allows
   port 443 to any address.  Fix: an option for no default egress.
 - `HERMES_DISABLE_LAZY_INSTALLS`, `security.allow_lazy_installs: false`, `updates.check: false`,
   and `plugins.auto_update_check_hours: 0` stop background calls to GitHub and the Hermes
   catalog.  Fix: one switch for offline use.
-- The Webapp calls `hermes-agent.nousresearch.com` for the plugin catalog and the skills index,
-  and it calls GitHub, `skills.sh`, `clawhub.ai`, `chat-agents.lobehub.com`, and `browse.sh` for
-  skills search.  Hermes has no setting for them, so `NO_PROXY` names the hosts.  The call then
-  fails on the missing DNS after 5 seconds and the proxy sees nothing.  Fix: a setting for the
+- The Webapp calls `hermes-assets.nousresearch.com` and `hermes-agent.nousresearch.com` for the
+  plugin catalog and the skills index, and it calls GitHub, `skills.sh`, `clawhub.ai`,
+  `chat-agents.lobehub.com`, and `browse.sh` for skills search.  Hermes has no setting for them, so
+  `NO_PROXY` names the hosts.  The call then fails on the missing DNS after 5 seconds and the proxy
+  sees nothing.  Each plugin install also reads the catalog, so `install-plugins` sets `NO_PROXY`
+  for the two Nous hosts.  The install then uses the catalog in the image.  Fix: a setting for the
   live catalog and the hub sources.
 - The `/model` page calls `models.dev`.  `models_dev.url` points at a closed loopback port, which
   `NO_PROXY` keeps off the proxy.  Fix: a setting that turns the registry off.

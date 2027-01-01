@@ -192,6 +192,44 @@
             scopes: openid profile email offline_access
         trusted_proxies:
           - 172.16.0.0/16
+      delegation:
+        backend: model_map
+        backends:
+          model_map:
+            default: deepseek
+            # The `model-routing` skill of the plugin reads this order as weakest
+            # to strongest.
+            options:
+              - description: >-
+                  Inkling 2 Mini, 192K context.  Runs 1 task at once.  Send it at
+                  most 1 task at a time.
+                model: vllm/Inkling-2-Mini-Q4_K_XL
+                name: inkling
+                provider: custom:bifrost
+              - description: >-
+                  Qwen 4 35B A3B, 128K context.  Runs 2 tasks at once.  Send it at
+                  most 2 tasks at a time.
+                model: vllm/Qwen4-35B-A3B
+                name: qwen-35b
+                provider: custom:bifrost
+              - description: >-
+                  Qwen 3.8 27B, 192K context.  Runs 1 task at once, and the approvals
+                  and titles of this agent share it.  Prefer another route.
+                model: vllm/Qwen3.8-27B-Q8_K_XL
+                name: qwen-27b
+                provider: custom:bifrost
+              - description: >-
+                  GLM 5.3 Flash, 160K context.  Runs 1 task at once.  Send it at most
+                  1 task at a time.
+                model: vllm/GLM-5.3-Flash
+                name: glm
+                provider: custom:bifrost
+              - description: >-
+                  DeepSeek V4.1 Flash, 1M context.  Runs 4 tasks at once.  The model
+                  of this chat.  Use it for long inputs and most work.
+                model: vllm/DeepSeek-V4.1-Flash
+                name: deepseek
+                provider: custom:bifrost
       # The virtual key of the agent decides which MCP tools it gets.
       mcp_servers:
         bifrost:
@@ -221,6 +259,7 @@
         # 0 stops the daily update check, which the proxy rejects.
         auto_update_check_hours: 0
         enabled:
+          - advanced-delegation
           - pstack
       providers:
         bifrost:
@@ -233,11 +272,18 @@
           discover_models: true
           key_env: HERMES_CUSTOM_BIFROST_API_KEY
           models:
+            # Each `context_length` is the `--context` of the server in
+            # `local-llm/group-*`.
             vllm/DeepSeek-V4.1-Flash:
               context_length: 1048576
-            vllm/Qwen3.8-27B-Q8_K_XL:
-              # The `--context` of the server in `local-llm/group-a`.
+            vllm/GLM-5.3-Flash:
+              context_length: 163840
+            vllm/Inkling-2-Mini-Q4_K_XL:
               context_length: 196608
+            vllm/Qwen3.8-27B-Q8_K_XL:
+              context_length: 196608
+            vllm/Qwen4-35B-A3B:
+              context_length: 131072
           name: bifrost
           # Hermes treats a local model as a cloud one, and a slow first
           # token then looks like a dead stream.
@@ -338,7 +384,7 @@
     - name: HTTP_PROXY
       value: *egress-proxy
     - name: NO_PROXY
-      value: 127.0.0.1,localhost,api.github.com,browse.sh,chat-agents.lobehub.com,clawhub.ai,hermes-agent.nousresearch.com,skills.sh
+      value: 127.0.0.1,localhost,api.github.com,browse.sh,chat-agents.lobehub.com,clawhub.ai,hermes-agent.nousresearch.com,hermes-assets.nousresearch.com,skills.sh
     - name: REQUESTS_CA_BUNDLE
       value: /egress-proxy-ca/ca.crt
     - name: SSL_CERT_FILE
@@ -565,26 +611,41 @@
   value: false
 - op: add
   path: /spec/initContainers
-  # The `plugins` list of the spec cannot do this install.  The operator gives
+  # The `plugins` list of the spec cannot do these installs.  The operator gives
   # its init containers neither the proxy CA nor a way to mount it.
   value:
     - args:
         - |
+          mkdir -p "$HOME"
           d="$HERMES_HOME/plugins/pstack"
           # Python caches in the plugin directory are not part of the pin.
           find "$d" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
           if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" = "$PSTACK_REV" ] &&
             dirty=$(git -C "$d" status --porcelain --ignored) && [ -z "$dirty" ]; then
             echo "pstack is at $PSTACK_REV"
-            exit 0
+          else
+            rm -rf "$d"
+            hermes plugins install -p default --enable --force --ref "$PSTACK_REV" https://github.com/sdwilsh/hermes-pstack
           fi
-          rm -rf "$d"
-          mkdir -p "$HOME"
-          hermes plugins install -p default --enable --force --ref "$PSTACK_REV" https://github.com/sdwilsh/hermes-pstack
+          # A subdirectory install has no `.git`.  Hermes records the commit of
+          # each plugin in `.install-metadata.json`.
+          d="$HERMES_HOME/plugins/advanced-delegation"
+          if [ -f "$d/plugin.yaml" ] && python3 -I -c '
+          import json, sys
+          m = json.load(open(sys.argv[1]))
+          sys.exit(m.get("advanced-delegation", {}).get("revision") != sys.argv[2])
+          ' "$HERMES_HOME/plugins/.install-metadata.json" "$ADVANCED_DELEGATION_REV" 2>/dev/null; then
+            echo "advanced-delegation is at $ADVANCED_DELEGATION_REV"
+          else
+            rm -rf "$d"
+            hermes plugins install -p default --enable --ref "$ADVANCED_DELEGATION_REV" advanced-delegation
+          fi
       command:
         - /bin/sh
         - -ec
       env:
+        - name: ADVANCED_DELEGATION_REV
+          value: efc918ec5612d89ed4ef1788556b5a130f1c10ae
         - name: GIT_SSL_CAINFO
           value: /egress-proxy-ca/ca.crt
         - name: HERMES_DISABLE_LAZY_INSTALLS
@@ -598,12 +659,16 @@
           value: *egress-proxy
         - name: HTTP_PROXY
           value: *egress-proxy
+        # Each install reads the live plugin catalog of Nous.  The read fails on
+        # the missing DNS, and the install uses the catalog in the image.
+        - name: NO_PROXY
+          value: hermes-agent.nousresearch.com,hermes-assets.nousresearch.com
         # `--force` skips the refusal for a `caution` verdict, and only this
         # commit is reviewed for it.  A new pin needs a new review.
         - name: PSTACK_REV
           value: cdac113c813be25eaec614c45c2a52a5e0dd4557
       image: *hermes-image
-      name: install-pstack
+      name: install-plugins
       resources:
         limits:
           memory: 512Mi

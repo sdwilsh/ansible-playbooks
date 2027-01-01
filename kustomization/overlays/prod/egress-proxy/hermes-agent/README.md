@@ -63,9 +63,9 @@ the key once.
 
 ## The allowlist is the boundary
 
-The agent container and the `install-pstack` init container of the `HermesAgent` set
+The agent container and the `install-plugins` init container of the `HermesAgent` set
 `HTTPS_PROXY` and trust the root CA of this instance.  The agent uses `SSL_CERT_FILE` and
-`REQUESTS_CA_BUNDLE`, and `install-pstack` uses `GIT_SSL_CAINFO`.  The variables are a convenience
+`REQUESTS_CA_BUNDLE`, and `install-plugins` uses `GIT_SSL_CAINFO`.  The variables are a convenience
 and not a control.  The `NetworkPolicy` selects `Pod`s, not containers, so the whole `Pod` can
 reach the proxy.  A process in the agent container can use the proxy with certificate checks off.
 A path that you add to the allowlist later also widens what the agent can reach.
@@ -80,9 +80,9 @@ agent.  It is not an outbound one, because nothing allows `git-receive-pack`.
 
 ## Update the plugin
 
-The install pins the commit of `sdwilsh/hermes-pstack`.  A new commit needs only a new pin in the
-`HermesAgent`.  The allowlist does not change, because the paths name the repository and not a
-commit.
+The installs pin a commit of `sdwilsh/hermes-pstack` and a commit of
+`NousResearch/hermes-official-plugins`.  A new commit needs only a new pin in the `HermesAgent`.
+The allowlist does not change, because the paths name the repository and not a commit.
 
 ## DNS is closed
 
