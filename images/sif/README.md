@@ -20,6 +20,7 @@ it gets an option two times.  The script rejects only `--host`, `--port`, `-i`, 
 | --------------- | ---------------------- | ----------------------------------------- | ------------- |
 | `llm`, or empty | `gufo serve llm`       | Model files; the first one is the model   | Required      |
 | `asr`           | `gufo serve asr`       | The model directory, then the files in it | Optional      |
+| `decision`      | `gufo serve decision`  | Model files; the first one is the model   | Optional      |
 | `embedding`     | `gufo serve embedding` | The model directory, then the files in it | Must be empty |
 | `tts`           | `gufo serve tts`       | The model directory, then the files in it | Optional      |
 

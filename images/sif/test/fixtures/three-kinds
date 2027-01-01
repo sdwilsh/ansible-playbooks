@@ -4,3 +4,4 @@ Qwen3-ASR-1.7B|http://olah.invalid/asr|Qwen3-ASR-1.7B|8082|||asr
 asr-context|http://olah.invalid/asr|Qwen3-ASR-1.7B|8083|2048||asr
 embeddinggemma-2|http://olah.invalid/embedding|embeddinggemma-2|8084|||embedding
 Qwen3-TTS-12Hz-1.7B-CustomVoice|http://olah.invalid/tts|Qwen3-TTS-12Hz-1.7B-CustomVoice|8085|||tts
+Clef-2|http://olah.invalid/decision|Clef-2/Clef-2-Q4_K_M.gguf Clef-2/mmproj-Clef-2-BF16.gguf|8086||--mmproj /models/Clef-2/mmproj-Clef-2-BF16.gguf|decision

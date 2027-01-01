@@ -33,7 +33,7 @@ SCRIPTS_DIR = "/usr/local/bin"
 
 # The suite must make this many results.  A scenario that stops early makes
 # fewer.
-EXPECTED_ASSERTIONS = 63
+EXPECTED_ASSERTIONS = 65
 
 
 class Report:
@@ -102,6 +102,9 @@ class Harness:
         (self.models / "embeddinggemma-2" / "model.safetensors").touch()
         (self.models / "Qwen3-TTS-12Hz-1.7B-CustomVoice").mkdir()
         (self.models / "Qwen3-TTS-12Hz-1.7B-CustomVoice" / "model.safetensors").touch()
+        (self.models / "Clef-2").mkdir()
+        (self.models / "Clef-2" / "Clef-2-Q4_K_M.gguf").touch()
+        (self.models / "Clef-2" / "mmproj-Clef-2-BF16.gguf").touch()
 
         # This directory takes the place of the `emptyDir` on `/run`.  It
         # lives through a container restart.  The kubelet gives that volume
@@ -422,7 +425,6 @@ def dotted_alias(report: Report, harness: Harness) -> None:
 
 
 def kinds(report: Report, harness: Harness) -> None:
-    """Start two llm, two asr, one embedding, and one tts record."""
     name = "kinds"
     harness.start(
         name, "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('three-kinds')}"
@@ -437,6 +439,7 @@ def kinds(report: Report, harness: Harness) -> None:
     asr = "Qwen3-ASR-1.7B"
     embedding = "embeddinggemma-2"
     tts = "Qwen3-TTS-12Hz-1.7B-CustomVoice"
+    decision = "Clef-2"
     for label, expected in (
         (
             "an explicit llm kind",
@@ -472,6 +475,13 @@ def kinds(report: Report, harness: Harness) -> None:
             "a tts record with no context",
             f"[{tts}] starting serve tts --host 127.0.0.1 --port 8085"
             f" --model /models/{tts} --served-model-name {tts}",
+        ),
+        (
+            "a decision record in a subdirectory with no context",
+            f"[{decision}] starting serve decision --host 127.0.0.1 --port 8086"
+            f" --model /models/{decision}/Clef-2-Q4_K_M.gguf"
+            f" --served-model-name {decision}"
+            f" --mmproj /models/{decision}/mmproj-Clef-2-BF16.gguf",
         ),
         (
             "a TMPDIR for each service",
@@ -569,7 +579,7 @@ def negatives(report: Report, harness: Harness) -> None:
         "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('empty-context')}",
     )
     hook_failure(
-        report, harness, "bad-kind", "is not llm, asr, embedding, or tts",
+        report, harness, "bad-kind", "is not llm, asr, decision, embedding, or tts",
         "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('bad-kind')}",
     )
     hook_failure(
@@ -588,6 +598,10 @@ def negatives(report: Report, harness: Harness) -> None:
     hook_failure(
         report, harness, "asr-file", "is not a directory",
         "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('asr-file')}",
+    )
+    hook_failure(
+        report, harness, "decision-directory", "is missing",
+        "-e", "POD_IP=127.0.0.1", "-e", f"MODELS={fixture('decision-directory')}",
     )
     hook_failure(
         report, harness, "embedding-file", "is not a directory",

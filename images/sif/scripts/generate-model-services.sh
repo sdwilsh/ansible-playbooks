@@ -4,9 +4,10 @@
 #   alias|base URL|shard names|port|context size|extra arguments|kind
 # The shard names have a space between each name.  The server finds the
 # other shards from the first name.  The extra arguments and the kind are
-# optional.  The kind is `llm`, `asr`, `embedding`, or `tts`, and empty
-# means `llm`.  An `asr`, `embedding`, or `tts` record has a model directory
-# in place of the shard names.  An `embedding` record has no context size.
+# optional.  The kind is `llm`, `asr`, `decision`, `embedding`, or `tts`,
+# and empty means `llm`.  An `asr`, `embedding`, or `tts` record has a model
+# directory in place of the shard names.  An `embedding` record has no
+# context size.
 # This script puts the extra arguments at the end of the command line.
 # They must not repeat each other or an option of this script, such as
 # `--model`, `--context`, or `--served-model-name`.  `gufo` stops at start if
@@ -52,10 +53,10 @@ while IFS='|' read -r alias base shards port ctx extra kind; do
   done
   case "$kind" in
     ''|llm) kind=llm ;;
-    asr|embedding|tts) ;;
-    *) fatal "kind $kind of $alias is not llm, asr, embedding, or tts" ;;
+    asr|decision|embedding|tts) ;;
+    *) fatal "kind $kind of $alias is not llm, asr, decision, embedding, or tts" ;;
   esac
-  # `gufo serve asr` and `gufo serve tts` have a default context.  `gufo
+  # `gufo serve asr`, `decision`, and `tts` have a default context.  `gufo
   # serve embedding` has no context option.
   { [ -n "$ctx" ] || [ "$kind" != llm ]; } ||
     fatal "record $alias has an empty field"
@@ -118,16 +119,15 @@ while IFS='|' read -r alias base shards port ctx extra kind; do
 
   # shellcheck disable=SC2086
   set -- $shards
-  if [ "$kind" != llm ]; then
-    [ -d "/models/$1" ] || fatal "/models/$1 of $alias is not a directory"
-    command="gufo serve $kind"
-    context=""
-    [ -z "$ctx" ] || context="--context $ctx"
-  else
-    [ -f "/models/$1" ] || fatal "/models/$1 of $alias is missing"
-    command="gufo serve llm"
-    context="--context $ctx"
-  fi
+  case "$kind" in
+    llm|decision)
+      [ -f "/models/$1" ] || fatal "/models/$1 of $alias is missing" ;;
+    *)
+      [ -d "/models/$1" ] || fatal "/models/$1 of $alias is not a directory" ;;
+  esac
+  command="gufo serve $kind"
+  context=""
+  [ -z "$ctx" ] || context="--context $ctx"
 
   mkdir -p "$bundledir/$alias/dependencies.d" \
     "$bundledir/$alias-log/dependencies.d"

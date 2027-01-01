@@ -14,8 +14,8 @@ echo "starting $*"
 [ "${1:-}" = serve ] || fail "the first argument is not serve"
 kind=${2:-}
 case "$kind" in
-  llm | asr | embedding | tts) ;;
-  *) fail "the subcommand $kind is not llm, asr, embedding, or tts" ;;
+  llm | asr | decision | embedding | tts) ;;
+  *) fail "the subcommand $kind is not llm, asr, decision, embedding, or tts" ;;
 esac
 shift 2
 
@@ -65,6 +65,9 @@ elif [ "$kind" = embedding ]; then
   [ -d "$model" ] || fail "the embedding model $model is not a directory"
   [ -z "$context$speculative$draft$mmproj" ] ||
     fail "embedding takes no context or LLM option"
+elif [ "$kind" = decision ]; then
+  [ -f "$model" ] || fail "the decision model $model is not a file"
+  [ -z "$speculative$draft" ] || fail "decision takes no draft model"
 else
   [ -f "$model" ] || fail "the model $model is not a file"
   [ -n "$context" ] || fail "llm needs --context"
