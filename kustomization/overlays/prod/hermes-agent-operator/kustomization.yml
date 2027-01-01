@@ -17,7 +17,7 @@ helmCharts:
     releaseName: hermes-agent-operator
     repo: oci://ghcr.io/hermeum/charts
     valuesFile: values.yml
-    version: 0.6.0
+    version: 0.6.1
 namespace: hermes-agent-operator
 patches:
   - path: patches/set_prometheus_networkpolicy_port.yml
