@@ -23,7 +23,7 @@ images:
   - name: ghcr.io/atuinsh/atuin
     newTag: 18.30.1@sha256:cb1f6d50ff8f2be295f6668a5823d0e770d36e286277eaa6532fd8a6d3b349d7
   - name: postgres
-    newTag: 18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    newTag: 18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
 namespace: atuin
 patches:
   - path: patches/atuin/add_traefik_route_label.yml
